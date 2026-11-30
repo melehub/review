@@ -18,7 +18,7 @@ function render(q){
       :`<div class="empty">Nothing here yet.<br>Add items in <b>data/hub-data.js</b> under “${esc(sec.title)}”.</div>`);
   }).join('');
   document.getElementById('list').innerHTML=secs||'<div class="empty">No resources match your search.</div>';
-  document.getElementById('fbar').innerHTML=fs.n?`<a class="card dark" href="formulas.html?subject=${key}" style="flex-direction:row;align-items:center;justify-content:space-between;gap:16px"><div><div class="num">${key} FORMULAS</div><h3 style="margin-top:4px">${fs.m} of ${fs.n} memorized</h3></div><div style="flex:1;max-width:240px"><div class="bar" style="background:rgba(255,255,255,.18)"><i class="m" style="width:${fs.pm}%"></i><i class="l" style="width:${fs.pl}%"></i></div></div><span style="font-weight:700;font-size:13px;white-space:nowrap">Practice →</span></a>`:'';
+  document.getElementById('fbar').innerHTML=fs.n?`<a class="card dark" href="formulas.html?site=${key}" style="flex-direction:row;align-items:center;justify-content:space-between;gap:16px"><div><div class="num">${key} FORMULAS</div><h3 style="margin-top:4px">${fs.m} of ${fs.n} memorized</h3></div><div style="flex:1;max-width:240px"><div class="bar" style="background:rgba(255,255,255,.18)"><i class="m" style="width:${fs.pm}%"></i><i class="l" style="width:${fs.pl}%"></i></div></div><span style="font-weight:700;font-size:13px;white-space:nowrap">Practice →</span></a>`:'';
 }
 if(!D){document.getElementById('app').innerHTML='<div class="wrap"><p>Unknown subject.</p></div>';return}
 app.innerHTML=H.header()+`<a class="back" href="index.html">← All subjects</a>

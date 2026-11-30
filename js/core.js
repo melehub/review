@@ -1,4 +1,4 @@
-/* Shared client code: storage, auth, progress sync, header. */
+/* Shared client code: storage, auth, progress store + sync, header. */
 (function () {
   'use strict';
   const C = window.HUB_CONFIG || {};
@@ -8,10 +8,23 @@
   /* ---------- safe storage ---------- */
   const LS = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
     del(k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- progress document ----------
+     doc = { c: { cardId: {l:'W'|'F'|'M', n:nextDate, t:lastDate, r:reviews, i:introDate, m:notes, u:updatedMs} },
+             x: { customId: {s:subject, t:topic, nm:name, e:equation, v:variables, a:application, d:deleted, u} },
+             s: { n:newPerDay, share:0|1, u } }
+     Every entry carries u (updated time). When two copies disagree the newer u wins. */
+  function mergeDoc(a, b) {
+    const out = { c: Object.assign({}, a.c), x: Object.assign({}, a.x), s: a.s || {} };
+    ['c', 'x'].forEach(k => { const src = (b && b[k]) || {}; for (const id in src) if (!out[k][id] || (src[id].u || 0) > (out[k][id].u || 0)) out[k][id] = src[id]; });
+    if (b && b.s && (b.s.u || 0) > (out.s.u || 0)) out.s = b.s;
+    return out;
+  }
+  const emptyDoc = () => ({ c: {}, x: {}, s: {} });
 
   /* ---------- hashing (preview mode only; the real server hashes itself) ---------- */
   async function sha(s) {
@@ -22,6 +35,7 @@
     let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h);
   }
   const rnd = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
   /* ---------- preview-mode fake server (localStorage) ---------- */
   async function localApi(action, p) {
@@ -43,13 +57,29 @@
     }
     const u = String(p.username || '').toLowerCase();
     if (LS.get('hub-local-token-' + u) !== p.token) return { ok: false, error: 'auth' };
-    if (action === 'progress_get') return { ok: true, data: LS.get('hub-local-prog-' + u, {}) };
+    if (action === 'progress_get') return { ok: true, data: LS.get('hub-local-doc-' + u, emptyDoc()) };
     if (action === 'progress_set') {
-      const merged = mergeProg(LS.get('hub-local-prog-' + u, {}), p.data || {});
-      LS.set('hub-local-prog-' + u, merged); return { ok: true, data: merged };
+      LS.set('hub-local-doc-' + u, mergeDoc(LS.get('hub-local-doc-' + u, emptyDoc()), p.data || {})); return { ok: true };
+    }
+    if (action === 'board') {
+      const rows = [];
+      Object.keys(users).forEach(name => {
+        const d = LS.get('hub-local-doc-' + name, emptyDoc());
+        if (d.s && d.s.share) rows.push(boardRow(name, d, todayStr()));
+      });
+      return { ok: true, rows };
     }
     if (action === 'logout') return { ok: true };
     return { ok: false, error: 'unknown' };
+  }
+  function boardRow(name, d, today) {
+    const r = { u: name, mastered: 0, familiar: 0, weak: 0, started: 0, due: 0, md: 0, ppe: 0, ipe: 0 };
+    for (const id in d.c) {
+      const e = d.c[id]; if (!e || !e.n) continue;
+      r.started++; if (e.n <= today) r.due++;
+      if (e.l === 'M') { r.mastered++; const k = id.split('-')[0].toLowerCase(); if (k in r) r[k]++; } else if (e.l === 'F') r.familiar++; else r.weak++;
+    }
+    return r;
   }
 
   /* ---------- API ---------- */
@@ -74,60 +104,97 @@
   }
   function requireAuth() { if (!session()) { goHome(); return false; } return true; }
 
-  /* ---------- progress: { formulaId: [box, timestamp] }, box -1 = reset ---------- */
-  function mergeProg(a, b) {
-    const out = Object.assign({}, a);
-    for (const k in b) if (!out[k] || (b[k][1] || 0) > (out[k][1] || 0)) out[k] = b[k];
-    return out;
+  /* ---------- store: local copy + background sync ---------- */
+  let doc = emptyDoc(), dirty = { c: {}, x: {}, s: 0 }, timer = null, status = 'idle', version = 0, listeners = [];
+  const dk = () => { const s = session(); return s ? 'hub-doc-' + s.u : null; };
+  const yk = () => { const s = session(); return s ? 'hub-dirty-' + s.u : null; };
+  const statusText = s => ({ idle: '', saving: 'Saving…', synced: '✓ Synced to your account', offline: 'Offline — saved on this device', preview: 'Preview mode — saved on this device only', full: '⚠ Storage full — download a backup' }[s] || '');
+  function setStatus(s) { status = s; const el = document.getElementById('syncStatus'); if (el) el.textContent = statusText(s); listeners.forEach(f => f(s)); }
+  function loadLocal() { const k = dk(); doc = k ? LS.get(k, emptyDoc()) : emptyDoc(); doc.c = doc.c || {}; doc.x = doc.x || {}; doc.s = doc.s || {}; dirty = k ? LS.get(yk(), { c: {}, x: {}, s: 0 }) : { c: {}, x: {}, s: 0 }; }
+  function persist() { const k = dk(); if (!k) return; if (!LS.set(k, doc) ) setStatus('full'); LS.set(yk(), dirty); }
+  function delta() {
+    const d = { c: {}, x: {}, s: null };
+    Object.keys(dirty.c).forEach(id => { if (doc.c[id]) d.c[id] = doc.c[id]; });
+    Object.keys(dirty.x).forEach(id => { if (doc.x[id]) d.x[id] = doc.x[id]; });
+    if (dirty.s && doc.s && doc.s.u) d.s = doc.s;
+    return d;
   }
-  const pKey = () => { const s = session(); return s ? 'hub-prog-' + s.u : null; };
-  let prog = {}, timer = null, status = 'idle', onStatus = null;
-  function setStatus(s) { status = s; if (onStatus) onStatus(s); const el = document.getElementById('syncStatus'); if (el) el.textContent = statusText(s); }
-  const statusText = s => ({ idle: '', saving: 'Saving…', synced: '✓ Synced to your account', offline: 'Offline — saved on this device', preview: 'Preview mode — saved on this device only' }[s] || '');
-  function loadLocal() { const k = pKey(); prog = k ? LS.get(k, {}) : {}; }
-  function saveLocal() { const k = pKey(); if (k) LS.set(k, prog); }
+  const hasDirty = () => Object.keys(dirty.c).length || Object.keys(dirty.x).length || dirty.s;
+  async function pushNow() {
+    const s = session(); if (!s || !hasDirty()) return;
+    setStatus('saving');
+    const v = version, sent = delta();
+    const r = await api('progress_set', { username: s.u, token: s.t, data: sent });
+    if (r.error === 'auth') { LS.del(SKEY); goHome(); return; }
+    if (r.ok) {
+      if (v === version) dirty = { c: {}, x: {}, s: 0 };
+      else { Object.keys(sent.c).forEach(id => { if (doc.c[id] && doc.c[id].u === sent.c[id].u) delete dirty.c[id]; }); Object.keys(sent.x).forEach(id => { if (doc.x[id] && doc.x[id].u === sent.x[id].u) delete dirty.x[id]; }); }
+      persist(); setStatus(PREVIEW ? 'preview' : 'synced');
+    } else setStatus(PREVIEW ? 'preview' : 'offline');
+  }
+  function queuePush(now) { clearTimeout(timer); if (now) pushNow(); else timer = setTimeout(pushNow, 2000); }
   async function pull() {
     const s = session(); if (!s) return false;
     loadLocal();
     const r = await api('progress_get', { username: s.u, token: s.t });
     if (r.error === 'auth') { LS.del(SKEY); goHome(); return false; }
     if (!r.ok) { setStatus(PREVIEW ? 'preview' : 'offline'); return false; }
-    prog = mergeProg(prog, r.data || {}); saveLocal();
+    const remote = r.data || emptyDoc();
+    // anything we hold that is newer than the server's copy still needs pushing
+    ['c', 'x'].forEach(k => { for (const id in doc[k]) if (!remote[k] || !remote[k][id] || (doc[k][id].u || 0) > (remote[k][id].u || 0)) dirty[k][id] = 1; });
+    if (doc.s && doc.s.u && (!remote.s || (doc.s.u || 0) > (remote.s.u || 0))) dirty.s = 1;
+    doc = mergeDoc(doc, remote); version++; persist();
     setStatus(PREVIEW ? 'preview' : 'synced');
-    if (JSON.stringify(prog) !== JSON.stringify(r.data || {})) push(true);
+    if (hasDirty()) queuePush(true);
     return true;
   }
-  async function pushNow() {
-    const s = session(); if (!s) return;
-    setStatus('saving');
-    const r = await api('progress_set', { username: s.u, token: s.t, data: prog });
-    if (r.error === 'auth') { LS.del(SKEY); goHome(); return; }
-    if (r.ok) { prog = mergeProg(prog, r.data || {}); saveLocal(); setStatus(PREVIEW ? 'preview' : 'synced'); }
-    else setStatus(PREVIEW ? 'preview' : 'offline');
+  function touch(kind, id, patch) {
+    const bag = doc[kind]; const e = bag[id] || (bag[id] = {});
+    Object.keys(patch).forEach(k => { if (patch[k] === undefined || patch[k] === null) delete e[k]; else e[k] = patch[k]; });
+    e.u = Date.now(); dirty[kind][id] = 1; version++; persist(); setStatus('saving'); queuePush();
   }
-  function push(now) { clearTimeout(timer); if (now) pushNow(); else timer = setTimeout(pushNow, 1200); }
-  const Prog = {
-    box(id) { const v = prog[id]; return v ? v[0] : -1; },
-    set(id, box) { prog[id] = [box, Date.now()]; saveLocal(); setStatus('saving'); push(); },
-    all() { return prog; },
+  const Store = {
     load: loadLocal, pull,
-    onStatus(fn) { onStatus = fn; },
-    status() { return status; }, statusText
+    doc: () => doc,
+    card: id => doc.c[id] || {},
+    setCard: (id, patch) => touch('c', id, patch),
+    setCustom: (id, patch) => touch('x', id, patch),
+    settings: () => doc.s || {},
+    setSettings(patch) { doc.s = Object.assign({}, doc.s, patch, { u: Date.now() }); dirty.s = 1; version++; persist(); setStatus('saving'); queuePush(); },
+    replaceFrom(imported) { // restore a backup on top of what we have (imported entries win)
+      const now = Date.now();
+      ['c', 'x'].forEach(k => { const src = (imported && imported[k]) || {}; for (const id in src) { doc[k][id] = Object.assign({}, src[id], { u: now }); dirty[k][id] = 1; } });
+      if (imported && imported.s) { doc.s = Object.assign({}, imported.s, { u: now }); dirty.s = 1; }
+      version++; persist(); queuePush(true);
+    },
+    resetAll() { const now = Date.now(); Object.keys(doc.c).forEach(id => { doc.c[id] = { u: now }; dirty.c[id] = 1; }); Object.keys(doc.x).forEach(id => { doc.x[id] = { d: 1, u: now }; dirty.x[id] = 1; }); version++; persist(); queuePush(true); },
+    flush: pushNow,
+    onStatus(fn) { listeners.push(fn); },
+    status: () => status, statusText
   };
-  window.addEventListener('pagehide', () => { if (status === 'saving') pushNow(); });
+  window.addEventListener('pagehide', () => { if (hasDirty()) pushNow(); });
 
-  /* ---------- formula stats (shared by index, hubs, formulas page) ---------- */
-  const MEM = 3; // box >= 3 counts as memorized
-  function stats(subject) {
-    const list = (window.FORMULAS || []).filter(f => !subject || f.subject === subject);
-    let m = 0, l = 0;
-    list.forEach(f => { const b = Prog.box(f.id); if (b >= MEM) m++; else if (b >= 0) l++; });
-    return { n: list.length, m, l, nw: list.length - m - l, pm: list.length ? m / list.length * 100 : 0, pl: list.length ? l / list.length * 100 : 0 };
+  /* ---------- formula stats, grouped by site subject ---------- */
+  const SITE = { MD: 'MDSP', PPE: 'PIPE', IPE: 'PIPE', Mathematics: 'MESL', Thermodynamics: 'MESL', Other: 'MESL' };
+  function stats(site) {
+    const T = window.FTOTALS || {};
+    let n = 0, m = 0, f = 0, w = 0;
+    Object.keys(T).forEach(code => { if (!site || SITE[code] === site) n += T[code]; });
+    for (const id in doc.c) {
+      const e = doc.c[id]; if (!e || !e.n) continue;
+      let code = id.split('-')[0];
+      if (code === 'U') { const x = doc.x[id]; if (!x || x.d) continue; code = x.s || 'Other'; }
+      else if (!T[code]) continue;
+      if (site && SITE[code] !== site) continue;
+      if (e.l === 'M') m++; else if (e.l === 'F') f++; else w++;
+    }
+    for (const id in doc.x) { const x = doc.x[id]; if (x && !x.d && (!site || SITE[x.s || 'Other'] === site)) n++; }
+    const l = f + w;
+    return { n, m, f, w, l, nw: Math.max(0, n - m - l), pm: n ? m / n * 100 : 0, pl: n ? l / n * 100 : 0 };
   }
 
   /* ---------- header ---------- */
-  function header(opts) {
-    opts = opts || {};
+  function header() {
     const s = session();
     return `<header class="top"><a class="brand" href="index.html"><div class="logo">${esc((C.SITE_NAME || 'ME').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</div><b>${esc(C.SITE_NAME || 'Review Hub')}</b></a>
       <div class="chips">${s ? `<span class="chip">👤 ${esc(s.u)}</span><button class="chip" id="signout">Sign out</button>` : ''}</div></header>`;
@@ -135,6 +202,5 @@
   function bindHeader() { const b = document.getElementById('signout'); if (b) b.onclick = signOut; }
   function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
 
-  window.Hub = { C, PREVIEW, LS, esc, api, session, setSession, signOut, requireAuth, Prog, stats, MEM, header, bindHeader, toast, mergeProg };
-  document.title = (document.title && !/^\s*$/.test(document.title)) ? document.title : (C.SITE_NAME || 'Review Hub');
+  window.Hub = { C, PREVIEW, LS, esc, api, session, setSession, signOut, requireAuth, Store, Prog: Store, stats, SITE, header, bindHeader, toast, today: todayStr, mergeDoc };
 })();
