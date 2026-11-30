@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MESL Looks Fam</title>
+    <!-- MathJax for rendering equations -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+
+        :root {
+            --bg-color: #000000;
+            --main-color: #121212;
+            --surface-color: #1e2b33;
+            --text-color: #ffffff;
+            --text-secondary: #aaaaaa;
+            --holo-blue-light: #33b5e5;
+            --holo-blue-dark: #0099cc;
+            --holo-green: #99cc00;
+            --holo-red: #ff4444;
+            --glow: 0 0 10px rgba(51, 181, 229, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Roboto', 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--holo-blue-dark);
+            border-radius: 4px;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background-color: var(--main-color);
+            color: var(--holo-blue-light);
+            padding: 15px 25px;
+            box-shadow: 0 2px 15px rgba(0, 153, 204, 0.3);
+            display: flex;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid var(--holo-blue-dark);
+        }
+
+        .hamburger {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--holo-blue-light);
+            margin-right: 20px;
+            transition: text-shadow 0.2s;
+        }
+
+        .hamburger:hover { text-shadow: var(--glow); }
+
+        .top-bar h1 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Sidebar Navigation */
+        #sidebar {
+            width: 320px;
+            background-color: var(--main-color);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+            position: fixed;
+            height: calc(100% - 60px);
+            top: 60px;
+            z-index: 99;
+            transform: translateX(-100%);
+            border-right: 1px solid var(--holo-blue-dark);
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        #sidebar.open { transform: translateX(0); }
+
+        .sidebar-header {
+            padding: 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background-color: #0a0a0a;
+            color: var(--holo-blue-light);
+            text-align: center;
+            border-bottom: 1px solid var(--holo-blue-dark);
+        }
+
+        .nav-grid {
+            padding: 15px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .nav-btn {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid #333;
+            padding: 10px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover { 
+            border-color: var(--holo-blue-light); 
+            color: var(--text-color);
+            box-shadow: var(--glow);
+        }
+        .nav-btn.active { 
+            background-color: var(--holo-blue-dark); 
+            color: white; 
+            border-color: var(--holo-blue-light);
+            box-shadow: var(--glow);
+        }
+        .nav-btn.correct { background-color: var(--holo-green); color: #000; border-color: var(--holo-green); }
+        .nav-btn.wrong { background-color: var(--holo-red); color: #fff; border-color: var(--holo-red); }
+
+        /* Main Content */
+        #main-content {
+            flex: 1;
+            margin-top: 60px;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto;
+            width: 100%;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+        }
+
+        .quiz-card {
+            background-color: var(--surface-color);
+            width: 100%;
+            max-width: 900px;
+            padding: 40px;
+            border-radius: 8px;
+            border: 1px solid #2a3b45;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+            height: fit-content;
+            margin-bottom: 40px;
+        }
+
+        .question-header {
+            font-size: 1.1rem;
+            color: var(--holo-blue-light);
+            margin-bottom: 20px;
+            border-bottom: 1px solid #2a3b45;
+            padding-bottom: 10px;
+            font-weight: 300;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: var(--text-color);
+            white-space: pre-wrap;
+            font-weight: 400;
+        }
+
+        /* 2-Column Layout for Options */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+
+        .option {
+            background-color: #151e24;
+            border: 1px solid #2a3b45;
+            padding: 16px 20px;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            display: flex;
+            align-items: flex-start;
+            color: var(--text-secondary);
+        }
+
+        .option:hover:not(.disabled) {
+            border-color: var(--holo-blue-light);
+            color: var(--text-color);
+            box-shadow: var(--glow);
+        }
+
+        .option.actual-correct {
+            background-color: rgba(153, 204, 0, 0.1);
+            border-color: var(--holo-green);
+            color: var(--holo-green);
+            box-shadow: 0 0 10px rgba(153, 204, 0, 0.4);
+        }
+
+        .option.selected-wrong {
+            background-color: rgba(255, 68, 68, 0.1);
+            border-color: var(--holo-red);
+            color: var(--holo-red);
+            box-shadow: 0 0 10px rgba(255, 68, 68, 0.4);
+        }
+
+        .option.disabled { cursor: default; }
+
+        .opt-letter {
+            font-weight: bold;
+            margin-right: 15px;
+            color: var(--holo-blue-dark);
+        }
+        
+        .option:hover:not(.disabled) .opt-letter { color: var(--holo-blue-light); }
+        .option.actual-correct .opt-letter { color: var(--holo-green); }
+        .option.selected-wrong .opt-letter { color: var(--holo-red); }
+
+        .feedback {
+            padding: 20px;
+            border-radius: 4px;
+            font-size: 1.2rem;
+            font-weight: 300;
+            margin-bottom: 20px;
+            display: none;
+            text-align: center;
+        }
+
+        .feedback.success { background-color: rgba(153, 204, 0, 0.1); color: var(--holo-green); border: 1px solid var(--holo-green); display: block; }
+        .feedback.error { background-color: rgba(255, 68, 68, 0.1); color: var(--holo-red); border: 1px solid var(--holo-red); display: block; }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #2a3b45;
+            padding-top: 20px;
+        }
+
+        .btn {
+            background-color: transparent;
+            color: var(--holo-blue-light);
+            border: 1px solid var(--holo-blue-dark);
+            padding: 10px 25px;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover:not(:disabled) { 
+            background-color: var(--holo-blue-dark); 
+            color: #fff;
+            box-shadow: var(--glow);
+        }
+        .btn:disabled { border-color: #333; color: #555; cursor: not-allowed; }
+        
+        .btn-retake { border-color: var(--holo-blue-light); color: var(--holo-blue-light); }
+        .btn-retake:hover { background-color: var(--holo-blue-light); color: #000; }
+
+        #overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 98; display: none; }
+        #overlay.show { display: block; }
+        
+        .error-message { color: var(--holo-red); font-weight: bold; text-align: center; display: block; width: 100%; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <button class="hamburger" onclick="toggleSidebar()">&#9776;</button>
+        <h1>MESL Looks Fam Randomized</h1>
+    </div>
+
+    <div id="overlay" onclick="toggleSidebar()"></div>
+    <div id="sidebar">
+        <div class="sidebar-header" id="nav-header">Loading...</div>
+        <div class="nav-grid" id="navGrid"></div>
+    </div>
+
+    <div id="main-content">
+        <div class="quiz-card" id="quizCard">
+            <div class="question-header">
+                <span id="q-num">Initializing...</span>
+                <span id="score-display" style="color: var(--holo-blue-light);">Score: 0</span>
+            </div>
+            
+            <div class="question-text" id="q-text">Parsing and randomizing requested problems...</div>
+            <div class="options-grid" id="opt-grid"></div>
+            <div class="feedback" id="feedback"></div>
+            
+            <div class="controls" id="controls" style="display:none;">
+                <button class="btn" id="btn-prev" onclick="prevQ()">&#8592; Prev</button>
+                <button class="btn btn-retake" id="btn-retake" style="display:none;" onclick="retakeQuiz()">Retake Quiz</button>
+                <button class="btn" id="btn-next" onclick="nextQ()">Next &#8594;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Raw Data Embed: Contains all text from the prompt to extract requested questions -->
+    <script id="raw-data" type="text/plain">
+33. A change in position, specified by a length and a direction is said to be:
+A. Displacement*
+B. velocity
+C. acceleration
+D. dynamic equilibrium
+
+34. The process of one substance mixing with another because of molecular motion is known as:
+A. adhesion
+B. diffusion *
+C. cohesion
+D. confusion
+
+35. Those cost that arise at the result of a change in operations or policy or it is the ratio of a small increment cost and a small increment of output.
+A. Incremental cost
+B. Differential cost *
+C. Marginal cost
+D. Promotional cost
+
+36. What is acid test ratio?
+A. The ratio of owner's equity to total current liabilities.
+B. The ratio of all assets to actual current liabilities.
+C. The ratio of current assets (exclusive of inventory) to the total current liabilities. *
+D. The ratio of gross margin to operating, sates, and administrative expenses.
+
+37. How do you call an energy required to move 1 Coulomb of charge through an element?
+A. Current
+B. Voltage*
+C. Power
+D. Resonance
+
+38. In electricity, how do you call the rate of charge flow?
+A. Potential difference
+B. Current*
+C. Voltage
+D. Power
+
+39. Which of the following is the equivalent of 1 ampere?
+A. 1 Coulomb per second *
+B. 1 volt/ampere
+C. 1 joule per coulomb
+D. 1 ampere per coulomb
+
+40. This is the process of expressing a polynomial as the product of another polynomial or monomial of lower degree. What is this mathematical process?
+A. Decomposition
+B. Factoring *
+C. Rationalization
+D. Polynomial damping
+
+41. This is the point where the concavity of a curve changes or when the slope of the curve is neither increasing nor decreasing. What is this point?
+A. Maximum point
+B. Minimum point
+C. Point of tangency
+D. Point of inflection *
+
+42. How do you call the axis of hyperbola that passes through the center, the foci, and the vertices?
+A. Transverse axis *
+B. Conjugate axis
+C. Asymptotic axis
+D. Major axis
+
+43. What is the number, which could not be expressed as a quotient of two integers?
+A. Natural
+B. Rational
+C. Irrational *
+D. Surd
+
+44. How do you call the distance of a point from the y-axis?
+A. Polar distance
+B. Coordinates
+C. Abscissa *
+D. Ordinate
+
+45. A polygon with 10 sides is said to be:
+A. Dodecagon
+B. Decagon*
+C. Decahedron
+D. Dodecahedron
+
+46. The economic order quantity (EOQ) is defined as the order quantity which minimizes the inventory cost per unit time. Which of the following is not an assumption of the basic EOQ model with no shortages?
+A. Reordering is done when inventory is zero.
+B. There is an upper bound on the quantity ordered.*
+C. The entire recorded quantity is delivered instantaneously.
+D. The demand rate is uniform and constant..
+
+47. How do you classify work-in-process?
+A. A liability
+B. An expense
+C. A revenue
+D. An asset *
+
+48. Which of the following does not affect owner's equity?
+A. Expense to get license of start business.
+B. Investment capital
+C. License to start business*
+D. Dividends paid
+
+49. How do you call an increase in the value of a capital asset?
+A. Profit
+B. Capital gain *
+C. Capital expenditure
+D. Capital stock
+
+50. Another term of rhombus is said to be:
+A. Dichotomy
+B. Diamond *
+C. Cyclic quadrilateral
+D. Bi-rectangular
+
+51. A polygon with twelve sides is known:
+A. Dodecagon*
+B. Decagon
+C. Decahedron
+D. Dodecahedron
+
+52. It is a series of equal payments occurring at equal intervals of time where the first payment is made after several periods, after the beginning of the payment. How do you call this payment?
+A. Deferred annuity*
+B. Delayed annuity
+C. Progressive annuity
+D. Simple annuity
+
+53. How do you call the integral of any quotient whose numerator is the differential of the denominator?
+A. Co-logarithm
+B. Logarithm*
+C. Product
+D. Derivative
+
+54. What is a regular polygon that has 27 diagonals?
+A. Nonagon*
+B. Hexagon
+C. Pentagon
+D. Heptagon
+
+55. What is the reason why an ivory soap floats in the water?
+A. All matter has mass.
+B. The specific gravity of ivory soap is greater than that of water.
+C. The density of ivory is unity.
+D. The specific gravity of ivory soap is less than that of water. *
+
+56. What do you think is the negotiation of wage rates, conditions of employment, etc., by representatives of the labor force and management?
+A. Union trade
+B. Union rally
+C. Collective bargaining *
+D. Cooperative
+
+57. How do you call a type of bond where the corporation's owner name is recorded and the interest is paid to the owner's with their asking for it?
+A. Registered bond *
+B. Incorporator's bond
+C. Preferred bond
+D. Bail bond
+
+58. What do you think is the output or sales at which income is insufficient to equal operating cost?
+A. Break-even point *
+B. Salvage value
+C. Depreciation
+D. Cash flow
+
+59. What is an estimate of asset's net market value at the end of its estimated life?
+A. Book value
+B. Depreciation
+C. Salvage value *
+D. Cash flow
+
+60. What do you think is the provision in the contract that indicates the possible adjustment of material cost and labor cost?
+A. Secondary clause
+B. Specification
+C. Escalatory clause *
+D. General provision
+
+61. What can you say about the present worth of all depreciation over the economic life of an item?
+A. Maintenance
+B. Depreciation recovery *
+C. Capital recovery
+D. Annuity
+
+62. This is the process of determining the value of certain property for specific reasons. What is this?
+A. Amortization
+B. Investment
+C. Appraisal *
+D. Depreciation
+
+63. What do you think are those products or services that are required to support human life and activities that will be purchased in somewhat the same quantity even though the price varies considerably?
+A. Consumer goods and services
+B. Producer goods and services
+C. Necessity products and services *
+D. Luxury products and services
+
+64. How do you call a market where there is only one buyer of an item for which there are no goods substitutes?
+A. Monopoly
+B. Monopsony *
+C. Oligopoly
+D. Oligopsony
+
+65. Which of the following is not a property of magnetic field lines?
+A. Magnetic field lines have no beginnings and no ends.
+B. The lines cross themselves only at right angles. *
+C. The line intersect surfaces of equal intensity at right angles.
+D. The field is stronger where the lines are closer together. 
+
+66. Tesla is unit of which of the following:
+A. Magnetic induction *
+B. Inductance
+C. Capacitance
+D. Magnetic flux
+
+67. How do you call a polygon with 10,000 sides?
+A. Hectogon
+B. Chilliagon
+C. Myriagon *
+D. Octacontagon
+
+68. It is any influence capable of producing a change in the motion of an object.
+A. Force *
+B. Friction
+C. Acceleration
+D. Velocity
+
+69. How do you call a ring shaped surface or solid obtained by rotating a circle about a coplanar line that does not intersect?
+A. Torus *
+B. Annulus
+C. Circoloid
+D. Annular
+
+70. If the eccentricity is less than one, then the curve is:
+A. Ellipse *
+B. Hyperbola
+C. Parabola
+D. Circle
+
+71. What do you say to the following statement: "the volume of a circular cylinder is equal to the product of its base and altitude"?
+A. Postulate
+B. Corollary
+C. Theorem *
+D. Axiom
+
+72. What is the study of the properties of figures of three dimensions?
+A. Physics
+B. Solid Geometry *
+C. Plane Geometry
+D. Trigonometry
+
+73. Points that lie on the same plane
+A. Coplanar*
+B. Collinear
+C. oblique
+D. parallel
+
+74. The sum of all the cost incurred by the originators of the project up to time that the promoters of the project accepts the project is known as:
+A. Development cost *
+B. Marginal cost
+C. Construction cost
+D. Promotion cost
+
+75. This is a number sequence where the succeeding term is obtained by adding the last pair of preceding terms such as the sequence (1, 1, 2, 3, 5, 8,...). How do you call this number sequence?
+A. Euler's number
+B. Fermat number
+C. Fibonacci number *
+D. Fourier series
+
+76. If the roots of an equation are zero, then, how do you classify the solutions?
+A. Extranous solutions
+B. Trivial solutions *
+C. Conditional solutions
+D. Ambiguous solutions
+
+77. This law in electrical circuits states, "The algebraic sum of currents entering a node (or a closed boundary) is zero". How do you call this law?
+A. Kirrchoff's current law *
+B. Kirrchoff's voltage law
+C. Ohm's current law
+D. Ohm's voltage law
+
+78. This law in electrical circuits states, "The algebraic sum of all voltages around a closed path (or loop) is zero". How do you call this law?
+A. Kirrchoff's current law
+B. Kirrchoff's voltage law *
+C. Ohm's current law
+D. Ohm's voltage law
+
+79. In electrical, what is the SI unit of conductance?
+A. Ohm
+B. Siemens *
+C. Mho
+D. Ampere
+
+80. How do you call the opposite of the prefix nano?
+A. Peta
+B. Tera
+C. Giga *
+D. Hexa
+
+81. What do you call a triangle having three unequal sides?
+A. Obtuse
+B. Oblique
+C. Scalene *
+D. Isosceles
+
+82. This is the measures of central tendency defined as the most frequent score. How do you call this measure of central tendency?
+A. Median
+B. Mode *
+C. Mean
+D. Deviation
+
+83. Which of the following is the equivalent of 1 mil?
+A. One-tenth of an inch
+B. One-thousandth of an inch *
+C. One-millionth of an inch
+D. One-half of an inch
+
+84. Any number expressed in place-value notation with base 12 is known as:
+A. Duodecimal *
+B. Deonite
+C. Decile
+D. Dedekind
+
+85. Which of the following is true regarding the minimum attractive rate of return used in judging proposed investments?
+A. It is much smaller than the interest rate used to discount expected cash flows from investment.
+B. It is frequently a policy decision made by an organization's management. *
+C. It is larger than the interest rate used to discount expected cash flow from investments.
+D. It is not relevant in engineering economy study.
+
+86. Which of the following situations has a conventional cash flow so that an internal rate of return can be safely calculated and used?
+A. Your company undertakes a mining projects in which the land must be reclaimed at the end of the project.
+B. You invest in a safe dividend stock and receive dividends each year. *
+C. You lease a car and pay by the month.
+D. Your company invests heavily in a year product that will generate profits for two years. To keep profits high for 10 years, the company plans to reinvest heavily after two years.
+
+87. Which of the following events will cause the optimal lot size, given by the classic EOQ model with no shortages, to increase?
+A. A decrease in inventory carrying cost.
+B. A decrease in demand.
+C. An increase in demand.
+D. A or C above *
+
+88. What is the indirect product cost (IPC)spending variance?
+A. The IPC volume adjusted budget minus the local IPC absorbed.
+B. The IPC volume adjusted budget [fixed + volume (variable IPC rate)].
+C. The difference between actual IPC and IPC volume adjusted budget. *
+D. The difference between actual IPC and IPC absorbed.
+
+89. Another name for derivative is said to be:
+A. Differential manifold
+B. Differential form
+C. Partial derivative
+D. Differential coefficient *
+
+90. A prefix denoting a multiple of ten times any of the physical units of the system international.
+A. Deka *
+B. Nano
+C. Hecto
+D. Exa
+
+91. The Father of plane geometry.
+A. Euclid*
+B. Phythagoras
+C. Aristotle
+D. Galileo
+
+92. This is the case of a solution of a plane triangle where the given data leads to two solutions. How do you call this case?
+A. Ambiguous case *
+B. Quadratic case
+C. Extraneous case
+D. Conditional case
+
+93. It is a type of polygon in which each interior angle must be less than or equal to 180°, and all vertices 'point upwards' away from the interior. How do you call this polygon?
+A. Concave polygon
+B. Convex polygon*
+C. Regular polygon
+D. Irregular polygon
+
+94. How do you call the formula used to compute the value of n factorial, which is in symbolic form (n!), where n is large number.
+A. Matheson's formula
+B. Richardson-Duchman formula
+C. Diophnetine formula
+D. Stirling's approximation *
+
+95. When two planes intersects with each other, the amount of divergence between the two planes is expressed by measuring the:
+A. Reflex angle
+B. Dihedral angle *
+C. Polyhedral angle
+D. Plane angle
+
+96. How do you call those products or services that are directly used by people to satisfy their wants?
+A. Consumer goods and service *
+B. Producer goods and service
+C. Necessity product and service
+D. Luxury product and service
+
+97. These are used to produce goods and service. What are these?
+A. Consumer goods and service
+B. Producer goods and service *
+C. Necessity product and service
+D. Luxury product and service
+
+98. How do you call a cylinder with elliptical cross-section?
+A. Ellipsoid
+B. Cylindroid *
+C. Hyperboloid
+D. Paraboloid
+
+99. Which statement about a charge placed on a dielectric material is true?
+A. The charge increases the conductivity of the material.
+B. The charge is confined to the region in which the charge was placed. *
+C. The charge is immediately lost to the atmosphere.
+D. The charge is instantly carried to the material's surface.
+
+100. What is a pole pitch?
+A. The angle at which the pole windings are wound.
+B. The space on the stator allocated to two poles.
+C. The space on the stator allocated to one pole.*
+D. The mica used to insulate the poles from each other.
+
+101. Any line segment joining a vertex of a triangle to a point on the opposite side is called as:
+A. Newton line
+B. Secant
+C. Cevian *
+D. Euclidian
+
+102. How do you call the amount needed at the beginning of operations and permits the enterprise to begin functioning before it receives any income from the sales of its product or service?
+A. Initial working capital *
+B. Equity
+C. Regular working capital
+D. Annuity
+
+103. When a line y = mx + b slope downwards from left to right, the slope m is:
+A. Less than zero*
+B. Greater than zero
+C. Equal to zero
+D. Equal to 1
+
+104. Which of the following is not a theorem on limits?
+A. The limit of the algebraic sum of several functions is equal to the sum of their limits.
+B. The limit of product of several functions is equal to the product of their limits.
+C. The limit of the difference of several functions is equal to the difference of their limits.*
+D. The limit of the quotient of two functions is equal to the quotient of their limits, provided the denominator is not zero.
+
+105. Which of the following Commonwealth Acts is known as the oldest Mechanical Engineering Law?
+A. Commonwealth Act 394
+B. Commonwealth Act 594
+C. Commonwealth Act 294*
+D. Commonwealth Act 8394
+
+106. How do you call a sequence of numbers where the succeeding term is greater than the preceding term?
+A. Dissonant series
+B. Isometric series
+C. Convergent series
+D. Divergent series *
+
+107. This is a series of sequential method for carrying out a desire procedure to solve problems.
+A. Algorithm*
+B. Hypsogram
+C. Logarithm
+D. Angstrom
+
+108. This is use for expressing wavelengths of light or ultraviolet radiation with a unit or length equal to 10^-10 metre.
+A. Mersenne number
+B. Midae
+C. Light year
+D. Angstrom *
+
+109. It is a collection of numbers or letters used to represent a number arrange property in rows and columns.
+A. Determinant
+B. Matrix 
+C. Array *
+D. Equation
+
+110. It is a high-level programming language for the computer used to express mathematical and scientific problems in a manner that resembles English rather than computer notations.
+A. Algol *
+B. Cobol
+C. Pascal
+D. Aldus
+
+111. In complex algebra, we use a diagram to represent a complex plane commonly called as:
+A. Venn diagram
+B. Histogram
+C. Argand diagram *
+D. Funicular diagram
+
+112. The area bounded by two concentric circles is called as
+A. Annulus *
+B. Ring
+C. Disk
+D. sector
+
+113. The ratio of annual sales to the average of assets used in producing these sales.
+A. Inventory turn-over
+B. Operating-expense ratio
+C. Asset turnover*
+D. Quick ratio
+
+114. 10 to the negative power of 18 is the value of prefix:
+A. Atto*
+B. Femto
+C. Micro
+D. Pico
+
+115. "Whenever a net force acts on a body, it produces acceleration in the direction of the resultant force, an acceleration which is directly proportional to the resultant force and inversely proportional to the mass of the body". How do you call this theory?
+A. Newton's First Law of Motion
+B. Faraday's Law of Forces
+C. Newton's Second Law of Motion *
+D. Hook's Law of Equilibrium
+
+116. It is defined that the momentum of a moving object is the product of its mass, m and velocity, v. In Newton's law of motion, what is the rate of change of momentum with respect to time?
+A. Power
+B. Momentum
+C. Energy
+D. Force *
+
+117. The loss of weight of a body submerged in a fluid is:
+A. Proportional to the weight of the body
+B. Proportional to the depth of submergence
+C. Equal to the weight of the fluid displaced *
+D. Independent of the volume of the body
+
+118. The amount of company's profit that the board of directors of the corporation decides to distribute to ordinary shareholders
+A. Dividend *
+B. Return
+C. Share of stock
+D. Par value
+
+119. To be a member of the Board of Mechanical Engineering, he/she must be at least how many years old?
+A. 25 years
+B. 30 years
+C. 35 years*
+D. 40 years
+
+120. When a homogeneous, flexible cord is held at the two ends and allowed to sag freely on its own weight, it will produce a curve very similar to a parabola opening upwards. How do you call this curve?
+A. Parabola
+B. Catenary *
+C. Cycloid
+D. Epicycloids
+
+121. How do you call the line passing through the focus and perpendicular to the directrix of a parabola?
+A. Latus *****
+B. Axis of parabola *
+C. Transverse axis
+D. Major axis
+
+122. What is the ratio of the distance between the foci to the distance between the vertices in either hyperbola or ellipse?
+A. Eccentricity *
+B. Latus
+C. Variance
+D. Deviation
+
+123. It is a statement that one mathematical expression is greater than or less than another. How do you call this?
+A. Conditional expression
+B. Inequality *
+C. Interval
+D. Domain
+
+124. What is the artificial expense that spreads the purchase price of an asset or another property over a number of years?
+A. Depreciation *
+B. Amnesty
+C. Sinking fund
+D. Bond
+
+125. How do you classify this interest rate, which specifies the actual rate of interest on the principal for one year?
+A. Nominal rate
+B. Rate of return
+C. Exact interest rate
+D. Effective rate *
+
+126. What type of curve is generated by a point, which moves in uniform circular motion about an axis, while travelling with a constant speed, v, parallel to the axis.
+A. A cycloid
+B. An epicycloids
+C. A hypocycloids
+D. A helix*
+
+127. What do you call the possible outcome of an experiment?
+A. A sample space
+B. A random point
+C. An event *
+D. A finite set
+
+128. A branch of mathematics which uses the properties of numbers by using symbols or letters to represent numbers in arithmetic operations which usually variables and unknown quantities which usually involves the use and rearranging or equations.
+A. Trigonometry
+B. Algebra *
+C. Geometry
+D. Calculus
+
+129. It refers to a straight line, which a curve approaches closely, but never meets or touches the curve.
+A. Asymptote *
+B. Directrix
+C. Latus
+D. Line segment
+
+130. In a triangle, the length of a line which is equal to the square root of the sides adjacent to the point where this line started minus the product of the segments of the third side is known as:
+A. Angle bisector *
+B. Perpendicular bisector
+C. Median
+D. Trisector
+
+131. The whole is greater than any one of its parts. This statement is known as:
+A. Postulate
+B. Hypothesis
+C. Axiom *
+D. Theorem
+
+132. A perpendicular segment from a vertex of the triangle to the line containing the opposite side is known as:
+A. Median
+B. Angular bisector
+C. Altitude *
+D. Perpendicular bisector
+
+133. An Sl unit of area equal to 100 sq. meter.
+A. Arc*
+B. Acre
+C. Hectares
+D. Are 
+
+134. The angle that the line of sight to the object, makes with the horizontal, which is above the eye of the observer, is called as:
+A. Angle of elevation *
+B. Angle of depression
+C. Acute angle
+D. Obtuse angle
+
+135. A series of numbers in which each number or term is derived from the preceding number by adding a constant value to it is known as:
+A. Geometric sequence
+B. Analytical sequence
+C. Arithmetic sequence *
+D. Differential sequence
+
+136. A series of equal payments occurring at equal periods of time.
+A. Annuity *
+B. Sinking fund
+C. Cash flow
+D. Annual cost
+
+137. Quick ratio is defined as the ratio of quick assets to the current liabilities, sometimes this is called:
+A. Acid test ratio *
+B. Debit ratio
+C. Equity ratio
+D. Current ratio
+
+138. Form of business/company ownership:
+A. Partnership
+B. Corporation
+C. Single partnership
+D. All of the above *
+
+139. It is defined to be any method of repaying a debt, the principal and interest included usually by a series of equal payments at periodic intervals of time.
+A. Amortization *
+B. Annuity
+C. Deferred annuity
+D. Preferred annuity
+
+140. What is a borrower of a particular loan almost always required to do during repayment?
+A. Pay exactly the same amount of interest each payment.
+B. Repay the loan over an agreed-upon amount of time.*
+C. Pay exact the same amount of principal each payment.
+D. The choices A and C above
+
+179. What do you think is the lessening of the value of an asset due to a decrease in the quantity available as a coal, oil and timber in forest?
+A. Depletion *
+B. Amortization
+C. Depreciation
+D. Investment
+
+180. In the problem of writing the equation of a certain curve with respect to another axes in which the new axes are parallel to the original axes and similarly directed is known as:
+A. Translation of axes *
+B. Reversal of axes
+C. Notation of axes
+D. Relocation of axes
+
+181. A type of bond, without any security behind them except a promise to pay by the issuing corporation is known as:
+A. Collateral trust bond
+B. Mortgage bond
+C. Debenture bond *
+D. Joint bond
+
+182. A situation whereby payment is made for work not done. The term also applies to the case where more workers are used than a reasonable requirement for efficient operation.
+A. Downtime pay*
+B. Feather bidding 
+C. Check-in-pay
+D. Moon lighting
+
+183. The difference between what a negotiable paper is worth in the future and its present worth is known as:
+A. Book value
+B. Sunk value
+C. Salvage value
+D. Discount*
+
+184. The temperature to which the air must be cooled at constant temperature to produce saturation.
+A. Absolute temperature
+B. Dew point*
+C. 273 K
+D. Critical temperature
+
+185. A net force that will give to a mass of one gram an acceleration of 1 cm/s^2 is said to be:
+A. Newton
+B. Kilogram force
+C. Ergs
+D. Dyne*
+
+186. The index that gives the rate earned per share based on current price per share is called as:
+A. Price-earning ratio
+B. Operating expense ratio
+C. Dividend yield *
+D. Equity ratio
+
+187. A regular polyhedron having 12 regular pentagons is called as:
+A. Icosahedron
+B. Dodecahedron *
+C. Octahedron
+D. Tetrahedron
+
+188. Two angles whose sum is 360° is called:
+A. Explementary angles *
+B. Complimentary angles
+C. Supplementary angles
+D. Elementary angles
+
+189. What is an annuity?
+A. The future worth of a present amount.
+B. The present worth of a future amount.
+C. A series of uniform amounts over a period of time. *
+D. An annual repayment of a loan.
+
+190. When using a net present worth calculations to compare two projects, which of the following could invalidate the calculation?
+A. Use of the same discount rate for each period.
+B. Evaluating over different time periods. *
+C. Differences in the magnitudes of the projects.
+D. Mutually exclusive projects.
+
+191. What must two investments with the same present worth and unequal lives have?
+A. Different equivalent uniform annual cash flows.*
+B. Different salvage values.
+C. Identical salvage values.
+D. Identical equivalent uniform annual cash flows.
+
+192. A leak from a faucet comes out in separate drops. Which of the following is the main cause of this phenomenon?
+A. Air resistance
+B. Surface tension *
+C. Gravity
+D. Viscosity of the fluid
+
+193. Which of the following elements and compounds is unstable in its pure form?
+A. Hydrochloric acid
+B. Carbon dioxide
+C. Sodium *
+D. Helium
+
+194. What is the actual geometric shape of the methane molecule?
+A. Tetrahedral *
+B. Square planar
+C. Pyramidal
+D. Linear
+
+195. A substance is oxidized when which of the following occurs?
+A. It losses electrons. *
+B. It becomes more negative.
+C. It gives off heat.
+D. It absorbs energy.
+
+196. Reactions generally proceed faster at higher temperatures because of which of the following?
+A. The molecules are less energetic.
+B. The molecules collide more frequently.
+C. The activation energy is less.
+D. Both B and C *
+
+197. Which one of the following statements regarding organic substances is false?
+A. Organic matter is generally stable at very high temperatures.*
+B. Organic substances generally dissolve in high-concentration acids.
+C. All organic matter contains carbon.
+D. Organic substances generally do not dissolve in water.
+
+198. Which of the following affects most of the electrical and thermal properties of materials?
+A. The weight of the atoms.
+B. The electrons, particularly the outermost one. *
+C. The weight of the protons.
+D. The magnitude of electrical charge of protons.
+
+199. What are the valence electrons?
+A. The electrons of complete quantum shells.
+B. The outer shell electrons. *
+C. Electrons with positive charge.
+D. The K-quantum shell electrons.
+
+200. How do you call the strong bond between hydrogen atoms?
+A. Ionic and metallic bonds
+B. Ionic bond
+C. Covalent bond *
+D. Metallic bond
+
+201. What are Van der Waals forces?
+A. Forces present only in gases.
+B. Primary bonds between atoms.
+C. Forces not present in liquids.
+D. Weak secondary bonds between atoms. *
+
+202. Which of the following is not a viscoelastic material?
+A. Metal *
+B. Rubber
+C. Plastic
+D. Glass
+
+203. In molecules of the same composition, what are variations of atomic arrangements known as?
+A. Isomers *
+B. Monomers
+C. Polymers
+D. Crystal systems
+
+204. Which of the following is false?
+A. The acceleration of a body rotating with a constant angular velocity is zero.*
+B. Angular momentum for rigid bodies may be regarded as the product of angular velocity and inertia.
+C. The radius of gyration for a mass of uniform thickness is identical to that for a planar area of the same shape.
+D. Kinematics is the study of the effects of motion, while kinetics is the study of the causes of motion.
+
+205. What do you call the one-fourth of a great circle?
+A. Cone
+B. Chord
+C. Pyramid
+D. Quadrant *
+
+206. A plane closed curve, all points of which are the same distance within, called the center.
+A. Arc
+B. Circle *
+C. Radius
+D. Chord
+
+207. What do you call the replacement of the original cost of an investment?
+A. Pay off
+B. Return on investment
+C. Break even
+D. Capital recovery *
+
+208. If f(x) = 0, then point (x1, y1) is called:
+A. Minimum point
+B. Inflection point*
+C. Maximum point
+D. Critical point
+
+209. Adding more solute to an already saturated solution will cause the excess solute to settle to the bottom of the container. What is this process called?
+A. Precipitation *
+B. Dehydration
+C. Hydration
+D. Saturation
+
+210. The length of time at which the original cost of capital used to purchase a unit has already been recovered.
+A. Economic life
+B. Physical life
+C. Write off period *
+D. Salvage life
+
+211. The actual interest earned by a given principal is known as:
+A. Compound interest
+B. Effective interest *
+C. Simple interest
+D. Nominal interest
+
+216. This law states, "The voltage, v, across a resistor is directly proportional to the current, I, flowing through the resistor." How do you call this law?
+A. Kirchhoff's law
+B. Ampere's law
+C. Ohm's law *
+D. Gauss' law
+
+217. In electricity, it is an ability of an element to resist the flow of current. What is this?
+A. Resonance
+B. Inductance
+C. Conductance
+D. Resistance *
+
+218. In electrical circuits, how do you call the reciprocal of resistance?
+A. Resonance
+B. Inductance
+C. Conductance*
+D. Resistance
+
+220. How do you call a line segment from the center of a regular polygon to the midpoint of a side? It is also called as inradius, the radius of an incircle?
+A. Radius
+B. Circumradius
+C. Apothem *
+D. Inradius
+
+223. How do you call a method of describing a set where the elements are separated by commas and enclosed in braces?
+A. Tabular or roster form *
+B. Equal form
+C. Rule form
+D. Equivalent form
+
+230. This is a type of bond whose guaranty is in lieu on railroad equipment. What is this type of bond?
+A. Equipment obligation bond *
+B. Registered bond
+C. Debenture bond
+D. Infrastructure bond
+
+234. What is the ratio of the distance between the foci to the distance between the vertices in either hyperbola or ellipse?
+A. Eccentricity*
+B. Variance
+C. Latus
+D. Deviation
+
+235. It is a method of depreciation where a fixed sum of money is regularly deposited at compound interest in a real or imaginary fund in order to accumulate an amount equal to the total depreciation of an asset at the end of the assets estimated life. How do you call this depreciation?
+A. Straight line method
+B. Declining balance method
+C. SYD method
+D. Sinking Fund method *
+
+236. Grand total of the assets operational capability of a corporation.
+A. Authorized capital *
+B. Earning value
+C. Investment
+D. Money market
+
+237. The process of recording all the transactions of the company. which affect any investment of capital so that at any time the results of investments, may be known as:
+A. Bookkeeping *
+B. Profit and loss statement
+C. Balancing accounts
+D. Accounting 
+
+238. A system of units based on time, length and mass is called:
+A. Absolute system
+B. cgs system
+C. Gravitational system
+D. mks system*
+
+239. A US unit capacity used to measure solids equal to 7056 cubic inches (0.1156 m³).
+A. Furlong
+B. Bushel 
+C. Barrel *
+D. Bar
+
+240. It refers to a statistical distribution having two distinct peaks of frequency distribution.
+A. Bimodal *
+B. Biaxial
+C. Binomial
+D. Bilingual
+
+241. The straight line or plane that divides a line, a plane, or an angle into two equal parts.
+A. Divisor
+B. Eliminator
+C. Trisector
+D. Bisector *
+
+242. A law, which states that a curvature of the central fiber is proportional to the bending moment in homogeneous bar.
+A. Euclid
+B. Bernoulli-Euler*
+C. Thailus
+D. Torrecelli
+
+243. A mathematical method that combines two numbers, quantities, etc., to give a third quantity. An example is the multiplication of two numbers in arithmetic.
+A. Binary operation *
+B. Trinomial
+C. Polynomial
+D. Sequence
+
+244. An algebraic expression having two variables in it. For example, 3x + y is called
+A. Boolean Algebra *
+B. Matrix
+C. Elementary Algebra
+D. Binomial 
+
+245. A logarithm having a base 10 is called:
+A. Natural logarithm
+B. Briggsian logarithm*
+C. Complex logarithm
+D. Naperian logarithm
+
+246. Any two points along a streamline in an ideal fluid in steady flow, the sum of the pressure, the potential energy per unit volume and the kinetic energy per unit volume has the same value. This concept is known as the:
+A. Pascal's Theorem
+B. Fluid Theory
+C. Hydraulic Theorem
+D. Bernoulli's Energy Theorem *
+
+247. If the temperature of a confined gas does not change, the product of the pressure and volume is constant. This is known as:
+A. Boyle's law *
+B. Archimedes Principle
+C. Pascal's law
+D. Torrecelli's Principle
+
+248. The quantity of heat required to raise the temperature of one pound mass of water through one degree Fahrenheit is known as:
+A. Calorie
+B. British thermal unit *
+C. Specific heat
+D. Energy
+
+249. Which statement about a charge placed on a dielectric material is true?
+A. The charge increases the conductivity of the material.
+B. The charge is confined to the region in which the charge was placed.*
+C. The charge is immediately lost to the atmosphere.
+D. The charge is instantly carried to the material's surface.
+
+250. The numbers \sqrt{3}, \sqrt{5} \sqrt[4]{2}, \pi, \frac{2}{a^{2}} are examples of set of:
+A. natural numbers
+B. integers
+C. irrational numbers 
+D. rational numbers*
+
+251. Given that a, b, and c are real numbers. If a=b, then a+c=b+c, what property is it?
+A. Reflexive
+B. Symmetric
+C. Transitivity
+D. Addition property of equality *
+
+261. A type of bond, without any security behind them except a promise to pay by the issuing corporation is known as:
+A. Collateral trust bond
+B. Debenture bond *
+C. Mortgage bond
+D. Joint bond
+
+262. A situation whereby payment is made for work not done. The term also applies to the case where more workers are used than a reasonable requirement for efficient operation.
+A. Downtime pay *
+B. Feather bidding 
+C. Check-in-pay
+D. Moon lighting
+
+263. The difference between what a negotiable paper is worth in the future and its present worth is known as:
+A. Book value
+B. Sunk value
+C. Salvage value
+D. Discount *
+
+266. The property of wave whereby waves of different frequency spread apart spread apart from one another.
+A. Reflection
+B. Refraction
+C. Dispersion *
+D. Diffraction
+
+267. The audible sound frequency is in the range of which of the following?
+A. Above 20,000 Hz
+B. Below 20 Hz
+C. between 100 and 1000 Hz
+D. 10 to 20,000 Hz*
+
+275. The motion describe by the equation x(t)=A cos(wt-\phi) is:
+A. motion with constant velocity
+B. motion with constant acceleration
+C. oscillatory motion *
+D. motion in which the acceleration is proportional to the velocity
+
+277. The project engineering segment of an economic feasibility study will include all of the following except:
+A. A description of a fabrication process
+B. Raw materials and Supplies
+C. The estimated demand for the final product 
+D. The transportation expensed for raw materials and products *
+
+278. When a mouth organ is blown harder, which one of the following changes occurs in the characteristic of the sound wave?
+A. The wave frequency increases
+B. The wave will travel faster
+C. The wave frequency decreases
+D. The wave amplitude increases *
+
+279. A diagonal matrix is a square matrix whose:
+A. Diagonal entries are all one
+B. Non-diagonal entries are all zero *
+C. Diagonal entries are all zero
+D. Non-diagonal entries are all one
+
+280. It took longer that two hours for a driver to cover a distance of 120 miles even though the average reading on this car's speedometer was 60 mi/hr the most logical explanation for this delay is that:
+A. The speedometer is faulty
+B. The luggage in the car impeded its progress
+C. The tires are underinflated, thus reducing the average diameter of the tires *
+D. The headwind is too strong
+
+281. For an airfoil that is in motion through a fluid, the lift on the airfoil results from:
+A. The turbulent flow occurring above the airfoil
+B. The dragforce that increases the angle of the wing relative to the flow
+C. The increased velocity of the fluid above the air foil
+D. The reduce pressure above the air foil *
+
+303. The delay on the part of the creditor to accept the performance of an obligation.
+A. Dolo incidence
+B. Mora acipiende *
+C. dolo causante
+D. mora solvendi
+
+320. It is a type of polygon in which each interior angle must be less than or equal to 180^{\circ} and all vertices 'point upwards' away from the interior. How do you call this polygon?
+A. Concave polygon
+B. Convex polygon*
+C. Regular polygon
+D. Irregular polygon
+
+321. What is the indirect product cost (IPC)spending variance?
+A. The IPC volume adjusted budget minus the local IPC absorbed.
+B. The IPC volume adjusted budget [fixed + volume (variable IPC rate)].
+C. The difference between actual IPC and IPC volume adjusted budget. *
+D. The difference between actual IPC and IPC absorbed.
+
+322. A leak from a faucet comes out in separate drops. Which of the following is the main cause of this phenomenon?
+A. Air resistance
+B. Gravity
+C. Surface tension *
+D. Viscosity of the fluid
+
+323. What is the actual geometric shape of the methane molecule?
+A. Tetrahedral *
+B. Square planar
+C. Pyramidal
+D. Linear
+
+324. How do you call a polygon with 10,000 sides?
+A. Hectogon
+B. Chilliagon
+C. Myriagon *
+D. Octacontagon
+
+328. What is a pole pitch?
+A. The angle at which the pole windings are wound.
+B. The space on the stator allocated to two poles.
+C. The space on the stator allocated to one pole.*
+D. The mica used to insulate the poles from each other.
+
+329. Which of the following is false?
+A. The acceleration of a body rotating with a constant angular velocity is zero.*
+B. Angular momentum for rigid bodies may be regarded as the product of angular velocity and inertia.
+C. The radius of gyration for a mass of uniform thickness is identical to that for a planar area of the same shape.
+D. Kinematics is the study of the effects of motion, while kinetics is the study of the causes of motion.
+
+330. Which statement about a charge placed on a dielectric material is true?
+A. The charge increases the conductivity of the material.
+B. The charge is confined to the region in which the charge was placed. *
+C. The charge is immediately lost to the atmosphere.
+D. The charge is instantly carried to the material's surface.
+
+331. Which of the following is not a property of magnetic field lines?
+A. Magnetic field lines have no beginnings and no ends.
+B. The lines cross themselves only at right angles*
+C. The line intersect surfaces of equal intensity at right angles.
+D. The field is stronger where the lines are closer together.
+
+332. Tesla is unit of which of the following:
+A. Magnetic induction * 
+B. Inductance
+C. Capacitance
+D. Magnetic flux
+
+333. Reactions generally proceed faster at higher temperatures because of which of the following?
+A. The molecules are less energetic.
+B. The molecules collide more frequently.
+C. The activation energy is less.
+D. Both B and C *
+
+334. Which one of the following statements regarding organic substances is false?
+A. Organic matter is generally stable at very high temperatures.*
+B. Organic substances generally dissolve in high-concentration acids.
+C. All organic matter contains carbon.
+D. Organic substances generally do not dissolve in water.
+
+335. Which of the following events will cause the optimal lot size, given by the classic EOQ model with no shortages, to increase?
+A. A decrease in inventory carrying cost.
+B. A decrease in demand.
+C. An increase in demand.
+D. A or C above *
+
+336. The process of one substance mixing with another because of molecular motion is known as:
+A. adhesion
+B. diffusion *
+C. cohesion
+D. confusion
+
+337. The atomic weight of hydrogen is 1 gram per gram-atom. What is the mass of a hydrogen atom?
+A. 1.66\times10^{-24}g/atom *
+B. 1 g/atom
+C. 6.02\times10^{-23}g/atom
+D. The mass is too small to calculate.
+
+338. Those cost that arise at the result of a change in operations or policy or it is the ratio of a small increment cost and a small increment of output.
+A. Incremental cost
+B. Differential cost *
+C. Marginal cost
+D. Promotional cost
+
+339. The index that gives the rate earned per share based on current price per share is called as:
+A. Price-earning ratio
+B. Operating expense ratio
+C. Dividend yield *
+D. Equity ratio
+
+340. A man owes P500, due in 3 years and P800 due in 7 years. He is allowed to settle these obligations by a single payment on the 6^{th} year. Find how much he has to pay on the 6^{m} year if money is worth 14% compounded semi-annually.
+A. P1,449.12*
+B. P1,339.12
+C. P1,559.12
+D. P1,669.12
+    </script>
+
+    <script>
+        // Requested specific IDs map exactly to the parsed raw data IDs
+        const allowedNumbers = [
+            ...Array.from({length: 140 - 33 + 1}, (_, i) => i + 33), 
+            ...Array.from({length: 211 - 179 + 1}, (_, i) => i + 179),
+            216, 217, 218, 220, 223, 230,
+            ...Array.from({length: 251 - 234 + 1}, (_, i) => i + 234),
+            261, 262, 263, 266, 267, 275,
+            ...Array.from({length: 281 - 277 + 1}, (_, i) => i + 277),
+            303,
+            ...Array.from({length: 324 - 320 + 1}, (_, i) => i + 320),
+            ...Array.from({length: 340 - 328 + 1}, (_, i) => i + 328)
+        ];
+
+        const rawText = document.getElementById('raw-data').textContent.trim();
+        let quizData = [];
+        let totalScore = 0;
+        let currentIdx = 0;
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function initApp() {
+            const lines = rawText.split('\n');
+            let currentQuestion = null;
+            let allParsedQuestions = [];
+
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i].trim();
+                if (line === '') continue;
+
+                const qMatch = line.match(/^(\d{1,3})\.\s+(.*)/);
+                
+                if (qMatch) {
+                    if (currentQuestion && currentQuestion.options.length > 0) {
+                        allParsedQuestions.push(currentQuestion);
+                    }
+                    currentQuestion = {
+                        originalNum: parseInt(qMatch[1]),
+                        qText: qMatch[2],
+                        options: [],
+                        ans: 'A', // default
+                        userAnswer: null
+                    };
+                } else if (currentQuestion) {
+                    let foundOption = false;
+                    const optRegex = /(?:^|\s)([A-D])\.\s*(.*?)(?=(?:\s+[A-D]\.\s*)|$)/g;
+                    let match;
+                    while ((match = optRegex.exec(line)) !== null) {
+                        foundOption = true;
+                        let optLetter = match[1].toUpperCase();
+                        let optText = match[2].trim();
+                        
+                        if (optText.endsWith('*')) {
+                            currentQuestion.ans = optLetter;
+                            optText = optText.replace(/\*+$/, '').trim();
+                        }
+                        
+                        if (!currentQuestion.options.find(o => o.letter === optLetter)) {
+                            currentQuestion.options.push({ letter: optLetter, text: optText });
+                        }
+                    }
+
+                    if (!foundOption) {
+                        if (currentQuestion.options.length === 0) {
+                            currentQuestion.qText += " " + line;
+                        } else {
+                            let lastOpt = currentQuestion.options[currentQuestion.options.length - 1];
+                            lastOpt.text += " " + line;
+                            if (lastOpt.text.endsWith('*')) {
+                                currentQuestion.ans = lastOpt.letter;
+                                lastOpt.text = lastOpt.text.replace(/\*+$/, '').trim();
+                            }
+                        }
+                    }
+                }
+            }
+            
+            if (currentQuestion && currentQuestion.options.length > 0) {
+                allParsedQuestions.push(currentQuestion);
+            }
+
+            // Filter for only requested numbers
+            let filteredQuestions = allParsedQuestions.filter(q => allowedNumbers.includes(q.originalNum));
+
+            if (filteredQuestions.length === 0) {
+                document.getElementById('q-text').innerHTML = "<span class='error-message'>Parse Error: Could not extract questions from the provided file.</span>";
+                return;
+            }
+
+            // Randomize array
+            shuffle(filteredQuestions);
+
+            // Re-number starting from 1
+            filteredQuestions.forEach((q, idx) => {
+                q.num = idx + 1;
+            });
+
+            quizData = filteredQuestions;
+            
+            document.getElementById('nav-header').innerText = `1 to ${quizData.length} Navigator`;
+            document.getElementById('controls').style.display = 'flex';
+            buildNav();
+            renderQuestion();
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('overlay').classList.toggle('show');
+        }
+
+        function buildNav() {
+            const grid = document.getElementById('navGrid');
+            grid.innerHTML = '';
+            quizData.forEach((q, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn';
+                btn.id = `nav-${i}`;
+                btn.innerText = q.num;
+                btn.onclick = () => { 
+                    currentIdx = i; 
+                    renderQuestion(); 
+                    if(window.innerWidth <= 768) toggleSidebar(); 
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function updateNavStyles() {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`nav-${currentIdx}`).classList.add('active');
+        }
+
+        function renderQuestion() {
+            const q = quizData[currentIdx];
+            document.getElementById('q-num').innerText = `Question ${q.num} of ${quizData.length}`;
+            document.getElementById('q-text').innerText = q.qText;
+            
+            const grid = document.getElementById('opt-grid');
+            grid.innerHTML = '';
+            
+            const feedback = document.getElementById('feedback');
+            feedback.className = 'feedback';
+            feedback.innerText = '';
+            feedback.style.display = 'none';
+
+            q.options.forEach((opt) => {
+                const btn = document.createElement('div');
+                btn.className = 'option';
+                
+                let textToDisplay = opt.text.replace(/\*$/, '').trim();
+
+                btn.innerHTML = `<span class="opt-letter">${opt.letter}.</span> ${textToDisplay}`;
+                
+                if (q.userAnswer) {
+                    btn.classList.add('disabled');
+                    if (opt.letter === q.ans) {
+                        btn.classList.add('actual-correct');
+                    }
+                    if (opt.letter === q.userAnswer && q.userAnswer !== q.ans) {
+                        btn.classList.add('selected-wrong');
+                    }
+                } else {
+                    btn.onclick = () => handleAnswer(opt.letter);
+                }
+                grid.appendChild(btn);
+            });
+
+            if (q.userAnswer) {
+                feedback.style.display = 'block';
+                if (q.userAnswer === q.ans) {
+                    feedback.className = 'feedback success';
+                    feedback.innerText = 'Correct!';
+                } else {
+                    feedback.className = 'feedback error';
+                    feedback.innerText = `Incorrect! The correct answer is ${q.ans}.`;
+                }
+            }
+
+            // Update Controls
+            document.getElementById('btn-prev').disabled = currentIdx === 0;
+            
+            const btnNext = document.getElementById('btn-next');
+            const btnRetake = document.getElementById('btn-retake');
+
+            if (currentIdx === quizData.length - 1) {
+                btnNext.style.display = 'none';
+                btnRetake.style.display = 'inline-block';
+            } else {
+                btnNext.style.display = 'inline-block';
+                btnRetake.style.display = 'none';
+            }
+
+            updateNavStyles();
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise([document.getElementById('quizCard')]);
+            }
+        }
+
+        function handleAnswer(letter) {
+            const q = quizData[currentIdx];
+            q.userAnswer = letter;
+            
+            const navBtn = document.getElementById(`nav-${currentIdx}`);
+            if (letter === q.ans) {
+                totalScore++;
+                navBtn.classList.add('correct');
+            } else {
+                navBtn.classList.add('wrong');
+            }
+            
+            document.getElementById('score-display').innerText = `Score: ${totalScore}`;
+            renderQuestion();
+        }
+
+        function nextQ() { if (currentIdx < quizData.length - 1) { currentIdx++; renderQuestion(); } }
+        function prevQ() { if (currentIdx > 0) { currentIdx--; renderQuestion(); } }
+
+        function retakeQuiz() {
+            quizData.forEach(q => { q.userAnswer = null; });
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('correct');
+                b.classList.remove('wrong');
+            });
+            totalScore = 0;
+            currentIdx = 0;
+            shuffle(quizData); // Re-randomize on retake
+            quizData.forEach((q, idx) => { q.num = idx + 1; }); // Re-number
+            buildNav();
+            document.getElementById('score-display').innerText = `Score: 0`;
+            renderQuestion();
+            document.getElementById('main-content').scrollTo(0,0);
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
