@@ -18,9 +18,14 @@ window.HUB_DATA = {
     sections: [
       { title: 'Quizzes', items: [
         { title: 'ME Review Exams — Daily Exam 17–21', desc: 'Sciences conversion, thermodynamics, fluid mechanics and fluid machineries. 118 questions with an exam filter.', href: 'quizzes/me-review-exams.html', type: 'quiz' },
-         { title: 'PRIME Coaching Elements', desc: 'Parallel elements from PRIME Coaching 1', href: 'quizzes/meslcoaching.html', type: 'quiz' }
+         { title: 'PRIME Coaching Elements', desc: 'Parallel elements from PRIME Coaching 1', href: 'quizzes/meslcoaching.html', type: 'quiz' },
+         { title: 'Bluebook', desc: 'Mix of both elements and problem solving from bluebook.', href: 'quizzes/bluebook.html', type: 'quiz' }
       ]},
-      { title: 'Problem solving', items: [] },
+       
+      { title: 'Problem solving', items: [
+         { title: 'Bluebook', desc: 'Mix of both elements and problem solving from bluebook.', href: 'quizzes/bluebook.html', type: 'quiz' }
+      ] },
+       
       { title: 'Review materials & PDFs', items: [] }
     ]
   },
