@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ME Review Exams Quiz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+
+        :root {
+            --bg-color: #000000;
+            --main-color: #121212;
+            --surface-color: #1e2b33;
+            --text-color: #ffffff;
+            --text-secondary: #aaaaaa;
+            --holo-blue-light: #33b5e5;
+            --holo-blue-dark: #0099cc;
+            --holo-green: #99cc00;
+            --holo-red: #ff4444;
+            --glow: 0 0 10px rgba(51, 181, 229, 0.5);
+        }
+
+        * { box-sizing: border-box; font-family: 'Roboto', 'Segoe UI', Tahoma, sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--holo-blue-dark); border-radius: 4px; }
+
+        /* Top Bar */
+        .top-bar {
+            background-color: var(--main-color);
+            color: var(--holo-blue-light);
+            padding: 15px 25px;
+            box-shadow: 0 2px 15px rgba(0, 153, 204, 0.3);
+            display: flex;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid var(--holo-blue-dark);
+        }
+
+        .hamburger {
+            background: none; border: none; font-size: 1.8rem; cursor: pointer;
+            color: var(--holo-blue-light); margin-right: 20px; transition: text-shadow 0.2s;
+        }
+        .hamburger:hover { text-shadow: var(--glow); }
+
+        .top-bar h1 {
+            margin: 0; font-size: 1.4rem; font-weight: 300;
+            text-transform: uppercase; letter-spacing: 2px; flex: 1;
+        }
+
+        .btn-shuffle {
+            background: transparent; color: var(--holo-blue-light);
+            border: 1px solid var(--holo-blue-dark); border-radius: 4px;
+            padding: 6px 14px; font-size: 0.85rem; font-weight: bold;
+            text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-shuffle:hover { background: var(--holo-blue-dark); color: #fff; box-shadow: var(--glow); }
+
+        .exam-select {
+            background: #0a0a0a; color: var(--holo-blue-light); border: 1px solid var(--holo-blue-dark);
+            border-radius: 4px; padding: 6px 10px; font-size: 0.85rem; margin-right: 10px; max-width: 230px;
+        }
+        .exam-tag { font-size: 0.85rem; color: var(--text-secondary); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; }
+
+        /* Sidebar Navigation */
+        #sidebar {
+            width: 320px; background-color: var(--main-color); color: white;
+            display: flex; flex-direction: column; transition: transform 0.3s ease;
+            position: fixed; height: calc(100% - 60px); top: 60px; z-index: 99;
+            transform: translateX(-100%);
+            border-right: 1px solid var(--holo-blue-dark);
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.5);
+        }
+        #sidebar.open { transform: translateX(0); }
+
+        .sidebar-header {
+            padding: 20px; font-size: 1.1rem; font-weight: bold; background-color: #0a0a0a;
+            color: var(--holo-blue-light); text-align: center; border-bottom: 1px solid var(--holo-blue-dark);
+        }
+
+        .nav-grid {
+            padding: 15px; display: grid; grid-template-columns: repeat(5, 1fr);
+            gap: 8px; overflow-y: auto; flex: 1; align-content: start;
+        }
+
+        .nav-btn {
+            background-color: transparent; color: var(--text-secondary); border: 1px solid #333;
+            padding: 10px 0; border-radius: 4px; cursor: pointer; font-weight: bold;
+            font-size: 0.9rem; transition: all 0.2s;
+        }
+        .nav-btn:hover { border-color: var(--holo-blue-light); color: var(--text-color); box-shadow: var(--glow); }
+        .nav-btn.active { background-color: var(--holo-blue-dark); color: white; border-color: var(--holo-blue-light); box-shadow: var(--glow); }
+        .nav-btn.correct { background-color: var(--holo-green); color: #000; border-color: var(--holo-green); }
+        .nav-btn.wrong { background-color: var(--holo-red); color: #fff; border-color: var(--holo-red); }
+
+        /* Main Content */
+        #main-content {
+            flex: 1; margin-top: 60px; padding: 40px 20px; display: flex; flex-direction: column;
+            align-items: center; overflow-y: auto; width: 100%;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+        }
+
+        .quiz-card {
+            background-color: var(--surface-color); width: 100%; max-width: 900px; padding: 40px;
+            border-radius: 8px; border: 1px solid #2a3b45; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+            height: fit-content; margin-bottom: 40px;
+        }
+
+        .question-header {
+            font-size: 1.1rem; color: var(--holo-blue-light); margin-bottom: 20px;
+            border-bottom: 1px solid #2a3b45; padding-bottom: 10px; font-weight: 300;
+            display: flex; justify-content: space-between;
+        }
+
+        .question-text {
+            font-size: 1.3rem; line-height: 1.6; margin-bottom: 30px; color: var(--text-color);
+            white-space: pre-wrap; font-weight: 400;
+        }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        @media (max-width: 768px) {
+            .exam-select { max-width: 120px; }
+            .options-grid { grid-template-columns: 1fr; }
+            .quiz-card { padding: 25px 20px; }
+            .top-bar h1 { font-size: 1.1rem; }
+        }
+
+        .option {
+            background-color: #151e24; border: 1px solid #2a3b45; padding: 16px 20px; border-radius: 4px;
+            font-size: 1.1rem; cursor: pointer; text-align: left; transition: all 0.2s;
+            display: flex; align-items: flex-start; color: var(--text-secondary);
+        }
+        .option:hover:not(.disabled) { border-color: var(--holo-blue-light); color: var(--text-color); box-shadow: var(--glow); }
+        .option.actual-correct {
+            background-color: rgba(153, 204, 0, 0.1); border-color: var(--holo-green);
+            color: var(--holo-green); box-shadow: 0 0 10px rgba(153, 204, 0, 0.4);
+        }
+        .option.selected-wrong {
+            background-color: rgba(255, 68, 68, 0.1); border-color: var(--holo-red);
+            color: var(--holo-red); box-shadow: 0 0 10px rgba(255, 68, 68, 0.4);
+        }
+        .option.disabled { cursor: default; }
+
+        .opt-letter { font-weight: bold; margin-right: 15px; color: var(--holo-blue-dark); }
+        .option:hover:not(.disabled) .opt-letter { color: var(--holo-blue-light); }
+        .option.actual-correct .opt-letter { color: var(--holo-green); }
+        .option.selected-wrong .opt-letter { color: var(--holo-red); }
+
+        .feedback {
+            padding: 20px; border-radius: 4px; font-size: 1.2rem; font-weight: 300;
+            margin-bottom: 20px; display: none; text-align: center;
+        }
+        .feedback.success { background-color: rgba(153, 204, 0, 0.1); color: var(--holo-green); border: 1px solid var(--holo-green); display: block; }
+        .feedback.error { background-color: rgba(255, 68, 68, 0.1); color: var(--holo-red); border: 1px solid var(--holo-red); display: block; }
+
+        .controls { display: flex; justify-content: space-between; border-top: 1px solid #2a3b45; padding-top: 20px; }
+
+        .btn {
+            background-color: transparent; color: var(--holo-blue-light); border: 1px solid var(--holo-blue-dark);
+            padding: 10px 25px; border-radius: 4px; font-size: 1rem; font-weight: bold; cursor: pointer;
+            text-transform: uppercase; transition: all 0.2s; letter-spacing: 1px;
+        }
+        .btn:hover:not(:disabled) { background-color: var(--holo-blue-dark); color: #fff; box-shadow: var(--glow); }
+        .btn:disabled { border-color: #333; color: #555; cursor: not-allowed; }
+        .btn-retake { border-color: var(--holo-blue-light); color: var(--holo-blue-light); }
+        .btn-retake:hover { background-color: var(--holo-blue-light); color: #000; }
+
+        #overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 98; display: none; }
+        #overlay.show { display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <button class="hamburger" onclick="toggleSidebar()">&#9776;</button>
+        <h1><a href="../mesl.html" style="color:inherit;text-decoration:none" title="Back to hub">← ME Review Exams</a></h1>
+        <select id="examFilter" class="exam-select" onchange="setFilter(this.value)"></select>
+        <button class="btn-shuffle" onclick="shuffleQuiz()">Shuffle</button>
+    </div>
+
+    <div id="overlay" onclick="toggleSidebar()"></div>
+    <div id="sidebar">
+        <div class="sidebar-header" id="nav-header">Loading...</div>
+        <div class="nav-grid" id="navGrid"></div>
+    </div>
+
+    <div id="main-content">
+        <div class="quiz-card" id="quizCard">
+            <div class="question-header">
+                <span id="q-num">Initializing...</span>
+                <span id="score-display" style="color: var(--holo-blue-light);">Score: 0</span>
+            </div>
+
+            <div class="exam-tag" id="exam-tag"></div>
+            <div class="question-text" id="q-text">Loading questions...</div>
+            <div class="options-grid" id="opt-grid"></div>
+            <div class="feedback" id="feedback"></div>
+
+            <div class="controls" id="controls" style="display:none;">
+                <button class="btn" id="btn-prev" onclick="prevQ()">&#8592; Prev</button>
+                <button class="btn btn-retake" id="btn-retake" style="display:none;" onclick="retakeQuiz()">Retake Quiz</button>
+                <button class="btn" id="btn-next" onclick="nextQ()">Next &#8594;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Question data: q = question, c = choices A-D, a = index of the correct choice -->
+    <script id="quiz-json" type="application/json">[{"e": "Daily Exam 17 – Sciences Conversion", "q": "An iron block weights 5 newtons and has a volume of 200 cubic centimeters. What is the density of the block?", "c": ["800 kg/m³", "988 kg/m³", "1255 kg/m³", "2550 kg/m³"], "a": 3}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "If the density of the gas is 0.003 slugs per cubic foot, what is the specific weight of the gas?", "c": ["9.04 N/m³", "15.2 N/m³", "76.3 N/m³", "98.2 N/m³"], "a": 1}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "The specific gravity of mercury relative to water is 13.55. What is the specific weight of mercury? (The specific weight of water is 62.4 lbf per cubic foot.)", "c": ["82.2 kN/m³", "102.3 kN/m³", "132.9 kN/m³", "150.9 kN/m³"], "a": 2}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "If the specific weight of a liquid is 58.5 lbf per cubic foot, what is the specific volume of the liquid?", "c": ["0.5321 cm³/g", "0.6748 cm³/g", "0.9504 cm³/g", "1.0675 cm³/g"], "a": 3}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "Which of the following are not units of pressure?", "c": ["Pa", "bars", "kg/m.s²", "kg/m²"], "a": 3}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "A cylinder weights 150 lbf. Its cross-sectional area is 40 square inches. When the cylinder stands vertically on one end, what pressure does the cylinder exert on the floor?", "c": ["14.1 kPa", "25.8 kPa", "63.2 kPa", "89.7 kPa"], "a": 1}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "What pressure is a column of water 100 centimeters high equivalent to?", "c": ["9810 dyne/cm²", "9810 N/m²", "0.1 bars", "0.1 atm"], "a": 1}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "How long must a current of 5.0 amperes pass through a 10 ohm resistor until a charge of 1200 coulombs passes through?", "c": ["1 min", "2 min", "3 min", "4 min"], "a": 3}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "A car moving at 70 km/hr has a mass of 1700 kg. What force is necessary to decelerate it at rate of 40 cm/s²?", "c": ["0.680 N", "42.5 N", "680 N", "4250 N"], "a": 2}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "A boy pulls a sled with a mass of 20 kg horizontally over a surface with a coefficient of friction of 0.20. It takes him 10 minutes to pull the sled 100 yards. What is his average power output over these 10 minutes?", "c": ["4 W", "6 W", "8 W", "10 W"], "a": 1}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "A force of 200 lbf acts on a block at an angle of 28° with respect to horizontal. The block is pushed 2 feet horizontally. What is the work done by this force?", "c": ["215 J", "320 J", "480 J", "540 J"], "a": 2}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "Two particles collide, stick together, and continue their motion together. Each particle has a mass of 10 g, and their respective velocities before the collision were 10 m/s and 100 m/s. What is the energy of the system after the collision?", "c": ["21.8 J", "30.2 J", "42.8 J", "77.9 J"], "a": 1}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "Air has a specific heat of 1 kJ/kg.K. If 2 BTU of energy is added to 100 g of air, what is the change in air temperature?", "c": ["10.0 °C", "21.1 °C", "44.1 °C", "88.2 °C"], "a": 1}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "In a constant temperature, closed system process, 100 BTU of heat is transferred to the working fluid at 100 °F. What is the change in entropy of the working fluid?", "c": ["0.18 kJ/K", "0.25 kJ/K", "0.34 kJ/K", "0.57 kJ/K"], "a": 2}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "If a ⅓ horsepower pump runs for 20 minutes, what is the energy used?", "c": ["0.06 ergs", "0.25 kW", "0.30 MJ", "0.11 kW.h"], "a": 2}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "A machine is capable of accelerating a 1 kg mass at 1 m/s² for 1 minute. The machine runs at 60 rpm. What is the power output of the machine?", "c": ["1 erg", "1 cal", "1 J", "1 W"], "a": 3}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "A power of 6 kW is supplied to the motor of a crane. The motor has an efficiency of 90%. With what constant speed does the crane lift an 800 lbf weight?", "c": ["0.09 cm/s", "0.32 cm/s", "0.98 cm/s", "1.52 cm/s"], "a": 3}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "One hundred milliliters of water in a plastic bag of negligible mass is to be catapulted upwards with an initial acceleration of 20.0 m/s². What force is necessary to do this? Assume that gravity is 9.81 m/s² and the density of water is 1 g/cm³.", "c": ["2.00 N", "2.98 N", "15.0 N", "2.00 kN"], "a": 1}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "What is the flow rate through a pipe 4\" in diameter carrying water at a velocity of 11 ft/sec?", "c": ["27,200 cm³/s", "726 cm³/s", "993 cm³/s", "19,200 cm³/s"], "a": 0}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "Two protons, each of charges 1.6 x 10⁻¹⁹ coulomb, are 3.4 micrometers apart. What is the change in the potential energy of the protons if they are brought 63 nanometers closer together?", "c": ["6.4 x 10⁻²⁹ J", "7.16 x 10⁻²⁴ J", "1.28 x 10⁻²⁴ J", "3.21 x 10⁻²⁴ J"], "a": 2}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "Find the pressure at the 100 fathom depth of water in kpag.", "c": ["1,793.96 kpag", "1,893.96 kpag", "1,983.96 kpag", "1,693.96 kpag"], "a": 0}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "Find the depth in furlong of the ocean (SG = 1.03) if the pressure at the seabed is 2,032.56 kpag.", "c": ["1", "2", "3", "4"], "a": 0}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "A 1 m x 1.5 m cylindrical tank is full of oil with SG = 0.92. Find the force acting at the bottom of the tank in dynes.", "c": ["106.33 x 10⁷ dynes", "106.33 x 10⁵ dynes", "106.33 x 10⁴ dynes", "106.33 x 10⁶ dynes"], "a": 0}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "The temperature inside a furnace is 320 °C and temperature of the outside is – 10 °C. What is the temperature difference in °R.", "c": ["495", "594", "945", "596"], "a": 1}, {"e": "Daily Exam 17 – Sciences Conversion", "q": "A boiler installed where the atmospheric pressure is 752 mm Hg has a pressure of 12 kg/cm². Find the absolute pressure, in MPa.", "c": ["1277.05 kPaa", "1772.05 kPaa", "1727.05 kPaa", "1572.07 kPaa"], "a": 0}, {"e": "Daily Exam 18 – Thermo 01", "q": "Determine the specific weight of air at 760 mmHg absolute and 22°C.", "c": ["1.024 kg/m³", "1.316 kg/m³", "1.197 kg/m³", "1.266 kg/m³"], "a": 2}, {"e": "Daily Exam 18 – Thermo 01", "q": "Find the enthalpy of Helium if its internal energy is 200 kJ/kg.", "c": ["144 kJ/kg", "223.42 kJ/kg", "333.42 kJ/kg", "166 kJ/kg"], "a": 2}, {"e": "Daily Exam 18 – Thermo 01", "q": "Compute the mass of a 2 m³ propane at 280 kPa and 40°C.", "c": ["6.47 kg", "5.1 kg", "10.20 kg", "9.47 kg"], "a": 3}, {"e": "Daily Exam 18 – Thermo 01", "q": "Find the mass of carbon dioxide having a pressure of 20 psia at 200°F with 10 ft³ volume.", "c": ["1.04 lbs", "1.14 lbs", "1.24 lbs", "1.34 lbs"], "a": 2}, {"e": "Daily Exam 18 – Thermo 01", "q": "An ideal gas at 0.80 atmospheres and 87°C 0.450 liter. How many moles are in the sample? (R = 0.0821 liter-atm/mole-K)", "c": ["0.0002 mole", "0.0378 mole", "0.0122 mole", "0.0091 mole"], "a": 2}, {"e": "Daily Exam 18 – Thermo 01", "q": "Find the work posses for a Helium gas at 20 deg C.", "c": ["609 kJ/kg", "168 kJ/kg", "229 kJ/kg", "339 kJ/kg"], "a": 0}, {"e": "Daily Exam 18 – Thermo 01", "q": "If air is at a pressure of 22.22 psia and at temperature of 800°R, what is the specific volume?", "c": ["11.3 ft³/lbm", "13.3 ft³/lbm", "33.1 ft³/lbm", "31.3 ft³/lbm"], "a": 1}, {"e": "Daily Exam 18 – Thermo 01", "q": "A bicycle tire has a volume of 600 cm³. It is inflated with carbon dioxide to pressure of 551.43 kPa at 20 °C. How many grams of CO₂ are contained in the tire? R(CO₂) = 0.18896 kJ/kg.K", "c": ["5.98 g", "4.63 g", "6.43 g", "3.83 g"], "a": 0}, {"e": "Daily Exam 18 – Thermo 01", "q": "What is the absolute pressure exerted on the surface of a submarine cruising 300 ft below the free surface of the sea? Assume specific gravity of sea water is 1.03.", "c": ["133.9 psia", "100.7 psia", "148.6 psia", "103.7 psia"], "a": 2}, {"e": "Daily Exam 18 – Thermo 01", "q": "An air compressor has an inlet enthalpy of 35 Btu/lb and an exit enthalpy of 70 Btu/lb. The mass flow rate of air is 3 lb/s. If the heat loss is 466.62 Btu/min, find the work input to the compressor.", "c": ["139.59 hp", "159.59 hp", "149.59 hp", "169.59 hp"], "a": 1}, {"e": "Daily Exam 18 – Thermo 01", "q": "A spherical balloon with a diameter of 6 m is filled with helium at 20 deg C and 200 kpa. Determine the mole number.", "c": ["9.28 Kmol", "10.28 Kmol", "11.28 Kmol", "13.28 Kmol"], "a": 0}, {"e": "Daily Exam 18 – Thermo 01", "q": "An elastic sphere containing gas at 120 kPa has a diameter of 1.0 m. Heating the sphere causes it to expand to a diameter of 1.3 m. During the process the pressure is proportional to the sphere diameter. Calculate the work done by the gas in KJ.", "c": ["41.8", "50.6", "87.5", "35.4"], "a": 2}, {"e": "Daily Exam 18 – Thermo 01", "q": "Steam enters a turbine stage with an enthalpy of 3700 KJ/kg and a velocity of 80 m/s and leaves with an enthalpy of 2864 KJ/kg with a velocity of 128 m/s. If the rate of a steam flow through the turbine is 0.44 kg/s, what is the work done in KW?", "c": ["365 kW", "366.0 kW", "365.64 kW", "366.50 kW"], "a": 2}, {"e": "Daily Exam 18 – Thermo 01", "q": "Two kilogram of air in a rigid tank changes its temperature from 32°C to 150°C. Find the work done during the process.", "c": ["236", "170", "195", "0"], "a": 3}, {"e": "Daily Exam 18 – Thermo 01", "q": "A perfect gas has a value of R = 58.8 ft-lb/lb-°R and k = 1.26. If 20 Btu are added to 10 lbs of the gas at constant volume when initial temperature is 90°F, find the final temperature.", "c": ["97°F", "104°F", "154°F", "185°F"], "a": 0}, {"e": "Daily Exam 18 – Thermo 01", "q": "Ammonia weighing 22 kgs is confined inside a cylinder equipped with a piston has an initial pressure of 413 kPa at 38°C. If 3200 kJ of heat is added to the ammonia until its final pressure and temperature are 413 kPa at 100°C, respectively, what is the amount of work done by the fluid in kJ?", "c": ["667", "304", "420", "502"], "a": 0}, {"e": "Daily Exam 18 – Thermo 01", "q": "A large mining company was provided with a 3 m³ of compressed air tank. Air pressure in the tank drops from 700 kPa to 150 kPa while the temperature remains constant at 28°C. What percentage has the mass of air in the tank been reduced?", "c": ["74.00", "72.45", "78.56", "78.57"], "a": 3}, {"e": "Daily Exam 18 – Thermo 01", "q": "A 4 m³/hr pump delivers water to a pressure tank. At the start, the gage reads 138 kPa until it reads 276 kPa and then the pump was shut off. The volume of the tank is 180 liters. At 276 kPa the water occupied 2/3 of the tank volume. Determine the volume of water that can be taken out until the gage reads 138 kPa.", "c": ["31.20 liters", "34.59 liters", "16.67 liters", "29.50 liters"], "a": 1}, {"e": "Daily Exam 18 – Thermo 01", "q": "Air is compressed adiabatically from 30°C to 100°C. If mass of air being compressed is 5 kg. Find the change in entropy.", "c": ["1.039 kJ/°K", "0.746 kJ/°K", "0", "1.245 kJ/kg"], "a": 2}, {"e": "Daily Exam 18 – Thermo 01", "q": "An insulated box containing helium gas falls from a balloon 4.5 km above the earth's surface. Calculate the temperature rise in deg C of the helium when box hits the ground.", "c": ["15.2", "14.1", "25.3", "12.6"], "a": 1}, {"e": "Daily Exam 18 – Thermo 01", "q": "A mass of 0.25 kg of an ideal gas has a pressure, temperature, and volume of 300 kPa and 80 deg. C and 0.07 cubic meter, respectively. The gas undergoes irreversible adiabatic process to a final pressure of 300 kPa and final volume of 0.10 cu. m, during which the work done on the gas is 25 kJ. Determine the Cv.", "c": ["0.685", "0.896", "0.658", "0.968"], "a": 2}, {"e": "Daily Exam 18 – Thermo 01", "q": "A cubical tank, 1 m on a side, contains a mixture of 1.8 kg of nitrogen and 2.8 kg of an unknown gas. The mixture pressure and temperature are 290 kPa and 340 K. Determine the molecular weight of the unknown gas.", "c": ["91", "70", "73", "77"], "a": 2}, {"e": "Daily Exam 18 – Thermo 01", "q": "A tank contains Helium for which heated from 85°F to a final temperature of 210°F in an unknown process. Find the change of internal energy in Btu/lb.", "c": ["94.02", "72.11", "84.11", "90.11"], "a": 0}, {"e": "Daily Exam 18 – Thermo 01", "q": "An ideal gas at a pressure of 500 kPa and a temperature of 75 deg. C is contained in a cylinder with a volume of 750 cubic meter. Some of the gas is released so that the pressure in the cylinder drops to 250 kPa. Determine the mass (in lbm) of the gas remaining in the cylinder.", "c": ["3755", "5054", "2198", "2292"], "a": 1}, {"e": "Daily Exam 18 – Thermo 01", "q": "A 200 m³ rigid tank contains compressed air at 1.2 MPa and 300°K. Determine how much work in Btu/lb can be obtained from this air if the environment conditions are 100 KPa and 300 K.", "c": ["56", "52", "58", "54"], "a": 2}, {"e": "Daily Exam 19 – Thermo 02", "q": "Two Carnot heat engine operate in series between a source at 527°C and sink at 17°C. The first engine rejects 400 KJ to the second engine. If both engines have the same efficiency. Calculate the source temperature for the second.", "c": ["272°C", "94.65°C", "208.66°C", "510°C"], "a": 2}, {"e": "Daily Exam 19 – Thermo 02", "q": "Consider two Carnot heat engines operating in series. The first engine receives heat from the reservoir at 2400 deg K and rejects the waste heat to another reservoir at temperature T. The second engine receives heat by the first one, convert some of it to work, and rejects the rest to a reservoir at 300 deg K. If thermal efficiencies of both engines are the same, determine the temperature T.", "c": ["849 deg K", "578 deg K", "763 deg K", "978 deg K"], "a": 0}, {"e": "Daily Exam 19 – Thermo 02", "q": "A Carnot cycle is represented by a rectangle in a Ts diagram that operates between temperature limits of 300 °K and 650 °K. Inscribed within a rectangle is an ellipse of maximum major and minor axes, represents a cycle and operating at the same temperature limits. Considering that the major axis of the ellipse is two times that of its minor axis. Determine the thermal efficiency of the cycle represented by an ellipse.", "c": ["44.88 %", "43.66 %", "48.48 %", "46.36 %"], "a": 0}, {"e": "Daily Exam 19 – Thermo 02", "q": "A coal fired power plant gave the following proximate analysis: 1.6% moisture, 15.7% ash, 27.8% volatile matter and 54.9% fixed carbon. Calculate its ash percent on a dry basis.", "c": ["16.00", "15.7", "18.62", "21.74"], "a": 0}, {"e": "Daily Exam 19 – Thermo 02", "q": "The samples of bituminous, subbituminous, and Lignite coal have the HHV of about 30000, 20000, 10000 kJ/kg, respectively. The mass-based ash content of all three samples is 15%. Determine the heat content based ash of bituminous coal in kg of ash/GJ.", "c": ["5", "75", "50", "15"], "a": 0}, {"e": "Daily Exam 19 – Thermo 02", "q": "Gas mixture has the following volumetric analysis: 40% He, 15% O₂, 20% N₂ and 15% CO₂. Find the gas constant of the mixtures.", "c": ["0.747", "0.447", "0.547", "0.647"], "a": 1}, {"e": "Daily Exam 19 – Thermo 02", "q": "A gas analysis is conducted in a preheater. The analysis of gas entering the preheater are 9.7% CO₂, 4.0% O₂, and 86.3% N₂ while the analysis of gas leaving the preheater are 9.2% CO₂, 4.9% O₂ and 85.9% N₂. The coal used has a carbon percentage of 75% by mass. Calculate the mass of air before the pre-heater per kg of coal fired.", "c": ["21.27", "20.28", "19.47", "41.19"], "a": 1}, {"e": "Daily Exam 19 – Thermo 02", "q": "A fuel oil has the following ultimate analysis: 85.43% carbon, 11.31% hydrogen, 2.7% oxygen, 0.34% sulfur, and 0.22% nitrogen. The oil is burned with 60% excess air. At 600 deg. F, find the free hydrogen in percent.", "c": ["10.97", "12.37", "11.65", "10.77"], "a": 0}, {"e": "Daily Exam 19 – Thermo 02", "q": "The calorific value of gaseous decane is 69 MJ/kg. Determine the lower heating value of decane gas in MJ/kg if the enthalpy of water at 25 deg. C is 2400 kJ/kg and for decane is 358 kJ/kg.", "c": ["68.64", "65.29", "65.65", "44.62"], "a": 2}, {"e": "Daily Exam 19 – Thermo 02", "q": "In a certain coal-fired power plant, a bituminous coal has the following composition: C = 71.5%, H = 5.0%, O = 7.0%, N = 1.3%, S = 3.6%, Ash = 8.2%, W = 3.4%. Determine the theoretical weight of Nitrogen in lb/lb of coal.", "c": ["6.234", "6.234", "7.526", "56.233"], "a": 2}, {"e": "Daily Exam 19 – Thermo 02", "q": "If the exhaust gases of a hydrogen fueled engine contain 22.3% H₂O, 7.44% O₂ and 70.2% N₂. At what equivalence ratio is it operating?", "c": ["0.0174", "0.598", "0.0921", "0.568"], "a": 1}, {"e": "Daily Exam 19 – Thermo 02", "q": "The ultimate analysis of a coal is 75% carbon, 5% hydrogen, 2% nitrogen, and the rest ash. Atmospheric air is 16°C and the standard pressure. The energy required to raise the combustion products (from 1 kg of coal) 16°C is 12.22 kJ/K. How much is the theoretical temperature of the combustion products in deg. C?", "c": ["2500.81", "2510.81", "2480.81", "2490.81"], "a": 3}, {"e": "Daily Exam 19 – Thermo 02", "q": "A certain Carnot power cycle uses 1 lb of air as a working substance is assumed to operate at temperature limits of 605°F and 75°F. The pressures at the beginning and end of the isothermal expansion process are 520 psia and 180 psia, respectively. Determine the heat supplied to the cycle in Btu/lb.", "c": ["47.4", "57.4", "67.4", "77.4"], "a": 3}, {"e": "Daily Exam 19 – Thermo 02", "q": "An air standard engine operates on Carnot cycle which have the ratio of maximum and minimum volume of 19. Given that the lower temperature of the cycle is fixed at 100 deg. C, determine the MAXIMUM thermal efficiency of the cycle if the compression ratio of adiabatic compression is variable.", "c": ["49.50", "68.5", "50.2", "75.28"], "a": 0}, {"e": "Daily Exam 19 – Thermo 02", "q": "1 kg of air at NTP is compressed in an Otto cycle with a compression ratio of 7. During the combustion process, 954.66 kJ of heat is added to the air. Determine the maximum efficiency of a Carnot cycle operating between the maximum and minimum temperatures of the Otto cycle.", "c": ["85.08", "54.86", "85.86", "86.15"], "a": 0}, {"e": "Daily Exam 19 – Thermo 02", "q": "The spark ignition engine of a vehicle operates between a temperature of 1600 K and 350 K. What is the maximum power developed in kW for this engine if assuming the air flow rate is 0.7 kg/min?", "c": ["2.213", "5.37", "3.80", "9.18"], "a": 2}, {"e": "Daily Exam 19 – Thermo 02", "q": "A Carnot heat engine converts one-fifth of the heat input into power output. If the temperature of the sink is reduced by 100 deg. C, its thermal efficiency is doubled. Determine the temperature of the source in deg. R.", "c": ["400", "172", "900.6", "446.0"], "a": 2}, {"e": "Daily Exam 19 – Thermo 02", "q": "At the start of compression an ideal Diesel cycle using air as working substance has a pressure of 16 psia, a temperature of 77°F and a specific volume of 14.2 ft³/lb. If the compression ratio of 16 and heat addition is 355 Btu per pound, calculate the pressure after expansion of the cycle in psia.", "c": ["26.39", "43.27", "39.57", "53.28"], "a": 2}, {"e": "Daily Exam 19 – Thermo 02", "q": "A dual cycle, which operates on air with a compression ratio of 16, has a low pressure of 200 kPa and a low temperature of 200 deg. C. If the cutoff ratio is 2 and the pressure ratio is 1.3, calculate the thermal efficiency.", "c": ["62.2", "67.5", "68.2", "69.0"], "a": 0}, {"e": "Daily Exam 19 – Thermo 02", "q": "A diesel cycle with has a compression ratio is 15 and cut-off ratio of 2.5, determine the temperature in C before constant volume heat rejection if maximum temperature is 3000 K.", "c": ["1392.08", "1092.08", "1192.08", "1292.08"], "a": 2}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "Find the loss of head in the pipe entrance if speed of flow is 10 m/s.", "c": ["5.10 m", "10.2 m", "17.4 m", "2.55 m"], "a": 3}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "Assume 8 ft³ of air at 100 psi, 100°F are compressed isothermally to a volume of 2 ft³. For each of end states the process, find the bulk modulus.", "c": ["400 and 100 psi", "400 and 110 psi", "400 and 120 psi", "400 and 130 psi"], "a": 0}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "A empty, open can is 30 cm high with a 15 cm diameter. The can, with the open end down, is pushed under water with a density of 1000 kg/m³. Find the water level in the can when the top of the can is 50 cm below the surface.", "c": ["17.20 cm", "2.12 cm", "4.20 cm", "5.87 cm"], "a": 1}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "A cylindrical pipe with water flowing downward at 0.03 m³/s having top diameter of 0.08, bottom diameter of 0.04 m and height of 1.5 m. Find the pressure between the pipe.", "c": ["154.63 kpa", "197.93 kpa", "252.44 kpa", "243.92 kpa"], "a": 2}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "If the velocity of discharge from a fire hose is 15 m/s and the hose is oriented 45° from the horizontal. Disregarding air friction, determine the maximum range of the discharge.", "c": ["14 m", "24 m", "33 m", "23 m"], "a": 3}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "Determine the size of pipe which will deliver 8 liters of medium oil (ν = 6.10 x 10⁻⁶ m²/s) assuming laminar flow conditions.", "c": ["622 mm", "754 mm", "950 mm", "835 mm"], "a": 3}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "The type of flow occupying in a 1 cm diameter pipe which water flows at a velocity of 2.50 m/s. Use ν = 1.13 x 10⁻⁶ m²/s of water.", "c": ["turbulent", "constant", "laminar", "none of these"], "a": 0}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "What force is exerted by water jet 60 mm diameter if it strikes a wall at the rate of 15 m/s?", "c": ["636.17 N", "4421.62 N", "764.23 N", "563.34 N"], "a": 0}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "A 300 mm diameter pipe discharges water at the rate of 200 l/s. Point 1 on the pipe has a pressure of 260 kpa and 3.4 m below point 1 is point 2 with a pressure of 300 kpa. Compute the head loss between points 1 and 2.", "c": ["4.29 m", "2.59 m", "6.32 m", "1.87 m"], "a": 3}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "Water flowing at the rate of 10 m/s from an orifice at bottom of a reservoir. Find the pressure at the bottom of reservoir.", "c": ["30 kpag", "60 kpag", "50 kpag", "40 kpag"], "a": 2}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "Steam flows through a nozzle at 400°C and 1 Mpa (h = 3263.9 KJ/kg) with velocity of 300 m/s. Find the stagnation enthalpy.", "c": ["3300 KJ/kg", "3290 KJ/kg", "3320 KJ/kg", "3309 KJ/kg"], "a": 3}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "Air flows through a nozzle at a speed of 350 m/s. Find the stagnation temperature if entrance temperature is 200°C.", "c": ["241.25°C", "251.25°C", "261.25°C", "271.25°C"], "a": 2}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "Carbon dioxide flows through a nozzle with a speed of 400 m/s. Compute the dynamic temperature.", "c": ["92.56°K", "94.56°K", "96.56°K", "98.56°K"], "a": 1}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "Carbon dioxide flows through a nozzle with speed of 380 m/s. The entrance condition of nozzle is 250°C and 1200 kpa. Find the stagnation pressure.", "c": ["2,136.34 kpa", "2,146.34 kpa", "2,156.34 kpa", "2,166.34 kpa"], "a": 0}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "Air enters a diffuser with a velocity of 200 m/s. Determine the velocity of sound if air temperature is 30°C.", "c": ["349 m/s", "359 m/s", "369 m/s", "379 m/s"], "a": 0}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "Air flows through a nozzle with temperature of entrance of 420°K stagnation temperature of 468°K. Find the mach number.", "c": ["0.744", "0.754", "0.764", "0.774"], "a": 1}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "Air at 10 deg C and 80 kpa enters a diffuser of a jet engine steadily with a velocity of 200 m/s. The inlet area of diffuser is 0.40 m². Determine the mass flow rate of air.", "c": ["72.79 kg/s", "74.79 kg/s", "76.79 kg/s", "78.79 kg/s"], "a": 3}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "Air pass thru a nozzle with efficiency of 90%. The velocity of air at the exit is 600 m/s. Find the actual velocity at the exit.", "c": ["382 m/s", "540 m/s", "458 m/s", "568 m/s"], "a": 3}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "Calculate the Reynolds number, Re, for water at 20 °C flowing in an open channel. The water flowing at a volumetric rate of 200 gal/sec. The channel has a height of 4 feet and a width of 8 feet. At this temperature, water has a kinetic viscosity of 1.104 x 10⁻⁵ ft²/sec.", "c": ["600,000", "800,000", "1.0 x 10⁶", "1.2 x 10⁶"], "a": 0}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "The Reynolds number of a sphere falling in air is 1 x 10⁶. If the sphere's radius is 1 ft, what is its velocity? ( ρ(air) = 0.00234 slug/ft³, μ(air) = 3.8 x 10⁻⁷ lbf-sec/ft² )", "c": ["2.5 ft/sec", "5.1 ft/sec", "40.6 ft/sec", "81.2 ft/sec"], "a": 3}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "The flow rate of water through a cast iron is 5000 gallons per minute. The diameter of the pipe is 1 foot, and the coefficient of friction is f = 0.0173. What is the pressure drop over a 100 foot length of pipe?", "c": ["21.078 lbf/ft²", "23.78 lbf/ft²", "337.26 lbf/in²", "337.26 lbf/ft²"], "a": 3}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "A cast iron pipe of equilateral triangular cross section with side length of 20.75\" has water flowing through it. The flow rate is 6000 gallons per minute, and the friction factor for the pipe is f = 0.017. What is the pressure drop in a 100 foot section?", "c": ["24.3 lbf/ft²", "48.7 lbf/ft²", "178.5 lbf/ft²", "309.7 lbf/ft²"], "a": 2}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "A circular cylinder 4 feet long and 3 feet in diameter is in air stream. The flow velocity is 5 ft/sec perpendicular to the axis of the cylinder. Given that the coefficient of drag, C(D), on the cylinder is 1.3, and the density of air is 0.00234 slug/ft³, what is the force on the cylinder?", "c": ["0.09 lbf", "0.11 lbf", "0.46 lbf", "0.91 lbf"], "a": 2}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "Air flows past a 2\" diameter sphere at 100 ft/sec. What is the drag force experienced by the sphere given that it has a coefficient of drag of 0.5 and that the density of the air is 0.00234 slug/ft³?", "c": ["0.041 lbf", "0.064 lbf", "0.128 lbf", "0.244 lbf"], "a": 2}, {"e": "Daily Exam 20 – Fluid Mechanics", "q": "A cylinder 10 feet long and 2 feet in diameter is suspended in air flowing at 8 ft/sec. The density of air 0.00234 slug/ft³, and the coefficient of drag of the sphere is 1.3. What is the drag on the cylinder?", "c": ["0.311 lbf", "0.39 lbf", "1.95 lbf", "3.89 lbf"], "a": 2}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "A water-jacketed air compressor handles 0.343 m³/s of air entering at 96.5 kpa and 21°C and leaving at 480 kpa and 132°C; 10.9 kg/h of cooling water enters the jacket at 15°C and leaves at 21°C. Determine the compressor brake power.", "c": ["26.163 kw", "62.650 kw", "34.44 kw", "19.33 kw"], "a": 1}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "An air compressor has a suction volume of 0.35 m³/sec at 97 Kpa and discharges to 650 Kpa. How much power saved by the compressor if there are two stages?", "c": ["18.27 KW", "16.54 KW", "13.86 KW", "11.58 KW"], "a": 3}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "A single acting air compressor has a volumetric efficiency of 89%, operates at 500 rpm. It takes in air at 100 Kpa and 30°C and discharges it at 600 Kpa. The air handled is 8 m³/min measured at discharge condition. If compression is isentropic, find mean effective pressure in Kpa.", "c": ["233.34", "973.17", "198.34", "204.82"], "a": 0}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "An air compressor consumed 1200 kw-hr per day of energy. The electric motor driving the compressor has an efficiency of 80%. If indicated power of compressor is 34 kW, find the mechanical efficiency of the compressor.", "c": ["117.65%", "75%", "85%", "90%"], "a": 2}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "A three stages air compressor compresses air from 100 kPa to 1000 kPa. Find the intercooler pressure between the first and second stage.", "c": ["505.44 kPa", "108.44 kPa", "316.23 kPa", "215.44 kPa"], "a": 3}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "A 10-stages air compressor compresses air from 100 kPa to 800 kPa. Find the intercooler pressure between the first and second stage.", "c": ["282.84 kPa", "113.21 kPa", "123.11 kPa", "333.51 kPa"], "a": 2}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "A 3-stages air compressor compresses air from 100 kPa to 700 kPa. Find the intercooler pressure between the 2nd and 3rd stage.", "c": ["365.88 kPa", "375.88 kPa", "385.88 kPa", "395.88 kPa"], "a": 0}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "A submersible pump delivers 350 gpm of water to a height of 5 ft from the ground. The pump were installed 150 ft below the ground level and a draw down of 8 ft during the operation. If the water level is 25 ft above the pump, determine the pump power.", "c": ["7.13 KW", "4.86 KW", "7.24 KW", "9.27 KW"], "a": 3}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "The suction pressure of a pump reads 3 in. of mercury vacuum and discharge pressure reads 140 psi is use to deliver 120 gpm of water with specific volume of 0.0163 ft³/lb. Determine the pump work.", "c": ["4.6 KW", "5.7 KW", "7.4 KW", "8.4 KW"], "a": 2}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "A submersible, multi-stage, centrifugal deep well pump 260 gpm capacity is installed in a well 27 feet below the static water level and running at 3000 rpm. Drawdown when pumping at rated capacity is 10 feet. The pump delivers the water into a 25,000 gallons capacity overhead storage tank. Total discharge head developed by pump, including friction in piping is 243 feet. Calculate the diameter of the impeller of this pump in inches if each impeller diameter developed a head of 38 ft.", "c": ["3.28", "5.33", "3.71", "6.34"], "a": 2}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "A double suction centrifugal pumps delivers 20 ft³/sec of water at a head of 12 m and running at 650 rpm. What is the specific speed of the pump?", "c": ["5014.12 rpm", "6453.12 rpm", "2770.73 rpm", "9968.73 rpm"], "a": 2}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "Determine the number of stages needed for a centrifugal pump if it is used to deliver 400 ga/min of water and pump power of 15 Hp. Each impeller develops a head of 30 ft.", "c": ["6", "7", "5", "4"], "a": 2}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "What is the power ratio of a pump and its 1/5 scale model if the ratio of heads is 4 to 1?", "c": ["20", "12.5", "200", "125"], "a": 2}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "The speed of a centrifugal pump is doubled. By what factor does the pump head change?", "c": ["0.125", "4", "0.25", "8"], "a": 1}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "A 60-kW motor is used to drive a fan that has a total head of 120 m. If fan efficiency is 70%, what is the maximum capacity of the fan in cu.m per second using standard density of air?", "c": ["29.73", "15.28", "18.67", "236.34"], "a": 0}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "Find the air Hp of an industrial fan that delivers 25 m³/s of air through a 900 mm by 1200 mm outlet. Static pressure is 127 mm of water gage and air density is 1.18 kg/m³.", "c": ["52.3 Hp", "42.3 Hp", "35.2 Hp", "34.2 Hp"], "a": 0}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "A fan draws 1.42 m³ per second of air at a static pressure of 2.54 cm of water through a duct 300 mm diameter and discharges it through a duct of 275 mm diameter. Determine the static fan efficiency if total fan mechanical is 75% and air measured at 25°C and 760 mm Hg.", "c": ["50.11%", "53.69%", "65.67%", "45.43%"], "a": 1}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "A 15 in. diameter fan operates at 1600 rpm and develops a head of 6 in. of water and delivers 120 cfm. What volumetric capacity for geometrically similar fan that will develop 6 in. of water at 1300 rpm?", "c": ["147.70 cfm", "97.5 cfm", "181.8 cfm", "79.2 cfm"], "a": 2}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "A centrifugal blower of an Air Handling Unit has an impeller diameter of 25 cm ID and 35 cm OD and runs at 1600 RPM. It delivers 0.75 kg of air per second. The blade angles at inlet and outlet are 30 deg. and 60 deg. respectively. The velocity of flow is constant. What is the inlet velocity in fps?", "c": ["40", "16.74", "25.12", "20.84"], "a": 0}, {"e": "Daily Exam 21 – Fluid Machineries", "q": "A centrifugal blower has an impeller ID and OD of 180 mm and 200 mm with a rotational speed of 1450 RPM. The relative and absolute velocities at entry are 20 m/s and 21 m/s, respectively. The motor used to drive this blower is 78% efficient with relative and absolute velocities at exit of 17 m/s and 25 m/s, what is the stage pressure rise (in mm WG) if this blower has a flow rate of 0.5 kg/s? Assume air at STP.", "c": ["22.29", "211.87", "25.91", "21.029"], "a": 0}]</script>
+
+    <script>
+        const LETTERS = ['A', 'B', 'C', 'D'];
+        const allData = JSON.parse(document.getElementById('quiz-json').textContent);
+        allData.forEach((q, i) => { q.orig = i; });
+        let quizData = allData.slice();
+        let totalScore = 0;
+        let currentIdx = 0;
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function initApp() {
+            const sel = document.getElementById('examFilter');
+            sel.innerHTML = '';
+            const all = document.createElement('option');
+            all.value = 'all'; all.textContent = `All exams (${allData.length})`;
+            sel.appendChild(all);
+            [...new Set(allData.map(q => q.e))].forEach(e => {
+                const o = document.createElement('option');
+                o.value = e;
+                o.textContent = `${e} (${allData.filter(q => q.e === e).length})`;
+                sel.appendChild(o);
+            });
+            quizData.forEach((q, idx) => { q.num = idx + 1; q.userAnswer = null; });
+            document.getElementById('nav-header').innerText = `1 to ${quizData.length} Navigator`;
+            document.getElementById('controls').style.display = 'flex';
+            buildNav();
+            renderQuestion();
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('overlay').classList.toggle('show');
+        }
+
+        function buildNav() {
+            const grid = document.getElementById('navGrid');
+            grid.innerHTML = '';
+            quizData.forEach((q, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn';
+                if (q.userAnswer !== null) btn.classList.add(q.userAnswer === q.a ? 'correct' : 'wrong');
+                btn.id = `nav-${i}`;
+                btn.innerText = q.num;
+                btn.onclick = () => {
+                    currentIdx = i;
+                    renderQuestion();
+                    if (window.innerWidth <= 768) toggleSidebar();
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function updateNavStyles() {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`nav-${currentIdx}`).classList.add('active');
+        }
+
+        function renderQuestion() {
+            const q = quizData[currentIdx];
+            document.getElementById('q-num').innerText = `Question ${q.num} of ${quizData.length}`;
+            document.getElementById('exam-tag').textContent = q.e;
+            document.getElementById('q-text').textContent = q.q;
+
+            const grid = document.getElementById('opt-grid');
+            grid.innerHTML = '';
+
+            const feedback = document.getElementById('feedback');
+            feedback.className = 'feedback';
+            feedback.innerText = '';
+            feedback.style.display = 'none';
+
+            q.c.forEach((text, i) => {
+                const btn = document.createElement('div');
+                btn.className = 'option';
+
+                const letter = document.createElement('span');
+                letter.className = 'opt-letter';
+                letter.textContent = LETTERS[i] + '.';
+                const label = document.createElement('span');
+                label.textContent = text;
+                btn.appendChild(letter);
+                btn.appendChild(label);
+
+                if (q.userAnswer !== null) {
+                    btn.classList.add('disabled');
+                    if (i === q.a) btn.classList.add('actual-correct');
+                    if (i === q.userAnswer && q.userAnswer !== q.a) btn.classList.add('selected-wrong');
+                } else {
+                    btn.onclick = () => handleAnswer(i);
+                }
+                grid.appendChild(btn);
+            });
+
+            if (q.userAnswer !== null) {
+                feedback.style.display = 'block';
+                if (q.userAnswer === q.a) {
+                    feedback.className = 'feedback success';
+                    feedback.innerText = 'Correct!';
+                } else {
+                    feedback.className = 'feedback error';
+                    feedback.innerText = `Incorrect! The correct answer is ${LETTERS[q.a]}.`;
+                }
+            }
+
+            document.getElementById('btn-prev').disabled = currentIdx === 0;
+            const btnNext = document.getElementById('btn-next');
+            const btnRetake = document.getElementById('btn-retake');
+            if (currentIdx === quizData.length - 1) {
+                btnNext.style.display = 'none';
+                btnRetake.style.display = 'inline-block';
+            } else {
+                btnNext.style.display = 'inline-block';
+                btnRetake.style.display = 'none';
+            }
+
+            updateNavStyles();
+        }
+
+        function handleAnswer(i) {
+            const q = quizData[currentIdx];
+            q.userAnswer = i;
+            const navBtn = document.getElementById(`nav-${currentIdx}`);
+            if (i === q.a) {
+                totalScore++;
+                navBtn.classList.add('correct');
+            } else {
+                navBtn.classList.add('wrong');
+            }
+            document.getElementById('score-display').innerText = `Score: ${totalScore}`;
+            renderQuestion();
+        }
+
+        function nextQ() { if (currentIdx < quizData.length - 1) { currentIdx++; renderQuestion(); } }
+        function prevQ() { if (currentIdx > 0) { currentIdx--; renderQuestion(); } }
+
+        function resetProgress() {
+            allData.forEach(q => { q.userAnswer = null; });
+            totalScore = 0;
+            currentIdx = 0;
+            document.getElementById('score-display').innerText = 'Score: 0';
+        }
+
+        function retakeQuiz() {
+            resetProgress();
+            quizData.sort((a, b) => a.orig - b.orig);
+            quizData.forEach((q, idx) => { q.num = idx + 1; });
+            buildNav();
+            renderQuestion();
+            document.getElementById('main-content').scrollTo(0, 0);
+        }
+
+        function shuffleQuiz() {
+            resetProgress();
+            shuffle(quizData);
+            quizData.forEach((q, idx) => { q.num = idx + 1; });
+            buildNav();
+            renderQuestion();
+            document.getElementById('main-content').scrollTo(0, 0);
+        }
+
+        function setFilter(value) {
+            quizData = value === 'all' ? allData.slice() : allData.filter(q => q.e === value);
+            resetProgress();
+            quizData.sort((a, b) => a.orig - b.orig);
+            quizData.forEach((q, idx) => { q.num = idx + 1; });
+            document.getElementById('nav-header').innerText = `1 to ${quizData.length} Navigator`;
+            buildNav();
+            renderQuestion();
+            document.getElementById('main-content').scrollTo(0, 0);
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
