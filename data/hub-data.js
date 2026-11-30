@@ -1,4 +1,16 @@
+/* ------------------------------------------------------------------
+   RESOURCES for each subject hub (mesl.html, pipe.html, mdsp.html).
 
+   To add something: copy one { ... } line inside a section's "items",
+   change the title/desc/href, and save. To add a new section, copy a
+   whole { title: ..., items: [ ... ] } block.
+
+   type:  'quiz' (opens a quiz page) | 'pdf' | 'doc' | 'link'
+   href:  path to the file, e.g. 'files/my-reviewer.pdf'
+          (put PDFs/Word files in the "files" folder, quizzes in "quizzes")
+------------------------------------------------------------------- */
+window.HUB_DATA = {
+    
 MESL: {
 name: 'MESL',
     full: '',                       // e.g. type the full subject name here
