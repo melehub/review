@@ -37,12 +37,16 @@ window.HUB_DATA = {
     sections: [
       { title: 'Terms & conceptual', items: [
         { title: 'PIPE Final Refresher Terms', desc: 'All 366 conceptual questions from Final Refreshers 01–05, in order. Flashcard mode included.', href: 'quizzes/pipe-final-refresher-terms.html', type: 'quiz' },
-        { title: 'Power Plant & Refrigeration Terms', desc: '1,134 terms and element questions, grouped in 50s in the original order.', href: 'quizzes/power-plant-terms-quiz.html', type: 'quiz' }
+        { title: 'Power Plant & Refrigeration Terms', desc: '1,134 terms and element questions, grouped in 50s in the original order.', href: 'quizzes/power-plant-terms-quiz.html', type: 'quiz' },
+         { title: '445 PIPE Elements', desc: '445 Elements in PIPE.', href: 'quizzes/445elements.html', type: 'quiz' },
+         { title: 'Bluebook PIPE Elements', desc: 'Bluebook Elements in PIPE.', href: 'quizzes/bluebookpipe.html', type: 'quiz' }
       ]},
+       
       { title: 'Problem solving & mixed exams', items: [
         { title: 'PIPE Compiled Quiz (400+)', desc: '445 questions in 12 subjects — computations and terms mixed.', href: 'quizzes/pipe-compiled-quiz.html', type: 'quiz' },
         { title: 'Weekly Exam 05 — PIPE', desc: '83 items (17–100) from the weekly exam, with the answer key.', href: 'quizzes/pipe-weekly-exam-05.html', type: 'quiz' }
       ]},
+       
       { title: 'Review materials & PDFs', items: [
         { title: 'Chiller Part 1 — questions (Word)', desc: '102 questions with answer key.', href: 'files/Chiller_Part_1_Questions.docx', type: 'doc' },
         { title: 'Power Plant Terms — questions (Word)', desc: 'Terms-only questions, problem solving removed.', href: 'files/Power_Plant_Terms_Questions.docx', type: 'doc' }
