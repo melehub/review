@@ -10,52 +10,51 @@
           (put PDFs/Word files in the "files" folder, quizzes in "quizzes")
 ------------------------------------------------------------------- */
 window.HUB_DATA = {
-    
-MESL: {
-name: 'MESL',
+
+  MESL: {
+    name: 'MESL',
     full: 'Mathematics, Engineering Economics, Sciences, and Laws',                       // e.g. type the full subject name here
-blurb: 'Quizzes, problem solving and review materials for MESL.',
-sections: [
-{ title: 'Quizzes', items: [
-   { title: 'ME Review Exams — Daily Exam 17–21', desc: 'Sciences conversion, thermodynamics, fluid mechanics and fluid machineries. 118 questions with an exam filter.', href: 'quizzes/me-review-exams.html', type: 'quiz' },
-   { title: 'PRIME Coaching Element', desc: 'Parallel elements from PRIME Coaching 1', href: 'quizzes/meslcoaching.html', type: 'quiz' },
+    blurb: 'Quizzes, problem solving and review materials for MESL.',
+    sections: [
+      { title: 'Quizzes', items: [
+        { title: 'ME Review Exams — Daily Exam 17–21', desc: 'Sciences conversion, thermodynamics, fluid mechanics and fluid machineries. 118 questions with an exam filter.', href: 'quizzes/me-review-exams.html', type: 'quiz' },
+         { title: 'PRIME Coaching Elements', desc: 'Parallel elements from PRIME Coaching 1', href: 'quizzes/meslcoaching.html', type: 'quiz' }
+      ]},
+      { title: 'Problem solving', items: [] },
+      { title: 'Review materials & PDFs', items: [] }
+    ]
+  },
 
-]},
-   { title: 'Problem solving', items: [] },
-   { title: 'Review materials & PDFs', items: [] }
-]
-},
+  PIPE: {
+    name: 'PIPE',
+    full: 'Power & Industrial Plant Engineering',
+    blurb: 'Terms, conceptual questions, exams and reviewers for PIPE.',
+    sections: [
+      { title: 'Terms & conceptual', items: [
+        { title: 'PIPE Final Refresher Terms', desc: 'All 366 conceptual questions from Final Refreshers 01–05, in order. Flashcard mode included.', href: 'quizzes/pipe-final-refresher-terms.html', type: 'quiz' },
+        { title: 'Power Plant & Refrigeration Terms', desc: '1,134 terms and element questions, grouped in 50s in the original order.', href: 'quizzes/power-plant-terms-quiz.html', type: 'quiz' }
+      ]},
+      { title: 'Problem solving & mixed exams', items: [
+        { title: 'PIPE Compiled Quiz (400+)', desc: '445 questions in 12 subjects — computations and terms mixed.', href: 'quizzes/pipe-compiled-quiz.html', type: 'quiz' },
+        { title: 'Weekly Exam 05 — PIPE', desc: '83 items (17–100) from the weekly exam, with the answer key.', href: 'quizzes/pipe-weekly-exam-05.html', type: 'quiz' }
+      ]},
+      { title: 'Review materials & PDFs', items: [
+        { title: 'Chiller Part 1 — questions (Word)', desc: '102 questions with answer key.', href: 'files/Chiller_Part_1_Questions.docx', type: 'doc' },
+        { title: 'Power Plant Terms — questions (Word)', desc: 'Terms-only questions, problem solving removed.', href: 'files/Power_Plant_Terms_Questions.docx', type: 'doc' }
+      ]}
+    ]
+  },
 
-PIPE: {
-name: 'PIPE',
-full: 'Power & Industrial Plant Engineering',
-blurb: 'Terms, conceptual questions, exams and reviewers for PIPE.',
-sections: [
-{ title: 'Terms & conceptual', items: [
-{ title: 'PIPE Final Refresher Terms', desc: 'All 366 conceptual questions from Final Refreshers 01–05, in order. Flashcard mode included.', href: 'quizzes/pipe-final-refresher-terms.html', type: 'quiz' },
-{ title: 'Power Plant & Refrigeration Terms', desc: '1,134 terms and element questions, grouped in 50s in the original order.', href: 'quizzes/power-plant-terms-quiz.html', type: 'quiz' }
-]},
-{ title: 'Problem solving & mixed exams', items: [
-{ title: 'PIPE Compiled Quiz (400+)', desc: '445 questions in 12 subjects — computations and terms mixed.', href: 'quizzes/pipe-compiled-quiz.html', type: 'quiz' },
-{ title: 'Weekly Exam 05 — PIPE', desc: '83 items (17–100) from the weekly exam, with the answer key.', href: 'quizzes/pipe-weekly-exam-05.html', type: 'quiz' }
-]},
-{ title: 'Review materials & PDFs', items: [
-{ title: 'Chiller Part 1 — questions (Word)', desc: '102 questions with answer key.', href: 'files/Chiller_Part_1_Questions.docx', type: 'doc' },
-{ title: 'Power Plant Terms — questions (Word)', desc: 'Terms-only questions, problem solving removed.', href: 'files/Power_Plant_Terms_Questions.docx', type: 'doc' }
-]}
-]
-},
-
-MDSP: {
-name: 'MDSP',
-full: 'Machine Design & Shop Practice',
-blurb: 'Elements quizzes, problem solving and reviewers for MDSP.',
-sections: [
-{ title: 'Elements', items: [
-{ title: 'Machine Design Elements Quiz', desc: '2,083 questions across Elements 01–20. Pick an element from the dropdown.', href: 'quizzes/elements-quiz.html', type: 'quiz' }
-]},
-{ title: 'Problem solving', items: [] },
-{ title: 'Review materials & PDFs', items: [] }
-]
-}
+  MDSP: {
+    name: 'MDSP',
+    full: 'Machine Design & Shop Practice',
+    blurb: 'Elements quizzes, problem solving and reviewers for MDSP.',
+    sections: [
+      { title: 'Elements', items: [
+        { title: 'Machine Design Elements Quiz', desc: '2,083 questions across Elements 01–20. Pick an element from the dropdown.', href: 'quizzes/elements-quiz.html', type: 'quiz' }
+      ]},
+      { title: 'Problem solving', items: [] },
+      { title: 'Review materials & PDFs', items: [] }
+    ]
+  }
 };
