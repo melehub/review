@@ -13,7 +13,6 @@ window.HUB_DATA = {
     
 MESL: {
 name: 'MESL',
-    full: '',                       // e.g. type the full subject name here
     full: 'Mathematics, Engineering Economics, Sciences, and Laws',                       // e.g. type the full subject name here
 blurb: 'Quizzes, problem solving and review materials for MESL.',
 sections: [
