@@ -17,10 +17,9 @@ window.HUB_DATA = {
     blurb: 'Quizzes, problem solving and review materials for MESL.',
     sections: [
       { title: 'Quizzes', items: [
-        { title: 'ME Review Exams — Daily Exam 17–21', desc: 'Sciences conversion, thermodynamics, fluid mechanics and fluid machineries. 118 questions with an exam filter.', href: 'quizzes/me-review-exams.html', type: 'quiz' }
+        { title: 'ME Review Exams — Daily Exam 17–21', desc: 'Sciences conversion, thermodynamics, fluid mechanics and fluid machineries. 118 questions with an exam filter.', href: 'quizzes/me-review-exams.html', type: 'quiz' },
+         { title: 'PRIME Coaching 1', desc: 'Coaching elements from PRIME', href: 'quizzes/meslcoaching.html', type: 'quiz' }
       ]},
-       { title: 'PRIME Coaching 1', desc: 'Coaching elements from PRIME', href: 'quizzes/meslcoaching.html', type: 'quiz' }
-      ]}
       { title: 'Problem solving', items: [] },
       { title: 'Review materials & PDFs', items: [] }
     ]
