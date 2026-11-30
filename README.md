@@ -16,7 +16,7 @@ Open `index.html` right now to try it. Until you finish step 1–2 below it runs
 4. Copy the **Web app URL** (ends in `/exec`).
 5. Open `js/config.js` and paste it: `API_URL: 'https://script.google.com/macros/s/…/exec'`
 
-The script creates three tabs by itself: **Users**, **Sessions**, **Progress**.
+The script creates three tabs by itself: **Users**, **Sessions**, **Docs**.
 If you edit Code.gs later: Deploy → Manage deployments → ✏ → Version: *New version* → Deploy.
 
 ## 2. Put it online
@@ -24,14 +24,15 @@ Upload the whole folder to any static host: GitHub Pages, Netlify (drag-and-drop
 
 ## 3. Add your content
 - **Quizzes / PDFs / Word files:** drop them in `quizzes/` or `files/`, then add a line in `data/hub-data.js`.
-- **Formulas:** replace the 8 sample entries in `data/formulas-data.js` (formulas are written in LaTeX; the file explains the format). Don't change an `id` after people have studied it — their progress is saved against it.
+- **Formulas:** they come from your original tracker (1,564 formulas, images in `data/fimg-*.js`). Don't rename those files.
 - **Site name:** `SITE_NAME` in `js/config.js`.
 
 ## How accounts & progress work
 - Sign-up = username + password. Passwords are never stored — only a random salt and a 1,000-round SHA-256 hash.
 - 5 wrong passwords lock that username for 10 minutes. Sessions last 30 days.
-- Progress (formula status only) is saved to the **Progress** tab and merges across devices (newest answer wins).
-- **No email, so no self-service password reset.** To reset someone: delete their row in the *Users* tab; they sign up again with the same username (their progress row stays linked to that username).
+- Formula progress is saved to the **Docs** tab and merges across devices (newest change wins).
+- **Forgotten password:** open Apps Script, find `resetPassword`, type the username and a new password at the top of it, pick `resetPassword` in the function dropdown and press Run. Progress is kept. (Or delete their row in the *Users* tab and let them sign up again.)
+- **Updating an existing site:** replace all files, keep your `js/config.js` and `data/hub-data.js`, paste the new `Code.gs`, run `setup`, then Deploy → Manage deployments → Edit → New version. You can delete the old **Progress** tab.
 
 ## Honest limits
 - Login protects *accounts and progress*, not the files. Quizzes, PDFs and Word files on a static host can be opened by anyone who has the direct link.
