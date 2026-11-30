@@ -6,6 +6,6 @@
    SITE_NAME : the name shown at the top of every page.
 ------------------------------------------------------------------- */
 window.HUB_CONFIG = {
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbyB8WKlvHT53jUBsD5HIdC2VAx77uiNJImYBKOqZrPRy1c7bRIHdHsQoQrRXz8ZBNHKMg/exec',
   SITE_NAME: 'ME Review Hub'
 };
