@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ME Review Exams Quiz</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+:root{--bg:#000;--main:#121212;--surf:#1e2b33;--text:#fff;--sec:#aaa;--bl:#33b5e5;--bd:#0099cc;--gr:#99cc00;--rd:#ff4444;--glow:0 0 10px rgba(51,181,229,.5)}
+*{box-sizing:border-box;font-family:'Roboto','Segoe UI',Tahoma,sans-serif}
+body{background:var(--bg);color:var(--text);margin:0;display:flex;height:100vh;overflow:hidden}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:4px}
+.top-bar{background:var(--main);color:var(--bl);padding:15px 25px;box-shadow:0 2px 15px rgba(0,153,204,.3);display:flex;align-items:center;position:fixed;width:100%;top:0;z-index:100;border-bottom:2px solid var(--bd)}
+.hamburger{background:none;border:none;font-size:1.8rem;cursor:pointer;color:var(--bl);margin-right:20px}
+.top-bar h1{margin:0;font-size:1.4rem;font-weight:300;text-transform:uppercase;letter-spacing:2px;flex:1}
+.btn-shuffle{background:transparent;color:var(--bl);border:1px solid var(--bd);border-radius:4px;padding:6px 14px;font-size:.85rem;font-weight:bold;text-transform:uppercase;letter-spacing:1px;cursor:pointer;transition:all .2s}
+.btn-shuffle:hover{background:var(--bd);color:#fff;box-shadow:var(--glow)}
+.exam-tag{font-size:.85rem;color:var(--sec);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px}
+#sidebar{width:320px;background:var(--main);display:flex;flex-direction:column;transition:transform .3s;position:fixed;height:calc(100% - 60px);top:60px;z-index:99;transform:translateX(-100%);border-right:1px solid var(--bd);box-shadow:5px 0 15px rgba(0,0,0,.5)}
+#sidebar.open{transform:translateX(0)}
+.sidebar-header{padding:20px;font-size:1.1rem;font-weight:bold;background:#0a0a0a;color:var(--bl);text-align:center;border-bottom:1px solid var(--bd)}
+.nav-grid{padding:15px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;overflow-y:auto;flex:1;align-content:start}
+.nav-btn{background:transparent;color:var(--sec);border:1px solid #333;padding:10px 0;border-radius:4px;cursor:pointer;font-weight:bold;font-size:.9rem;transition:all .2s}
+.nav-btn:hover{border-color:var(--bl);color:var(--text);box-shadow:var(--glow)}
+.nav-btn.active{background:var(--bd);color:#fff;border-color:var(--bl);box-shadow:var(--glow)}
+.nav-btn.correct{background:var(--gr);color:#000;border-color:var(--gr)}
+.nav-btn.wrong{background:var(--rd);color:#fff;border-color:var(--rd)}
+#main-content{flex:1;margin-top:60px;padding:40px 20px;display:flex;flex-direction:column;align-items:center;overflow-y:auto;width:100%;background:radial-gradient(circle at center,#111 0%,#000 100%)}
+.quiz-card{background:var(--surf);width:100%;max-width:900px;padding:40px;border-radius:8px;border:1px solid #2a3b45;box-shadow:0 8px 30px rgba(0,0,0,.6);height:fit-content;margin-bottom:40px}
+.question-header{font-size:1.1rem;color:var(--bl);margin-bottom:20px;border-bottom:1px solid #2a3b45;padding-bottom:10px;font-weight:300;display:flex;justify-content:space-between}
+.question-text{font-size:1.3rem;line-height:1.6;margin-bottom:30px;white-space:pre-wrap}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:25px}
+@media(max-width:768px){.options-grid{grid-template-columns:1fr}.quiz-card{padding:25px 20px}.top-bar h1{font-size:1.1rem}}
+.option{background:#151e24;border:1px solid #2a3b45;padding:16px 20px;border-radius:4px;font-size:1.1rem;cursor:pointer;display:flex;align-items:flex-start;color:var(--sec);transition:all .2s}
+.option:hover:not(.disabled){border-color:var(--bl);color:var(--text);box-shadow:var(--glow)}
+.option.actual-correct{background:rgba(153,204,0,.1);border-color:var(--gr);color:var(--gr);box-shadow:0 0 10px rgba(153,204,0,.4)}
+.option.selected-wrong{background:rgba(255,68,68,.1);border-color:var(--rd);color:var(--rd);box-shadow:0 0 10px rgba(255,68,68,.4)}
+.option.disabled{cursor:default}
+.opt-letter{font-weight:bold;margin-right:15px;color:var(--bd)}
+.option.actual-correct .opt-letter{color:var(--gr)}.option.selected-wrong .opt-letter{color:var(--rd)}
+.feedback{padding:20px;border-radius:4px;font-size:1.2rem;font-weight:300;margin-bottom:20px;display:none;text-align:center}
+.feedback.success{background:rgba(153,204,0,.1);color:var(--gr);border:1px solid var(--gr);display:block}
+.feedback.error{background:rgba(255,68,68,.1);color:var(--rd);border:1px solid var(--rd);display:block}
+.controls{display:flex;justify-content:space-between;border-top:1px solid #2a3b45;padding-top:20px}
+.btn{background:transparent;color:var(--bl);border:1px solid var(--bd);padding:10px 25px;border-radius:4px;font-size:1rem;font-weight:bold;cursor:pointer;text-transform:uppercase;transition:all .2s;letter-spacing:1px}
+.btn:hover:not(:disabled){background:var(--bd);color:#fff;box-shadow:var(--glow)}
+.btn:disabled{border-color:#333;color:#555;cursor:not-allowed}
+.btn-retake{border-color:var(--bl)}.btn-retake:hover{background:var(--bl)!important;color:#000!important}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:98;display:none}#overlay.show{display:block}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <button class="hamburger" onclick="toggleSidebar()">&#9776;</button>
+  <h1>ME Review Exams</h1>
+  <button class="btn-shuffle" onclick="shuffleQuiz()">Shuffle</button>
+</div>
+<div id="overlay" onclick="toggleSidebar()"></div>
+<div id="sidebar"><div class="sidebar-header" id="nav-header">Loading...</div><div class="nav-grid" id="navGrid"></div></div>
+<div id="main-content">
+  <div class="quiz-card">
+    <div class="question-header"><span id="q-num"></span><span id="score-display">Score: 0</span></div>
+    <div class="exam-tag" id="exam-tag"></div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-grid" id="opt-grid"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="controls">
+      <button class="btn" id="btn-prev" onclick="prevQ()">&#8592; Prev</button>
+      <button class="btn btn-retake" id="btn-retake" style="display:none" onclick="retakeQuiz()">Retake Quiz</button>
+      <button class="btn" id="btn-next" onclick="nextQ()">Next &#8594;</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const EXAM = "Weekly Exam 05 – PIPE";
+// [item no., question, choices A-D, index of correct choice]
+const RAW = [
+[17,"An engine develops a brake power of 30 kW, 40 kW are absorbed by cooling water that is pumped through the water jacket and a radiator. The water enters the top of the engine's radiator at 95°C. The enthalpy of the water at that temperature is 397.96 kJ/kg. The water leaves the bottom of the radiator at 90°C and with an enthalpy of 376.92 kJ/kg. What is the water flow rate for steady state operation?",["4.2 x 10⁻⁴ m³/s","1.4 x 10⁻³ m³/s","1.9 x 10⁻³ m³/s","3.3 x 10⁻³ m³/s"],2],
+[18,"Two Carnot engines operate in series such that the heat rejected from one is the heat input to the other. The heat transfer from the high-temperature reservoir is 500 kJ. The overall temperature limits are 1000 K and 400 K. Both engines produce equal work. What is most nearly the intermediate temperature between the two engines?",["400 K","500 K","700 K","1000 K"],2],
+[19,"At the start of compression in an air-standard Otto cycle with a compression ratio of 10, air is at 100 kPa and 40°C. A heat addition of 2800 kJ/kg is made. What is most nearly the thermal efficiency?",["52%","60%","64%","67%"],1],
+[20,"0.8 kg of helium is in a cube-shaped vessel with edges measuring 1.3 m. The pressure is two times standard atmospheric pressure. What is most nearly the temperature of the helium?",["80 K","130 K","160 K","270 K"],3],
+[21,"A 5.4 kg mixture of nitrogen, oxygen, and butane in a 3 m³ container is at atmospheric pressure and has a temperature of 300 K. What is most nearly the molecular weight of the mixture?",["28 kg/kmol","32 kg/kmol","44 kg/kmol","58 kg/kmol"],2],
+[22,"Steam flows into a turbine at a rate of 10 kg/s, and 10 kW of heat are lost from the turbine. Elevation and the kinetic energy effects are negligible. What is most nearly the power output from the turbine?",["4000 kW","4400 kW","4800 kW","5000 kW"],1],
+[23,"Steam is quickly compressed by a piston in a cylinder with a compression ratio of 4:1. Before compression, the temperature of the steam is 400 K, and the steam is at atmospheric pressure. After compression, the temperature of the steam is 600 K. What is most nearly the work per unit mass done by the piston?",["300 kJ/kg","315 kJ/kg","325 kJ/kg","330 kJ/kg"],2],
+[24,"An engine operates at a constant temperature of 90°C. Through a reversible process, the engine's work output is 5.3 kJ, and the heat loss is 4.7 kJ. What is most nearly the change in entropy during the process?",["0.013 kJ/K","0.014 kJ/K","0.015 kJ/K","0.016 kJ/K"],0],
+[25,"By weight, atmospheric air is approximately 23.15% oxygen and 76.85% nitrogen. What is most nearly the partial pressure of oxygen in the air at standard pressure?",["21 kPa","23 kPa","26 kPa","30 kPa"],0],
+[26,"Complete combustion of 13.02 g of a compound (CxHy) produces 40.94 g of CO₂ and 16.72 g of H₂O. What is the empirical formula of the compound?",["CH","CH₂","CH₄","CH₂O"],1],
+[27,"Theoretically, how many kilograms of air are needed to completely burn 5 kg of ethane (C₂H₆)?",["0.8 kg","19 kg","81 kg","330 kg"],2],
+[28,"Eleven grams of propane (molecular weight of 44 g/mol) are burned with just enough oxygen for complete combustion. What is most nearly the mass of combustion products produced?",["31 g","39 g","41 g","51 g"],3],
+[29,"Theoretically, how many kilograms of air are needed to completely burn 5 kg of ethane (C₂H₆)?",["0.8 kg","19 kg","81 kg","330 kg"],2],
+[30,"Octane (C₈H₁₈) is burned with 150% theoretical air in a steady combustion process. Combustion is complete. The total pressure is 1 atm. What is most nearly the air-fuel ratio?",["10 kg air / kg fuel","15 kg air / kg fuel","23 kg air / kg fuel","31 kg air / kg fuel"],2],
+[31,"10.0 L of an incompressible liquid exert a force of 20 N at the earth's surface. What force would 2.3 L of this liquid exert on the surface of the moon? The gravitational acceleration on the surface of the moon is 1.67 m/s².",["0.39 N","0.78 N","3.4 N","4.6 N"],1],
+[32,"A 2 mm (inside diameter) glass tube is placed in a container of mercury. A contact angle of 40 degrees is measured. The density and surface tension of mercury are 13 550 kg/m³ and 37.5 x 10⁻² N/m, respectively. How high will the mercury rise or be depressed in the tube as a result of capillary action?",["– 4.3 mm (depression)","– 1.6 mm (depression)","4.2 mm (rise)","6.4 mm (rise)"],2],
+[33,"A 6 m x 6 m x 6 m vented cubical tank is half-filled with water; the remaining space is filled with oil (SG = 0.8). What is the total force on one side of the tank?",["690 kN","900 kN","950 kN","1.0 MN"],1],
+[34,"A nuclear submarine is capable of a top underwater speed of 65 km/h. How fast would a 1/20 scale model of the submarine have to be moved through a testing pool filled with seawater for the forces on the submarine and model to be dimensionally similar?",["0.90 m/s","18 m/s","180 m/s","360 m/s"],3],
+[35,"A jet aircraft is flying at a speed of 1700 km/h. The air temperature is 20°C. The molecular weight of air is 29 g/mol. What is the Mach number of the aircraft?",["0.979","1.38","1.92","5.28"],1],
+[36,"The average specific gravity of seawater is 1.15. What is the absolute pressure at the bottom of 3000 m of sea?",["2.1 kPa","2.5 MPa","28 MPa","34 MPa"],3],
+[37,"Archimedes established his principle while investigating a suspected fraud in the construction of a crown. The crown was made from an alloy of gold and silver instead of from pure gold. Assume that the volume of the alloy was the combined volumes of the components (the density of gold is 19.3 g/cm³, the density of silver is 10.5 g/cm³). If the crown had a weight of 1000 g in air and 940 g in pure water, what percentage of gold (by weight) was it?",["53.1 %","67.4%","81.2%","91.3%"],2],
+[38,"What height of mercury column is equivalent to a pressure of 700 kPa? The density of mercury is 13,500 kg/m³.",["0.75 m","1.5 m","3.4 m","5.3 m"],3],
+[39,"A fluid with a vapour pressure of 0.2 Pa and a specific gravity of 12 is used in a barometer. If the fluid's column height is 1 m, what is the atmospheric pressure?",["9.80 kPa","11.8 kPa","101 kPa","118 kPa"],3],
+[40,"What is the resultant hydrostatic force on one side of a 25 cm diameter vertical circular plate standing at the bottom of a 3 m pool of water?",["1.38 kN","1.63 kN","1.91 kN","2.72 kN"],0],
+[41,"A closed rigid vessel contains 40% liquid water and 60% water vapour by volume. The liquid-vapor mixture is in equilibrium at 150°C (Vg = 0.3928 m³/kg and Vf = 0.001091 m³/kg). What is the quality of the mixture?",["4.15 x 10⁻³","0.40","0.60","0.996"],0],
+[42,"A 35 m x 15 m swimming pool is filled with water to a depth of 3 m. How much heat is required to raise the temperature of the water in the pool from 10°C to 25°C?",["99 GJ","230 GJ","970 GJ","1900 GJ"],0],
+[43,"2 m³ of an ideal gas are compressed from 100 kPa to 200 kPa. As a result of the process, the internal energy of the gas increases by 10 kJ, and 140 kJ of heat is transferred to the surroundings. How much work was done by the gas during the process?",["– 150 kJ","– 130 kJ","– 85 kJ","– 45 kJ"],0],
+[44,"During steady-state operation, the condenser of a steam-power plant receives 7 kg/s of 0.1 MPa steam. Superheated steam enters the condenser at a temperature of 900°C. Saturated cooling water exits the condenser at 100°C. At what rate is heat transferred in the condenser?",["– 27.8 MW","– 13.2 MW","– 1.89 MW","– 270 MW"],0],
+[45,"Argon gas (molecular weight is 40) is compressed in a closed system from 100 kPa and 30°C to 500 kPa and 170°C. For argon, the specific heat at constant pressure (cp) is 0.520 kJ/kg·K, and the specific heat at constant volume (cv) is 0.312 kJ/kg·K. What is the specific entropy change?",["– 10.0 kJ/kg·K","– 0.14 kJ/kg·K","0.37 kJ/kg·K","10.5 kJ/kg·K"],1],
+[46,"A container is partially filled with a mixture of two volatile liquids. The mixture consists of 2 mol of liquid A and 3 mol of liquid B. The vapor pressures of the pure liquids A and B are 6.0 kPa and 8.5 kPa, respectively. The mixture behaves ideally. After equilibrium, what is the mole fraction of component B in the vapour?",["0.32","0.59","0.68","0.74"],2],
+[48,"A small gas turbine burns liquid octane (C₈H₁₈) with 300% excess air. How many moles of nitrogen gas (N₂) in the combustion products are produced per mole of fuel consumed?",["47 N₂","94 N₂","141 N₂","188 N₂"],3],
+[49,"A fluid has a mass of 5 kg and occupies a volume of 1 m³ at a pressure of 150 kPa. If the internal energy is 2500 kJ/kg, what is the total enthalpy?",["2.5 MJ","9.8 MJ","12.5 MJ","12.7 MJ"],3],
+[50,"An ideal gas at a gage pressure of 0.3 MPa and 25°C is heated in a closed container to 75°C. What is the final pressure?",["0.35 MPa","0.47 MPa","0.90 MPa","1.20 MPa"],0],
+[51,"An inert gas exists at a pressure of 120 Pa and a temperature of 250 K. How many molecules are present in 2 cm³ at these conditions?",["5 x 10¹²","5 x 10¹⁶","7 x 10¹⁶","7 x 10¹⁸"],2],
+[52,"The specific gas constant of oxygen, R, is equal to 0.25983 kJ/kg·K. If a 2 m³ tank contains 40 kg of oxygen at 40°C, what is the gage pressure in the tank?",["61 kPa","110 kPa","160 kPa","1500 kPa"],3],
+[53,"What is the change in internal energy of air (assumed to be an ideal gas) cooled from 550°C to 100°C?",["320 kJ/kg","390 kJ/kg","450 kJ/kg","550 kJ/kg"],0],
+[54,"When the volume of an ideal gas is doubled while the temperature is halved, what happens to the pressure?",["pressure is doubled","pressure is halved","pressure is quartered","pressure is quadrupled"],2],
+[55,"Assuming air to be an ideal gas with a molecular weight of 28.967 kg/kmol, what is the density of air at 1 atm and 600°C?",["0.12 kg/m³","0.40 kg/m³","0.59 kg/m³","0.68 kg/m³"],1],
+[56,"A boy on the beach holds a spherical balloon filled with air. At 10:00 a.m., the temperature on the beach is 20°C and the balloon has a diameter of 30 cm. Two hours later, the balloon diameter is 30.5 cm. Assuming that the air is an ideal gas and that no air was lost or added, what is the temperature on the beach at noon?",["21°C","25°C","32°C","35°C"],3],
+[57,"A 3 kg mixture of water and water vapor at 70°C is held at constant pressure while heat is added. The enthalpy of the water increases by 50 kJ/kg. What is the change in entropy?",["0.111 kJ/kg·K","0.146 kJ/kg·K","0.158 kJ/kg·K","0.177 kJ/kg·K"],1],
+[58,"Through an isentropic process, a piston compresses 2 kg of an ideal gas at 150 kPa and 35°C in a cylinder to a pressure of 300 kPa. The specific heat of the gas for constant pressure processes, the specific heat is 3 kJ/kg·K. What is the final temperature of the gas?",["134°C","190°C","212°C","258°C"],0],
+[59,"A 3 kg of steam with quality of 30% has a pressure of 12.056 bar. At that pressure, the specific volume of a saturated fluid is vf = 1.5289 cm³/g. The specific volume of a saturated vapor is vg = 14.1889 cm³/g. What is the specific volume of the steam?",["5.25 cm³/g","5.33 cm³/g","5.40 cm³/g","5.48 cm³/g"],1],
+[60,"An ideal gas has a ratio of specific heats of 1.4 and a specific heat at constant pressure of 1100 kJ/kg·K. The gas flows through a partially closed valve and experiences a pressure drop from 700 kPa to 150 kPa. If the temperature before the valve is 100°C, what is the temperature after the valve?",["– 193°C","– 33°C","64°C","100°C"],3],
+[61,"A gas with a molecular weight of 55 initially at 2 MPa, 200°C, and 0.5 m³ expands in accordance with the relation pV^1.35 = constant to 0.2 MPa. Determine the work for the expansion process.",["1.3 MJ","2.3 MJ","4.1 MJ","5.9 MJ"],0],
+[62,"Air is compressed isentropically such that its pressure is increased by 50%. The initial temperature is 70°C. What is the final temperature?",["80°C","110°C","140°C","240°C"],1],
+[63,"Air is compressed in a piston-cylinder arrangement to 1/10 of its initial volume. If the initial temperature is 35°C and the process is frictionless and adiabatic, what is the final temperature?",["350 K","360 K","620 K","770 K"],3],
+[64,"Gas initially at 1 MPa and 150°C receives 7.2 MJ of work while 1.5 kW of heat are removed from the system. Calculate the internal energy change for the system over a period of an hour.",["– 5.7 MJ","1.8 MJ","8.7 MJ","13 MJ"],1],
+[65,"One kilogram of air is compressed from a volume of 1.0 m³ and a pressure of 100 kPa to a volume of 0.147 m³ and a pressure of 1000 kPa. Assuming that the compression follows the law pvⁿ = constant, find the work done during the compression process.",["70 kJ","100 kJ","118 kJ","235 kJ"],3],
+[66,"A boiler feedwater pump receives saturated liquid water at 50°C and compresses it isentropically to 1 MPa. For water flow rate of 100 Mg/h, estimate the pump power. Note: at 50°C, P = 12.349 kPa and V = 0.001012 m³/kg.",["– 39 kW","– 35 kW","– 28 kW","– 20 kW"],2],
+[67,"Calculate the power required to compress 10 kg/s of air from 1 atm and 37°C to 2 atm and 707°C. For low pressure air:\nT = 310 K; h = 290.4 kJ/kg\nT = 980 K; h = 1023 kJ/kg",["5260 kW","7020 kW","7260 kW","7330 kW"],3],
+[68,"A thermodynamic process whose deviation from equilibrium is infinitesimal at all times is",["reversible.","isentropic.","in quasiequilibrium.","isenthalpic."],2],
+[69,"Which thermodynamic property best describes the molecular activity of a substance?",["enthalpy","entropy","internal energy","external energy"],2],
+[70,"The combination of conditions that best describes a thermodynamic process is given by which of the following?\n(I) has successive states through which the system passes\n(II) when reversed leaves no change in the system\n(III) when reversed leaves no change in the system or the surroundings\n(IV) states are passed through so quickly that the surroundings do not change",["(I) and (II)","(I) and (III)","(I) and (IV)","(I) only"],3],
+[71,"The combination of conditions that best describes a reversible thermodynamic process is given by which of the following?\n(I) has successive states through which the system passes\n(II) when reversed leaves no change in the system\n(III) when reversed leaves no change in the system or the surroundings\n(IV) states are passed through so quickly that the surroundings do not change",["(I) and (II)","(I) and (III)","(I) and (IV)","(I) only"],1],
+[72,"A thermodynamic cycle can best be described by which combination of the following conditions?\n(I) has successive states through which the system passes\n(II) has successive states such that initial and final conditions are identical\n(III) when reversed leaves no change in the surroundings\n(IV) when the reversed leaves no change in the system",["(I) and (II)","(I) and (III)","(I) and (IV)","(II) and (IV)"],3],
+[73,"A substance whose properties are uniform throughout is called a(n)",["ideal substance.","solid.","standard substance.","pure substance."],3],
+[74,"All of the following are thermodynamic properties except",["temperature.","pressure.","density.","modulus of elasticity."],3],
+[75,"A process that is adiabatic and reversible is also",["isobaric.","isothermal.","isentropic.","isometric."],2],
+[76,"The volume of an ideal gas is halved, while its temperature is doubled. What happens to the pressure?",["The pressure doubles.","The pressure is halved.","The pressure is unchanged.","The pressure is multiplied by 4."],3],
+[77,"A liquid boils when its vapor pressure equals",["the gage pressure.","the ambient pressure.","the critical pressure.","one standard atmosphere."],1],
+[78,"A system composed of ice and water at 0°C is said to be",["a multiphase material.","in thermodynamic equilibrium.","in thermal equilibrium.","all of the above."],3],
+[79,"The heat of fusion for a pure substance is",["the change in phase from solid to gas.","the change in phase from liquid to gas.","the energy released in a chemical reaction.","the energy required to melt the substance."],3],
+[80,"The heat of vaporization involves the change in enthalpy due to",["the change in phase from solid to gas.","the change in phase from liquid to gas.","the energy released in a chemical reaction.","the change in phase from solid to liquid."],1],
+[81,"The heat of sublimation involves the change in enthalpy due to",["the change in phase from solid to gas.","the change in phase from liquid to gas.","the energy released in a chemical reaction.","the change in phase from solid to liquid."],0],
+[82,"A specific property",["defines a specific variable (e.g., temperature).","is independent of mass.","is an extensive property multiplied by mass.","is dependent on the phase of the substance."],1],
+[83,"A material's specific heat can be defined as",["the ratio of heat, Q, required to change the temperature of a mass, m by a temperature, ΔT.","being different for constant pressure and constant temperature processes.","a function of temperature.","all of the above."],3],
+[84,"If a substance's temperature is greater than its saturation temperature, the substance is a",["subcooled liquid.","liquid and a vapor","saturated vapor.","superheated vapor"],3],
+[85,"Critical properties refer to",["extremely important properties, such as temperature and pressure.","heats required for phase change and important for energy production.","property values where liquid and gas phases are indistinguishable.","properties having to do with equilibrium conditions, such as the Gibbs and Helmholtz functions."],2],
+[86,"For a saturated vapor, the relationship between temperature and pressure is given by",["the perfect gas law.","the steam table.","van der Waal's equation.","a virial equation of state."],1],
+[87,"Properties of a superheated vapor are given by",["the perfect gas law.","a superheat table.","a one-to-one relationship, such as the properties of saturated steam.","a virial equation of state."],1],
+[88,"Properties of nonreacting gas mixtures are given by",["geometric weighting.","volumetric weighting.","volumetric weighting for molecular weight and density, and geometric weighting for all other properties except entropy.","arithmetic average."],2],
+[89,"The relationship between the total volume of a mixture of nonreacting gases and their partial volumes is given by",["gravimetric fractions.","Amagat's law.","Dalton's law.","mole fractions."],1],
+[90,"The relationship between the total pressure of a mixture of nonreacting gases and their partial pressures of its constituents is given by",["gravimetric fractions.","Amagat's law.","Dalton's law.","mole fractions."],2],
+[91,"Which of the following is the best definition of enthalpy?",["the ratio of heat added to the temperature increase in a system","the amount of useful energy in a system","the amount of energy no longer available to the system","the heat required to cause a complete conversion between two phases at a constant temperature."],1],
+[92,"Which of the following statements is not true for real gases?",["Molecules occupy a volume not negligible in comparison to the total volume of gas.","Real gases are subject to attractive forces between molecules (e.g., van der Waal's forces).","Real gases are found only rarely in nature.","Real gases are not subject to attractive forces between molecules."],3],
+[93,"All of the following processes (↔ means one implies the other) are correct except",["throttling ↔ constant enthalpy.","isentropic ↔ constant temperature.","isobaric ↔ constant pressure.","adiabatic ↔ isentropic."],1],
+[94,"All of the following processes are irreversible except",["stirring of a viscous fluid.","a isentropic deceleration of a moving, perfect fluid.","an unrestrained expansion of a gas.","phase changes."],1],
+[95,"All of the following processes are irreversible except",["chemical reactions.","diffusion.","current flow through an electrical resistance.","an isentropic compression of a perfect gas."],3],
+[96,"All of the following processes are irreversible except",["magnetization with hysteresis.","elastic tension and release of a steel bar.","inelastic deformation.","heat conduction."],1],
+[97,"Each of the following is a point function (values independent of the path) except",["p, pressure","T, temperature","W, work","s, entropy"],2],
+[98,"The first law of thermodynamics for a closed system is Q = ΔU + W. The sign convention is",["Q positive in, W positive in, and ΔU positive for increased internal energy.","Q positive out, W positive in, and ΔU negative for decreased internal energy.","Q positive out, W positive out, and ΔU negative for increased internal energy.","Q positive in, W positive out, and ΔU negative for decreased internal energy."],3],
+[99,"A system in which a substance is allowed to enter and leave is most properly called a(n)",["open system.","quasisteady system.","closed system.","unsteady (dynamic) system."],0],
+[100,"The first and second laws of thermodynamics are",["continuity equations.","momentum equations.","energy equations.","equations of state."],2]
+];
+
+const LETTERS=['A','B','C','D'];
+const allData=RAW.map((r,i)=>({n:r[0],q:r[1],c:r[2],a:r[3],orig:i,userAnswer:null}));
+let quizData=allData.slice(),totalScore=0,currentIdx=0;
+const $=id=>document.getElementById(id);
+
+function initApp(){
+  quizData.forEach((q,i)=>q.num=i+1);
+  $('nav-header').innerText=`1 to ${quizData.length} Navigator`;
+  buildNav();renderQuestion();
+}
+function toggleSidebar(){$('sidebar').classList.toggle('open');$('overlay').classList.toggle('show');}
+function buildNav(){
+  const g=$('navGrid');g.innerHTML='';
+  quizData.forEach((q,i)=>{
+    const b=document.createElement('button');
+    b.className='nav-btn';
+    if(q.userAnswer!==null)b.classList.add(q.userAnswer===q.a?'correct':'wrong');
+    b.id=`nav-${i}`;b.innerText=q.num;
+    b.onclick=()=>{currentIdx=i;renderQuestion();if(window.innerWidth<=768)toggleSidebar();};
+    g.appendChild(b);
+  });
+}
+function renderQuestion(){
+  const q=quizData[currentIdx];
+  $('q-num').innerText=`Question ${q.num} of ${quizData.length}`;
+  $('exam-tag').textContent=`${EXAM} · Item ${q.n}`;
+  $('q-text').textContent=q.q;
+  const grid=$('opt-grid');grid.innerHTML='';
+  const fb=$('feedback');fb.className='feedback';fb.innerText='';
+  q.c.forEach((t,i)=>{
+    const d=document.createElement('div');d.className='option';
+    const l=document.createElement('span');l.className='opt-letter';l.textContent=LETTERS[i]+'.';
+    const s=document.createElement('span');s.textContent=t;
+    d.append(l,s);
+    if(q.userAnswer!==null){
+      d.classList.add('disabled');
+      if(i===q.a)d.classList.add('actual-correct');
+      if(i===q.userAnswer&&q.userAnswer!==q.a)d.classList.add('selected-wrong');
+    }else d.onclick=()=>handleAnswer(i);
+    grid.appendChild(d);
+  });
+  if(q.userAnswer!==null){
+    if(q.userAnswer===q.a){fb.className='feedback success';fb.innerText='Correct!';}
+    else{fb.className='feedback error';fb.innerText=`Incorrect! The correct answer is ${LETTERS[q.a]}.`;}
+  }
+  $('btn-prev').disabled=currentIdx===0;
+  const last=currentIdx===quizData.length-1;
+  $('btn-next').style.display=last?'none':'inline-block';
+  $('btn-retake').style.display=last?'inline-block':'none';
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  $(`nav-${currentIdx}`).classList.add('active');
+}
+function handleAnswer(i){
+  const q=quizData[currentIdx];q.userAnswer=i;
+  if(i===q.a)totalScore++;
+  $(`nav-${currentIdx}`).classList.add(i===q.a?'correct':'wrong');
+  $('score-display').innerText=`Score: ${totalScore}`;
+  renderQuestion();
+}
+function nextQ(){if(currentIdx<quizData.length-1){currentIdx++;renderQuestion();}}
+function prevQ(){if(currentIdx>0){currentIdx--;renderQuestion();}}
+function resetProgress(){allData.forEach(q=>q.userAnswer=null);totalScore=0;currentIdx=0;$('score-display').innerText='Score: 0';}
+function refresh(){quizData.forEach((q,i)=>q.num=i+1);buildNav();renderQuestion();$('main-content').scrollTo(0,0);}
+function retakeQuiz(){resetProgress();quizData.sort((a,b)=>a.orig-b.orig);refresh();}
+function shuffleQuiz(){
+  resetProgress();
+  for(let i=quizData.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[quizData[i],quizData[j]]=[quizData[j],quizData[i]];}
+  refresh();
+}
+window.onload=initApp;
+</script>
+</body>
+</html>
