@@ -178,3 +178,17 @@ select.input{width:auto;min-width:150px;flex:1}
 .lb{position:fixed;inset:0;background:rgba(255,255,255,.97);z-index:50;overflow:auto;padding:20px;cursor:zoom-out;display:flex;align-items:flex-start;justify-content:center}
 .lb img{width:100%;max-width:1000px;height:auto;align-self:flex-start}
 @media(max-width:560px){.tiles{grid-template-columns:repeat(3,1fr)}}
+
+/* ---- flip cards (formulas) ---- */
+.prog{display:flex;align-items:center;gap:12px;margin:14px 0 10px;font-size:13px;font-weight:700;color:var(--mute)}
+.prog .pb{flex:1}.pb i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.fl{perspective:1400px;cursor:pointer;margin-top:4px}
+.fl .in{display:grid;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.fl.on .in{transform:rotateY(180deg)}
+.fl .face{grid-area:1/1;position:relative;inset:auto;min-height:300px;justify-content:flex-start;gap:12px}
+.fl .face:not(.back){justify-content:center;text-align:left}
+.fl .face .hint{position:static;margin-top:auto;padding-top:10px}
+.fl .face:not(.back) .rname{margin:auto 0}
+.tex{overflow-x:auto;padding:10px 4px;font-size:1.15em}.tex.plain{font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap;font-size:16px}
+.tprev{margin-top:8px;border:1px dashed var(--line);border-radius:12px;min-height:44px;background:var(--soft)}
+.fbox.eq,.fcard .tex{background:var(--soft);border:1px solid var(--line);border-radius:12px}
