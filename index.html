@@ -63,7 +63,7 @@ function dash(){
   H.Prog.load();
   render();
   H.Prog.onStatus(()=>{});
-  H.Prog.pull().then(ok=>{if(ok)render()});
+  Promise.all([H.Prog.pull(),H.Shared.load()]).then(r=>{if(r[0]||r[1])render()});
 }
 function render(){
   const s=H.session(),all=H.stats();
