@@ -27,7 +27,27 @@ window.HUB_DATA = {
          { title: 'Bluebook', desc: 'Mix of both elements and problem solving from bluebook.', href: 'quizzes/bluebook.html', type: 'quiz' }
       ] },
        
-      { title: 'Review materials & PDFs', items: [] }
+      { title: 'Review materials & PDFs', items: [
+         { title: '1.1 Algebra 01', href: 'files/1.1%20Algebra%2001.pdf', type: 'pdf' },
+{ title: '1.2 Algebra 02', href: 'files/1.2%20Algebra%2002.pdf', type: 'pdf' },
+{ title: '1.3 Algebra 03', href: 'files/1.3%20Algebra%2003.pdf', type: 'pdf' },
+{ title: '2.1 Plane Trigonometry', href: 'files/2.1%20Plane%20Trigonometry.pdf', type: 'pdf' },
+{ title: '3.1 Plane and Solid Geometry', href: 'files/3.1%20Plane%20and%20Solid%20Geometry.pdf', type: 'pdf' },
+{ title: '4.1 Statistics and Spherical Trigonometry', href: 'files/4.1%20Statistics%20and%20Spherical%20Trigonometry.pdf', type: 'pdf' },
+{ title: '5.1 Analytic Geometry', href: 'files/5.1%20Analytic%20Geometry.pdf', type: 'pdf' },
+{ title: '5.2 Analytic Geometry', href: 'files/5.2%20Analytic%20Geometry.pdf', type: 'pdf' },
+{ title: '6.1 Differential Calculus 01', href: 'files/6.1%20Differential%20Calculus%20O1.pdf', type: 'pdf' },
+{ title: '6.2 Differential Calculus 02', href: 'files/6.2%20Differential%20Calculus%2002.pdf', type: 'pdf' },
+{ title: '7.1 Integral Calculus 01', href: 'files/7.1%20Integral%20Calculus%2001.pdf', type: 'pdf' },
+{ title: '7.2 Integral Calculus 02', href: 'files/7.2%20Integral%20Calculus%2002.pdf', type: 'pdf' },
+{ title: '8.1 Differential Equations 01', href: 'files/8.1%20Differential%20Equations%2001.pdf', type: 'pdf' },
+{ title: '8.2 Differential Equations 02', href: 'files/8.2%20Differential%20Equations%2002.pdf', type: 'pdf' },
+{ title: '9.1 Advanced Math', href: 'files/9.1%20Advanced%20Math.pdf', type: 'pdf' },
+{ title: '10.1 Engineering Economics 01', href: 'files/10.1%20Engineering%20Economics%2001.pdf', type: 'pdf' },
+{ title: '10.2 Engineering Economics 02', href: 'files/10.2%20Engineering%20Economics%2002.pdf', type: 'pdf' },
+{ title: '11.1 Engineering Mechanics 01', href: 'files/11.1%20Engineering%20Mechanics%2001.pdf', type: 'pdf' },
+{ title: '11.2 Engineering Mechanics 02 & 03', href: 'files/11.2%20Engineering%20Mechanics%2002%20_%2003.pdf', type: 'pdf' }
+      ] }
     ]
   },
 
