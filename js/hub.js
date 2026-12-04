@@ -28,5 +28,5 @@ app.innerHTML=H.header()+`<a class="back" href="index.html">← All subjects</a>
   <div id="fbar" style="margin-bottom:6px"></div><div id="list"></div>`;
 H.bindHeader();render();
 document.getElementById('q').oninput=e=>render(e.target.value);
-H.Prog.load();H.Prog.pull().then(ok=>{if(ok)render(document.getElementById('q').value)});
+H.Prog.load();Promise.all([H.Prog.pull(),H.Shared.load()]).then(r=>{if(r[0]||r[1])render(document.getElementById("q").value)});
 })();

@@ -69,6 +69,16 @@
       });
       return { ok: true, rows };
     }
+    if (action === 'shared_get') return { ok: true, items: LS.get('hub-local-shared', []), admin: true };
+    if (action === 'shared_set') {
+      const list = LS.get('hub-local-shared', []), it = p.item || {};
+      const c = { s: it.s || 'Other', t: it.t || '', nm: it.nm || '', e: it.e || '', v: it.v || '', a: it.a || '' };
+      if (!c.nm || !c.e) return { ok: false, error: 'bad_item' };
+      const i = list.findIndex(x => x.id === it.id);
+      if (i >= 0) { c.id = it.id; list[i] = c; } else { c.id = 'S-' + Date.now().toString(36) + rnd().slice(0, 3); list.push(c); }
+      LS.set('hub-local-shared', list); return { ok: true, item: c };
+    }
+    if (action === 'shared_del') { LS.set('hub-local-shared', LS.get('hub-local-shared', []).filter(x => x.id !== p.id)); return { ok: true }; }
     if (action === 'logout') return { ok: true };
     return { ok: false, error: 'unknown' };
   }
@@ -174,21 +184,45 @@
   };
   window.addEventListener('pagehide', () => { if (hasDirty()) pushNow(); });
 
+  /* ---------- shared formulas (added by the owner, same for everyone) ---------- */
+  const SH = { list: LS.get('hub-shared', []), admin: LS.get('hub-shared-admin', false) };
+  const shMap = () => { const m = {}; SH.list.forEach(x => m[x.id] = x); return m; };
+  const Shared = {
+    list: () => SH.list, admin: () => SH.admin,
+    async load() {
+      const s = session(); if (!s) return false;
+      const r = await api('shared_get', { username: s.u, token: s.t });
+      if (r.error === 'auth') { LS.del(SKEY); goHome(); return false; }
+      if (!r.ok) return false;
+      SH.list = r.items || []; SH.admin = !!r.admin; LS.set('hub-shared', SH.list); LS.set('hub-shared-admin', SH.admin); return true;
+    },
+    async save(item) {
+      const s = session(); const r = await api('shared_set', { username: s.u, token: s.t, item });
+      if (r.ok) { const i = SH.list.findIndex(x => x.id === r.item.id); if (i >= 0) SH.list[i] = r.item; else SH.list.push(r.item); LS.set('hub-shared', SH.list); }
+      return r;
+    },
+    async del(id) {
+      const s = session(); const r = await api('shared_del', { username: s.u, token: s.t, id });
+      if (r.ok) { SH.list = SH.list.filter(x => x.id !== id); LS.set('hub-shared', SH.list); }
+      return r;
+    }
+  };
+
   /* ---------- formula stats, grouped by site subject ---------- */
   const SITE = { MD: 'MDSP', PPE: 'PIPE', IPE: 'PIPE', Mathematics: 'MESL', Thermodynamics: 'MESL', Other: 'MESL' };
   function stats(site) {
-    const T = window.FTOTALS || {};
+    const T = window.FTOTALS || {}, sm = shMap();
     let n = 0, m = 0, f = 0, w = 0;
     Object.keys(T).forEach(code => { if (!site || SITE[code] === site) n += T[code]; });
+    SH.list.forEach(x => { if (!site || SITE[x.s || 'Other'] === site) n++; });
     for (const id in doc.c) {
       const e = doc.c[id]; if (!e || !e.n) continue;
       let code = id.split('-')[0];
-      if (code === 'U') { const x = doc.x[id]; if (!x || x.d) continue; code = x.s || 'Other'; }
+      if (code === 'S') { const x = sm[id]; if (!x) continue; code = x.s || 'Other'; }
       else if (!T[code]) continue;
       if (site && SITE[code] !== site) continue;
       if (e.l === 'M') m++; else if (e.l === 'F') f++; else w++;
     }
-    for (const id in doc.x) { const x = doc.x[id]; if (x && !x.d && (!site || SITE[x.s || 'Other'] === site)) n++; }
     const l = f + w;
     return { n, m, f, w, l, nw: Math.max(0, n - m - l), pm: n ? m / n * 100 : 0, pl: n ? l / n * 100 : 0 };
   }
@@ -202,5 +236,5 @@
   function bindHeader() { const b = document.getElementById('signout'); if (b) b.onclick = signOut; }
   function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
 
-  window.Hub = { C, PREVIEW, LS, esc, api, session, setSession, signOut, requireAuth, Store, Prog: Store, stats, SITE, header, bindHeader, toast, today: todayStr, mergeDoc };
+  window.Hub = { C, PREVIEW, LS, esc, api, session, setSession, signOut, requireAuth, Store, Prog: Store, stats, SITE, Shared, header, bindHeader, toast, today: todayStr, mergeDoc };
 })();
