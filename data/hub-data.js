@@ -70,7 +70,22 @@ window.HUB_DATA = {
        
       { title: 'Review materials & PDFs', items: [
         { title: 'Chiller Part 1 — questions (Word)', desc: '102 questions with answer key.', href: 'files/Chiller_Part_1_Questions.docx', type: 'doc' },
-        { title: 'Power Plant Terms — questions (Word)', desc: 'Terms-only questions, problem solving removed.', href: 'files/Power_Plant_Terms_Questions.docx', type: 'doc' }
+        { title: 'Power Plant Terms — questions (Word)', desc: 'Terms-only questions, problem solving removed.', href: 'files/Power_Plant_Terms_Questions.docx', type: 'doc' },
+         { title: '12.1 Thermodynamics 01', href: 'files/12.1%20Thermodynamics%2001.pdf', type: 'pdf' },
+{ title: '12.2 Thermodynamics 02', href: 'files/12.2%20Thermodynamics%2002.pdf', type: 'pdf' },
+{ title: '12.3 Thermodynamics 03 Solutions', href: 'files/12.3%20Thermodynamics%2003%20Solutions.pdf', type: 'pdf' },
+{ title: '13.1 Fluid Mechanics 01', href: 'files/13.1%20Fluid%20Mechanics%2001.pdf', type: 'pdf' },
+{ title: '13.2 Fluid Mechanics 02', href: 'files/13.2%20Fluid%20Mechanics%2002.pdf', type: 'pdf' },
+{ title: '14.1 Power Cycles _ ICE', href: 'files/14.1%20Power%20Cycles%20_%20ICE.pdf', type: 'pdf' },
+{ title: '15.1 Gas Turbines _ Fuels and Combustion', href: 'files/15.1%20Gas%20Turbines%20_%20Fuels%20and%20Combustion.pdf', type: 'pdf' },
+{ title: '16.1 Fluid Machineries', href: 'files/16.1%20Fluid%20Machineries.pdf', type: 'pdf' },
+{ title: '17.1 Diesel _ Hydro Power', href: 'files/17.1%20Diesel%20_%20Hydro%20Power.pdf', type: 'pdf' },
+{ title: '18.1 Steam Power', href: 'files/18.1%20Steam%20Power.pdf', type: 'pdf' },
+{ title: '19.1 Steam Plant Accessories', href: 'files/19.1%20Steam%20Plant%20Accessories.pdf', type: 'pdf' },
+{ title: '20.1 Non-Conventional Power Plants', href: 'files/20.1%20Non-Conventional%20Power%20Plants.pdf', type: 'pdf' },
+{ title: '21.1 Heat Transfer', href: 'files/21.1%20Heat%20Transfer.pdf', type: 'pdf' },
+{ title: '22.1 Refrigeration', href: 'files/22.1%20Refrigeration.pdf', type: 'pdf' },
+{ title: '23.1 Air-Conditioning', href: 'files/23.1%20Air-Conditioning.pdf', type: 'pdf' },
       ]}
     ]
   },
