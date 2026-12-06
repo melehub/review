@@ -188,7 +188,8 @@ function home(){
   const all=stats(ALL);
   app.innerHTML=topbar()+`
   <div class="hero-row"><div><h1 class="hero">Train your memory,<br>one <em>question</em> at a time.</h1>
-  <p class="sub">${ALL.length} questions: concept quizzes by refresher, plus one combined problem-solving quiz with worked solutions.</p></div>
+  <p class="sub">${ALL.length} questions: concept quizzes by refresher, plus one combined problem-solving quiz with worked solutions.</p>
+  <p class="sub"><b>Important Notice</b>: Some problems may contain errors. The answers provided follow the given answer key.</p></div>
   <div class="ring" style="--p:${all.pm.toFixed(1)}"><div><div><b>${Math.round(all.pm)}%</b><br><span>mastered</span></div></div></div></div>
   <div class="tools"><div class="seg"><button data-mode="quiz" class="${S.mode==='quiz'?'on':''}">Quiz</button><button data-mode="cards" class="${S.mode==='cards'?'on':''}">Flashcards</button></div>
   <div class="toggle ${S.recall?'on':''}" id="recall" title="Think of the answer first, then reveal the choices"><i></i>Recall first</div><div class="toggle ${S.shuffle?'on':''}" id="shufflet"><i></i>Shuffle order</div></div>
