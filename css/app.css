@@ -196,22 +196,3 @@ img.fi:not([src]){min-height:46px;width:100%!important;border-radius:8px;backgro
 @keyframes shim{to{background-position:-200% 0}}
 details.orig{margin-top:12px}details.orig summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--mute)}details.orig .fiw{margin-top:10px}
 .face.back .tex{font-size:1.2em;padding:14px 6px}
-
-/* ---- formulas: interactive UI ---- */
-.fchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
-.fchip{cursor:pointer;font-size:14px;padding:9px 18px}
-.fchip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.banner{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--accent-soft);color:var(--accent);padding:10px 14px;border-radius:14px;font-weight:600;font-size:14px}
-.prog .undo{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent);padding:4px 10px;border-radius:99px;background:var(--accent-soft)}
-.actbar{position:sticky;bottom:12px;z-index:5;margin-top:14px}
-.actbar .rate{position:static;margin:0}
-.flipbtn{width:100%;padding:18px;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(20,23,43,.25)}
-.flipbtn kbd{background:rgba(255,255,255,.18);border:0;color:#fff;margin-left:8px}
-.rate button:active,.flipbtn:active{transform:scale(.97)}
-.fl{transition:transform .19s ease,opacity .19s ease}
-.fl.out-l{transform:translateX(-60px) rotate(-3deg);opacity:0}.fl.out-r{transform:translateX(60px) rotate(3deg);opacity:0}
-.fl.enter{animation:cin .28s ease both}@keyframes cin{from{transform:translateY(14px) scale(.98);opacity:0}}
-.done{text-align:center;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px 18px;margin-top:16px}
-.done .big{font-size:42px}.srows{max-width:360px;margin:0 auto;display:grid;gap:8px}
-.srow{display:grid;grid-template-columns:56px 1fr 28px;gap:10px;align-items:center;font-size:13px;font-weight:600;text-align:left}.srow b{text-align:right}
-.bar .a{background:#f3c26b}
