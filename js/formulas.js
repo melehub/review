@@ -7,7 +7,7 @@ const DB=window.FDB, T=DB.topics;
 const SUBJ_NAMES={MD:'Machine Design',PPE:'Power Plant Eng.',IPE:'Industrial Plant Eng.',Mathematics:'Mathematics',Thermodynamics:'Thermodynamics',Other:'Other'};
 const CODES=Object.keys(SUBJ_NAMES);
 const DAYS={again:1,hard:2,good:4,easy:10,know:30};
-const CH=25; // images are stored in small files: data/fi/<n>.js (25 images each)
+const PACK={M:'MD',P:'PPE',I:'IPE'};
 const pad=n=>String(n).padStart(4,'0');
 const today=()=>H.today();
 function addDays(d,n){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);const p=x=>String(x).padStart(2,'0');return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())}
@@ -15,19 +15,14 @@ function addDays(d,n){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);c
 /* ---------- images (lazy packs) ---------- */
 const imgs={}, loading={};
 window.FImg={put(o){Object.assign(imgs,o);hydrate()}};
-function need(i){const c=Math.floor(i/CH);if(imgs[i]||loading[c])return;loading[c]=1;const sc=document.createElement('script');sc.src='data/fi/'+c+'.js';sc.onload=()=>{sc.remove()};sc.onerror=()=>{sc.remove();setTimeout(()=>{delete loading[c];hydrate()},4000)};document.head.appendChild(sc)}
-function hydrate(){document.querySelectorAll('img.fi[data-i]').forEach(el=>{if(el.closest('details.orig:not([open])'))return;const i=el.dataset.i;if(imgs[i]){el.src='data:image/png;base64,'+imgs[i];el.removeAttribute('data-i')}else need(i)})}
+function need(i){const L=DB.pk[i];if(!L||imgs[i]||loading[L])return;loading[L]=1;const s=document.createElement('script');s.src='data/fimg-'+PACK[L]+'.js';s.onerror=()=>{delete loading[L]};document.head.appendChild(s)}
+function hydrate(){document.querySelectorAll('img.fi[data-i]').forEach(el=>{const i=el.dataset.i;if(imgs[i]){el.src='data:image/png;base64,'+imgs[i];el.removeAttribute('data-i')}else need(i)})}
 function tex(){document.querySelectorAll('.tex[data-tex]').forEach(el=>{const t=el.dataset.tex;el.removeAttribute('data-tex');if(window.katex){try{katex.render(t,el,{throwOnError:true,displayMode:true});return}catch(e){}}el.textContent=t;el.classList.add('plain')})}
-function imgsHtml(c,lazy){return c.imgs.map(i=>{if(!lazy)need(i);return `<div class="fiw"><img class="fi" data-i="${i}" alt="formula" style="width:${Math.round(DB.iw[i]*1.5)}px"></div>`}).join('')}
-const FT=window.FTEX||{};
 function body2(c){ // the "answer" side of a card
   if(c.custom)return `<div class="tex" data-tex="${esc(c.eq)}"></div>${c.vars?`<div class="vars">${esc(c.vars)}</div>`:''}${c.notes?`<div class="vars">${esc(c.notes)}</div>`:''}`;
-  const t=FT[c.id];
-  if(t)return t.map(x=>`<div class="tex" data-tex="${esc(x)}"></div>`).join('')+(c.consts?`<div class="vars">${esc(c.consts)}</div>`:'')+`<details class="orig"><summary>See original image</summary>${imgsHtml(c,true)}</details>`;
-  return imgsHtml(c)+(c.consts?`<div class="vars">${esc(c.consts)}</div>`:'');
+  return c.imgs.map(i=>{need(i);return `<div class="fiw"><img class="fi" data-i="${i}" alt="formula" style="width:${Math.round(DB.iw[i]*1.5)}px"></div>`}).join('')+(c.consts?`<div class="vars">${esc(c.consts)}</div>`:'');
 }
-document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('orig')&&e.target.open){e.target.querySelectorAll('img.fi[data-i]').forEach(el=>need(el.dataset.i));hydrate()}},true);
-const after=()=>{hydrate();tex();if(st.tab==='today'&&st.q)st.q.slice(1,6).forEach(c=>{if(!FT[c.id])c.imgs.forEach(need)})};
+const after=()=>{hydrate();tex()};
 
 /* ---------- card model (fixed order: original tracker order, then shared formulas) ---------- */
 const BASE=DB.cards.map((r,k)=>{const subj=T[r[0]][0];return{id:subj+'-'+pad(r[4]),subj,tk:String(r[0]),tname:T[r[0]][1],name:r[1],imgs:r[2],consts:r[3],custom:false,ord:k}});
@@ -128,7 +123,7 @@ document.addEventListener('keydown',e=>{
 /* ---------- library ---------- */
 function library(){
   const L=st.lib,q=L.q.trim().toLowerCase();
-  const list=all().filter(c=>(L.subj==='all'||(L.subj.startsWith('g:')?H.SITE[c.subj]===L.subj.slice(2):c.subj===L.subj))&&(L.topic==='all'||c.tk===String(L.topic))&&(L.lv==='all'||lvl(c.id)===L.lv)&&(!q||(c.name+' '+c.tname+' '+(c.consts||'')+' '+(c.eq||'')+' '+((FT[c.id]||[]).join(' '))).toLowerCase().includes(q)));
+  const list=all().filter(c=>(L.subj==='all'||(L.subj.startsWith('g:')?H.SITE[c.subj]===L.subj.slice(2):c.subj===L.subj))&&(L.topic==='all'||c.tk===String(L.topic))&&(L.lv==='all'||lvl(c.id)===L.lv)&&(!q||(c.name+' '+c.tname+' '+(c.consts||'')+' '+(c.eq||'')).toLowerCase().includes(q)));
   const shown=list.slice(0,L.n);
   shell(`<div class="tools"><input class="input search" id="lq" placeholder="Search formulas…" value="${esc(L.q)}"><select class="input" id="ls">${subjOpts(L.subj)}</select><select class="input" id="lt">${topicOpts(L.subj,L.topic)}</select>
     <select class="input" id="ll">${opts([['all','Any level'],['N','New'],['W','Weak'],['F','Familiar'],['M','Mastered']],L.lv)}</select></div>
