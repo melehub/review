@@ -96,9 +96,12 @@ window.HUB_DATA = {
     blurb: 'Elements quizzes, problem solving and reviewers for MDSP.',
     sections: [
       { title: 'Elements', items: [
-        { title: 'Machine Design Elements Quiz', desc: '2,083 questions across Elements 01–20. Pick an element from the dropdown.', href: 'quizzes/elements-quiz.html', type: 'quiz' }
+        { title: 'Machine Design Elements Quiz', desc: '2,083 questions across Elements 01–20. Pick an element from the dropdown.', href: 'quizzes/elements-quiz.html', type: 'quiz' },
+         { title: 'Machine Design Final Refresher', desc: '502 questions: concept quizzes by refresher, plus one combined problem-solving quiz with worked solutions.', href: 'quizzes/finalrefresher.html', type: 'quiz' }
       ]},
-      { title: 'Problem solving', items: [] },
+      { title: 'Problem solving', items: [
+         { title: 'Machine Design Final Refresher', desc: '502 questions: concept quizzes by refresher, plus one combined problem-solving quiz with worked solutions.', href: 'quizzes/finalrefresher.html', type: 'quiz' }
+      ] },
       { title: 'Review materials & PDFs', items: [] }
     ]
   }
