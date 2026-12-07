@@ -17,6 +17,7 @@ window.HUB_DATA = {
     blurb: 'Quizzes, problem solving and review materials for MESL.',
     sections: [
       { title: 'Quizzes', items: [
+         { title: 'Flashing Notes', desc: 'PANGMALAKASAN PPT FILES', href: 'quizzes/flashingmesl.html', type: 'quiz' },
         { title: 'ME Review Exams — Daily Exam 17–21', desc: 'Sciences conversion, thermodynamics, fluid mechanics and fluid machineries. 118 questions with an exam filter.', href: 'quizzes/me-review-exams.html', type: 'quiz' },
          { title: 'PRIME Coaching Elements', desc: 'Parallel elements from PRIME Coaching 1', href: 'quizzes/meslcoaching.html', type: 'quiz' },
          { title: 'Bluebook', desc: 'Mix of both elements and problem solving from bluebook.', href: 'quizzes/bluebook.html', type: 'quiz' },
@@ -28,7 +29,6 @@ window.HUB_DATA = {
       ] },
        
       { title: 'Review materials & PDFs', items: [
-         { title: 'Flashing Notes', href: 'files/flashingmesl.html', type: 'quiz' },
          { title: '1.1 Algebra 01', href: 'files/1.1%20Algebra%2001.pdf', type: 'pdf' },
 { title: '1.2 Algebra 02', href: 'files/1.2%20Algebra%2002.pdf', type: 'pdf' },
 { title: '1.3 Algebra 03', href: 'files/1.3%20Algebra%2003.pdf', type: 'pdf' },
