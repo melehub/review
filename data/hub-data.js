@@ -60,7 +60,8 @@ window.HUB_DATA = {
         { title: 'PIPE Final Refresher Terms', desc: 'All 366 conceptual questions from Final Refreshers 01–05, in order. Flashcard mode included.', href: 'quizzes/pipe-final-refresher-terms.html', type: 'quiz' },
         { title: 'Power Plant & Refrigeration Terms', desc: '1,134 terms and element questions, grouped in 50s in the original order.', href: 'quizzes/power-plant-terms-quiz.html', type: 'quiz' },
          { title: '445 PIPE Elements', desc: '445 Elements in PIPE.', href: 'quizzes/445elements.html', type: 'quiz' },
-         { title: 'Bluebook PIPE Elements', desc: 'Bluebook Elements in PIPE.', href: 'quizzes/bluebookpipe.html', type: 'quiz' }
+         { title: 'Bluebook PIPE Elements', desc: 'Bluebook Elements in PIPE.', href: 'quizzes/bluebookpipe.html', type: 'quiz' },
+         { title: 'PIPE Coaching', desc: '1225 Questions for PIPE Elements', href: 'quizzes/pipecoaching.html', type: 'quiz' }
       ]},
        
       { title: 'Problem solving & mixed exams', items: [
