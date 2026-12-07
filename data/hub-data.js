@@ -58,6 +58,7 @@ window.HUB_DATA = {
     blurb: 'Terms, conceptual questions, exams and reviewers for PIPE.',
     sections: [
       { title: 'Terms & conceptual', items: [
+         { title: 'Flashing Notes', desc: 'PANGMALAKASANG PPT FILES.', href: 'quizzes/flashingpipe.html', type: 'quiz' },
         { title: 'PIPE Final Refresher Terms', desc: 'All 366 conceptual questions from Final Refreshers 01–05, in order. Flashcard mode included.', href: 'quizzes/pipe-final-refresher-terms.html', type: 'quiz' },
         { title: 'Power Plant & Refrigeration Terms', desc: '1,134 terms and element questions, grouped in 50s in the original order.', href: 'quizzes/power-plant-terms-quiz.html', type: 'quiz' },
          { title: '445 PIPE Elements', desc: '445 Elements in PIPE.', href: 'quizzes/445elements.html', type: 'quiz' },
@@ -98,6 +99,7 @@ window.HUB_DATA = {
     blurb: 'Elements quizzes, problem solving and reviewers for MDSP.',
     sections: [
       { title: 'Elements', items: [
+         { title: 'Flashing Notes', desc: 'PANGMALAKASANG PPT FILES.', href: 'quizzes/flashingmd.html', type: 'quiz' },
         { title: 'Machine Design Elements Quiz', desc: '2,083 questions across Elements 01–20. Pick an element from the dropdown.', href: 'quizzes/elements-quiz.html', type: 'quiz' },
          { title: 'Machine Design Final Refresher', desc: '502 questions: concept quizzes by refresher, plus one combined problem-solving quiz with worked solutions.', href: 'quizzes/finalrefresher.html', type: 'quiz' }
       ]},
