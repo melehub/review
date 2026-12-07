@@ -188,11 +188,11 @@ function gridOf(k){const ms=MODS.filter(m=>m.kind===k),n=ALL.filter(q=>KIND[q.mo
  return `<div class="grid"><button class="card smart" data-all="${k}"><div class="num">EVERYTHING</div><h3>All ${n} questions</h3><div class="meta"><span>All three PDFs</span><span>Start →</span></div></button>`+ms.map(m=>{const l=byMod(m.n),s=stats(l);return `<button class="card" data-mod="${m.n}"><div class="num">${m.lab||"CNS "+m.n}</div><h3>${esc(m.title)}</h3><div class="bar"><i class="m" style="width:${s.pm}%"></i><i class="l" style="width:${s.pl}%"></i></div><div class="meta"><span>${s.m}/${s.n} mastered</span><span>${S.mode==='quiz'?'Start →':'Flip →'}</span></div></button>`}).join('')+`</div>`}
 function home(){
   const all=stats(ALL);
-  app.innerHTML=`<a class="backlink" href="index.html">← Back</a>`+topbar()+`
+  app.innerHTML=`<a class="backlink" href="https://melehub.github.io/review/mesl.html">← Back</a>`+topbar()+`
   <div class="hero-row"><div><h1 class="hero">MESL Elements<br><em>Coaching</em> practice.</h1>
   <p class="sub">${ALL.length} multiple-choice questions from the three supplied Mathematics, Economics, Sciences PDFs.</p>
-  <p class="sub"><b>Source note:</b> The PDFs provide answer keys rather than worked solutions. Questions with incomplete or unreadable options/keys were left out rather than reconstructed.</p>
-  <p class="sub"><b>Overlap note:</b> The VIT 02 and Engineering Sciences PDFs contain many overlapping questions; both are kept as separate sets to match the source files.</p></div>
+  <p class="sub"><b>Source note:</b> Study wtih integrity.</p>
+  <p class="sub"><b>Important note:</b> Recheck the answers as always. Some may contain errors.</p></div>
   <div class="ring" style="--p:${all.pm.toFixed(1)}"><div><div><b>${Math.round(all.pm)}%</b><br><span>mastered</span></div></div></div></div>
   <div class="tools"><div class="seg"><button data-mode="quiz" class="${S.mode==='quiz'?'on':''}">Quiz</button><button data-mode="cards" class="${S.mode==='cards'?'on':''}">Flashcards</button></div>
   <div class="toggle ${S.recall?'on':''}" id="recall" title="Think of the answer first, then reveal the choices"><i></i>Recall first</div><div class="toggle ${S.shuffle?'on':''}" id="shufflet"><i></i>Shuffle order</div></div>
