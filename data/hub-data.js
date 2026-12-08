@@ -22,8 +22,7 @@ window.HUB_DATA = {
         { title: 'ME Review Exams — Daily Exam 17–21', desc: 'Sciences conversion, thermodynamics, fluid mechanics and fluid machineries. 118 questions with an exam filter.', href: 'quizzes/me-review-exams.html', type: 'quiz' },
          { title: 'PRIME Coaching Elements', desc: 'Parallel elements from PRIME Coaching 1', href: 'quizzes/meslcoaching.html', type: 'quiz' },
          { title: 'Bluebook', desc: 'Mix of both elements and problem solving from bluebook.', href: 'quizzes/bluebook.html', type: 'quiz' },
-         { title: 'MESL Important Terms', desc: '722 MESL elements and terms in sets of 50.', href: 'quizzes/mesl-important-terms.html', type: 'quiz' },
-         { title: 'XXXX Items', desc: 'Ask owner for password.', href: 'quizzes/ihmesl1.html', type: 'quiz' }
+         { title: 'MESL Important Terms', desc: '722 MESL elements and terms in sets of 50.', href: 'quizzes/mesl-important-terms.html', type: 'quiz' }
       ]},
        
       { title: 'Problem solving', items: [
