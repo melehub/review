@@ -4,847 +4,716 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IH 01 — MESL Algebra Refresher</title>
+<link rel="stylesheet" href="../css/app.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap');
-:root{
-  --bg:#ffffff; --soft:#f6f7fb; --soft2:#eef0f7; --line:#e4e7f0; --ink:#14172b; --mute:#6b7190;
-  --accent:#4b4fe0; --accent-soft:#eceeff; --good:#12a05c; --good-soft:#e7f8ef; --bad:#e0425f; --bad-soft:#fdecef; --gold:#f5b301;
-  --r:18px; --shadow:0 1px 2px rgba(20,23,43,.04),0 8px 30px rgba(20,23,43,.06);
-}
-*{box-sizing:border-box;margin:0}
-html{-webkit-text-size-adjust:100%}
-body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;
-  background-image:radial-gradient(900px 400px at 85% -10%,#eef0ff 0,transparent 60%),radial-gradient(700px 380px at -10% 10%,#f3f9ff 0,transparent 60%);background-repeat:no-repeat}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.wrap{max-width:880px;margin:0 auto;padding:22px 18px 80px}
-.serif{font-family:'Fraunces',Georgia,'Times New Roman',serif}
-
-/* Password Lock Overlay */
-.lock-screen{min-height:100vh;display:grid;place-items:center;padding:20px}
-.lock-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:34px 28px;max-width:410px;width:100%;box-shadow:var(--shadow);text-align:center;animation:rise .35s ease}
-.lock-icon{width:54px;height:54px;border-radius:16px;background:var(--ink);color:#fff;display:grid;place-items:center;margin:0 auto 16px;font-size:22px;font-weight:700}
-.lock-card h1{font-family:'Fraunces',Georgia,serif;font-size:26px;letter-spacing:-.5px;margin-bottom:8px}
-.lock-card p{color:var(--mute);font-size:14px;line-height:1.5;margin-bottom:20px}
-.lock-form{display:grid;gap:10px}
-.lock-input{width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid var(--line);font:inherit;font-size:15px;text-align:center;letter-spacing:.5px;outline:none;transition:.2s}
-.lock-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
-.lock-input.err{border-color:var(--bad);background:var(--bad-soft);animation:shake .35s}
-.lock-err{color:var(--bad);font-size:13px;font-weight:600;min-height:18px}
-
-header.top{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:26px}
-.brand{display:flex;align-items:center;gap:10px;cursor:pointer}
-.logo{width:38px;height:38px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:.5px}
-.brand b{font-family:'Fraunces',Georgia,serif;font-size:20px;letter-spacing:-.2px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.chip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;box-shadow:0 1px 0 rgba(20,23,43,.03)}
-.chip small{color:var(--mute);font-weight:500}
-h1.hero{font-family:'Fraunces',Georgia,serif;font-size:clamp(30px,6vw,46px);line-height:1.06;letter-spacing:-1px;margin-bottom:10px}
-h1.hero em{font-style:normal;background:linear-gradient(transparent 62%,#ffe58a 62%);padding:0 3px}
-.sub{color:var(--mute);max-width:560px;line-height:1.55;font-size:15px}
-.hero-row{display:flex;gap:26px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:28px}
-.ring{--p:0;width:116px;height:116px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--soft2) 0);display:grid;place-items:center;transition:.6s}
-.ring>div{width:92px;height:92px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;line-height:1.1}
-.ring b{font-family:'Fraunces',serif;font-size:26px}.ring span{font-size:11px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.8px}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
-.seg{display:inline-flex;background:var(--soft2);border-radius:12px;padding:4px}
-.seg button{padding:8px 16px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mute);transition:.2s}
-.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(20,23,43,.1)}
 .toggle{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;user-select:none}
 .toggle i{width:38px;height:22px;border-radius:99px;background:var(--soft2);position:relative;transition:.2s;border:1px solid var(--line)}
 .toggle i:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
 .toggle.on i{background:var(--accent);border-color:var(--accent)}.toggle.on i:after{left:18px}.toggle.on{color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s,border-color .2s;text-align:left;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
-.card:hover{transform:translateY(-3px);border-color:#cfd3f5;box-shadow:0 2px 4px rgba(20,23,43,.05),0 16px 40px rgba(75,79,224,.12)}
-.card .num{font-family:'Fraunces',serif;font-size:13px;font-weight:700;color:var(--accent);letter-spacing:1px}
-.card h3{font-size:17px;line-height:1.25;font-weight:650;letter-spacing:-.2px}
-.card .meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);font-weight:600}
-.bar{height:8px;border-radius:99px;background:var(--soft2);overflow:hidden;display:flex}
-.bar i{display:block;height:100%;transition:width .6s}
-.bar .m{background:var(--good)}.bar .l{background:#9aa0ff}
-.card.smart{background:linear-gradient(135deg,#14172b,#2a2f6b);color:#fff;border:0}
-.card.smart .num{color:#ffe58a}.card.smart .meta{color:#c7cbf5}.card.smart:hover{box-shadow:0 18px 44px rgba(42,47,107,.35)}
-.card.smart .bar{margin-top:14px}
-.btn{background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;font-size:15px;transition:.2s;display:inline-flex;gap:8px;align-items:center;justify-content:center}
-.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(20,23,43,.2)}
-.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{box-shadow:0 6px 16px rgba(20,23,43,.08)}
-.btn.acc{background:var(--accent)}
 .link{color:var(--accent);font-weight:600;font-size:13px}.link:hover{text-decoration:underline}
-.sec-title{display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 14px}.sec-title h2{font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);font-weight:700}
 
-/* session */
-.sbar{display:flex;align-items:center;gap:12px;margin-bottom:22px}
-.x{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:18px;color:var(--mute)}
-.x:hover{color:var(--ink);border-color:#c8cce0}
 .dots{flex:1;display:flex;gap:10px;align-items:center}
-.pb{flex:1;height:8px;border-radius:99px;background:var(--soft2);overflow:hidden;display:flex}
-.pb i{display:block;height:100%;transition:width .3s}
-.pb .g{background:var(--good)}.pb .r{background:var(--bad)}
-.cnt{font-size:13px;font-weight:700;color:var(--mute);min-width:58px;text-align:right}
-.nextbar{position:sticky;bottom:12px;margin-top:14px;display:flex;gap:10px;align-items:center;justify-content:flex-end}
-.nextbar .btn{flex:1;padding:15px;font-size:16px;box-shadow:0 10px 26px rgba(20,23,43,.22)}
-.nextbar span{font-size:13px;font-weight:700;color:var(--mute)}
 .combo{font-weight:700;font-size:14px;min-width:70px;text-align:right}
 .combo.pop{animation:pop .4s}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
-.qcard{background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow);animation:rise .35s ease}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.qtag{display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:6px 11px;border-radius:99px;margin-bottom:18px}
-.qtext{font-family:'Fraunces',Georgia,serif;font-size:clamp(20px,3.4vw,25px);line-height:1.4;letter-spacing:-.3px;margin-bottom:24px;font-weight:600}
-.opts{display:grid;gap:11px}
-.opt{display:flex;gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff;transition:.18s;font-size:16px;line-height:1.35}
-.opt:hover:not([disabled]){border-color:var(--accent);background:var(--accent-soft);transform:translateX(3px)}
+
+.opt{justify-content:flex-start;text-align:left;font-size:16px;line-height:1.35}
+.opt:hover:not([disabled]){transform:translateX(3px)}
 .opt .k{flex:none;width:32px;height:32px;border-radius:10px;background:var(--soft2);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--mute);transition:.18s}
 .opt:hover:not([disabled]) .k{background:var(--accent);color:#fff}
-.opt[disabled]{cursor:default}
-.opt.ok{border-color:var(--good);background:var(--good-soft);animation:glow .6s}.opt.ok .k{background:var(--good);color:#fff}
-.opt.no{border-color:var(--bad);background:var(--bad-soft);animation:shake .4s}.opt.no .k{background:var(--bad);color:#fff}
-.opt.dim{opacity:.5}
-@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px)}60%{transform:translateX(6px)}}
+.opt.ok{animation:glow .6s}.opt.ok .k{background:var(--good);color:#fff}
+.opt.no .k{background:var(--bad);color:#fff}
 @keyframes glow{0%{box-shadow:0 0 0 0 rgba(18,160,92,.45)}100%{box-shadow:0 0 0 16px rgba(18,160,92,0)}}
 
-.hook{margin-top:20px;border-radius:18px;background:var(--soft);border:1px solid var(--line);padding:18px;animation:rise .35s ease}
+.hook{margin-top:6px;border-radius:18px;background:var(--soft);border:1px solid var(--line);padding:18px;animation:rise .35s ease}
 .hook .lab{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
 .hook .line{font-size:15px;line-height:1.65;overflow-x:auto}
-.hook .line b{font-weight:700;background:linear-gradient(transparent 58%,#ffe58a 58%);padding:0 3px}
 .hook .katex-display{margin:.55em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
 .hook .katex{font-size:1.05em}
-.hook .note{font-size:13px;color:var(--mute);margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);line-height:1.5}
-.feel{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);font-weight:600}
-.feel button{padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:13px}
-.feel button:hover{border-color:var(--accent)}.feel button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.kbd{font-size:12px;color:var(--mute)}.kbd kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:#fff;font-weight:600}
+.hook .note{margin:10px 0 0;background:transparent;border:0;border-top:1px dashed var(--line);padding:10px 0 0;border-radius:0;font-size:13px;color:var(--mute);line-height:1.5}
 
-/* flashcards */
-.flip{perspective:1200px;cursor:pointer}
-.flip .in{position:relative;min-height:440px;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
-.flip.on .in{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);padding:28px;display:flex;flex-direction:column;justify-content:center}
-.face.back{overflow:auto;justify-content:flex-start;transform:rotateY(180deg);background:linear-gradient(160deg,#fff,#f0f1ff)}
-.face .hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;color:var(--mute);font-weight:600}
-.big-ans{font-family:'Fraunces',serif;font-size:clamp(20px,3.6vw,26px);line-height:1.35;font-weight:700;margin-bottom:14px}
+.flip .in{min-height:430px}
+.flip .face{padding:28px}
+.flip .face.back{justify-content:flex-start}
+.big-ans{font-family:'Fraunces',serif;font-size:clamp(20px,3.6vw,26px);line-height:1.35;font-weight:700;margin-bottom:10px}
 .big-ans span{background:linear-gradient(transparent 60%,#ffe58a 60%);padding:0 4px}
-.flip .back .katex-display{margin:.4em 0}
+.feel{margin-top:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);font-weight:600;justify-content:center}
+.feel button{padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:13px}
+.feel button:hover{border-color:var(--accent)}.feel button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 
-/* results */
-.res{text-align:center;padding:10px 0}
-.res .ring{margin:10px auto 18px;width:150px;height:150px}.res .ring>div{width:122px;height:122px}.res .ring b{font-size:34px}
-.res h2{font-family:'Fraunces',serif;font-size:30px;margin-bottom:6px}
-.miss{margin-top:26px;text-align:left;display:grid;gap:10px}
+.miss{margin-top:24px;text-align:left;display:grid;gap:10px}
 .miss div{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 14px;background:#fff;font-size:14.5px;line-height:1.5}
 .miss b{color:var(--good)}
-.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
 .conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;font-weight:600;z-index:60;animation:rise .3s}
-@media(max-width:560px){.qcard{padding:20px;border-radius:20px}.opt{padding:12px 13px;font-size:15px}.chips .chip small{display:none}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<div id="app"></div>
+<div class="wrap" id="app"></div>
 <div class="conf" id="conf"></div>
 
+<script src="../js/config.js"></script>
+<script src="../js/core.js"></script>
 <script>
-// ======================== PASSWORD CONFIG ========================
-const QUIZ_PASS = "anggaleng"; // Change this password anytime
-const AUTH_KEY = "ih1_mesl_unlocked_v1";
+(function () {
+  const H = Hub, esc = H.esc;
+  const app = document.getElementById('app');
 
-// ======================== 60 PROBLEMS DATA ========================
-const DECKS = [
-  { id: "d1", num: "PART 01", title: "Quadratics & Binomial Expansion", range: [1, 4] },
-  { id: "d2", num: "PART 02", title: "Arithmetic & Geometric Progressions", range: [5, 13] },
-  { id: "d3", num: "PART 03", title: "Counting Principles & Permutations", range: [14, 25] },
-  { id: "d4", num: "PART 04", title: "Combinations & Geometry", range: [26, 32] },
-  { id: "d5", num: "PART 05", title: "Age, Digit, Mixture, Rate & Clock", range: [33, 46] },
-  { id: "d6", num: "PART 06", title: "Diophantine, Number & Variation", range: [47, 60] }
-];
-
-const QUESTIONS = [
-  {
-    id: 1, deck: "d1",
-    q: "Determine $k$ so that the equation $4x^{2} + kx + 1 = 0$ will have just one real solution.",
-    opts: ["$4$", "$5$", "$6$", "$8$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{For one real solution, } B^2 - 4AC &= 0 \\\\ k^2 - 4(4)(1) &= 0 \\\\ k^2 &= 16 \\\\ k &= 4 \\end{aligned}$$"
-  },
-  {
-    id: 2, deck: "d1",
-    q: "What is the 5th term of the expansion of $(e^{x} + e^{-x})^{8}$?",
-    opts: ["$70$", "$e^{4x}$", "$x^{23}$", "$\\sinh x$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} r\\text{th term} &= {}_nC_{r-1}\\, x^{n-r+1}\\, y^{r-1} \\\\ 5\\text{th term} &= {}_8C_{5-1}\\,(e^x)^{8-5+1}(e^{-x})^{5-1} \\\\ &= {}_8C_4\\, e^{4x}\\, e^{-4x} = 70 \\end{aligned}$$"
-  },
-  {
-    id: 3, deck: "d1",
-    q: "Find the term involving $x^{8}$ in the expansion of $(x - 2y)^{10}$.",
-    opts: ["$180\\,x^{8}y^{2}$", "$150\\,x^{8}y^{2}$", "$190\\,x^{8}y^{2}$", "$170\\,x^{8}y^{2}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} x^8 &= x^{n-r+1} \\implies n - r + 1 = 8 \\text{ (where } n = 10\\text{)} \\\\ r &= 3 \\\\ \\text{Term} &= {}_{10}C_{3-1}\\, x^8 (-2y)^{3-1} = 45(4)x^8y^2 = 180\\,x^8y^2 \\end{aligned}$$"
-  },
-  {
-    id: 4, deck: "d1",
-    q: "Find the middle term of the expansion $(\\sqrt{x} + \\sqrt{y})^{12}$.",
-    opts: ["$924\\,x^{3}+y^{3}$", "$826\\,x^{3}+y^{3}$", "$740\\,x^{3}+y^{3}$", "$628\\,x^{3}+y^{3}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Middle term} &= \\frac{n}{2} + 1 = \\frac{12}{2} + 1 = 7 \\\\ 7\\text{th term} &= {}_{12}C_{7-1}\\,(x^{1/2})^{12-7+1}(y^{1/2})^{7-1} \\\\ &= {}_{12}C_6\\, x^3 y^3 = 924\\,x^3 y^3 \\end{aligned}$$",
-    note: "Answer Key writes $924\\,x^3+y^3$ as Option A; exact product form is $924\\,x^3y^3$."
-  },
-  {
-    id: 5, deck: "d2",
-    q: "Find the sum of the terms of an arithmetic progression having nine terms with the middle term equal to 21.",
-    opts: ["$189$", "$168$", "$210$", "$198$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{For an odd number of terms: } S_n &= n \\cdot a_{\\text{mid}} \\\\ S_9 &= 9(21) = 189 \\end{aligned}$$"
-  },
-  {
-    id: 6, deck: "d2",
-    q: "What is the sum of the dates in a 31-day month?",
-    opts: ["$496$", "$465$", "$528$", "$480$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} S_n &= \\frac{n}{2}(a_1 + a_n) \\\\ S_{31} &= \\frac{31}{2}(1 + 31) = 31(16) = 496 \\end{aligned}$$"
-  },
-  {
-    id: 7, deck: "d2",
-    q: "Three numbers are in arithmetic progression. Their sum is 15, and the sum of their squares is 83. Find the numbers.",
-    opts: ["$3, 5, 7$", "$2, 5, 8$", "$4, 5, 6$", "$1, 5, 9$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Let numbers be } &(a-d),\\; a,\\; (a+d) \\\\ (a-d) + a + (a+d) &= 3a = 15 \\implies a = 5 \\\\ (5-d)^2 + 5^2 + (5+d)^2 &= 83 \\implies d = 2 \\\\ \\text{Numbers: } &3,\\; 5,\\; 7 \\end{aligned}$$"
-  },
-  {
-    id: 8, deck: "d2",
-    q: "There are twelve rows of billiards in a symmetrical arrangement on a billiard table. If there is 1 ball in the first row, 3 in the second, 5 in the third, and so on, with two balls in any row more than in the preceding one, how many balls are in the 12th row and how many balls in all are there?",
-    opts: ["$23$ and $144$", "$25$ and $169$", "$21$ and $121$", "$23$ and $132$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} a_1 &= 1,\\quad d = 2,\\quad n = 12 \\\\ a_{12} &= a_1 + (n-1)d = 1 + (12-1)(2) = 23 \\\\ S_{12} &= \\frac{n}{2}(a_1 + a_{12}) = \\frac{12}{2}(1 + 23) = 144 \\end{aligned}$$"
-  },
-  {
-    id: 9, deck: "d2",
-    q: "Two numbers differ by 40, and their arithmetic mean exceeds their positive geometric mean by 2. Find the numbers.",
-    opts: ["$81$ and $121$", "$64$ and $104$", "$100$ and $140$", "$49$ and $89$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} y - x &= 40 \\implies y = x + 40 \\\\ \\text{AM} &= \\text{GM} + 2 \\implies \\frac{x+y}{2} = \\sqrt{xy} + 2 \\\\ \\frac{2x+40}{2} &= \\sqrt{x(x+40)} + 2 \\implies x + 18 = \\sqrt{x^2+40x} \\\\ x &= 81,\\quad y = 121 \\end{aligned}$$"
-  },
-  {
-    id: 10, deck: "d2",
-    q: "If one-fourth of the air in a tank is removed by each stroke of an air pump, find the fractional part of the air remaining after seven strokes of the pump.",
-    opts: ["$0.1336$", "$0.1780$", "$0.1001$", "$0.2500$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Remaining after each stroke} &= 1 - \\frac{1}{4} = \\frac{3}{4} \\\\ \\text{After 7 strokes} &= \\left(\\frac{3}{4}\\right)^7 = \\frac{2187}{16384} \\approx 0.1336 \\end{aligned}$$"
-  },
-  {
-    id: 11, deck: "d2",
-    q: "A cask containing 20 liters of wine was emptied of one-fifth of its contents and then filled with water. If this is done six times, how many liters of wine remain in the cask?",
-    opts: ["$5.242\\text{ liters}$", "$6.554\\text{ liters}$", "$4.194\\text{ liters}$", "$3.355\\text{ liters}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Remaining wine} &= 20\\left(1 - \\frac{1}{5}\\right)^6 \\\\ &= 20(0.8)^6 = 5.24288 \\approx 5.242\\text{ liters} \\end{aligned}$$"
-  },
-  {
-    id: 12, deck: "d2",
-    q: "A pendulum is brought to rest by air resistance, each swing being $11/12$ as much as the preceding one. If the lower end of the pendulum describes an arc 60 cm long in the first swing, what will be the total length of the path which the pendulum describes before it comes to rest?",
-    opts: ["$720\\text{ cm}$", "$660\\text{ cm}$", "$540\\text{ cm}$", "$840\\text{ cm}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Note: } &11/2 \\text{ in problem text is a typo for } 11/12. \\\\ S &= \\frac{a_1}{1 - r} = \\frac{60}{1 - \\frac{11}{12}} = \\frac{60}{1/12} = 720\\text{ cm} \\end{aligned}$$"
-  },
-  {
-    id: 13, deck: "d2",
-    q: "The dimensions in meters of a rectangular box are in arithmetic progression whose common difference is 2. If the volume of the box is 62, find the dimensions of the box.",
-    opts: ["$2.29\\text{ m},\\; 4.29\\text{ m},\\; 6.29\\text{ m}$", "$2.15\\text{ m},\\; 4.15\\text{ m},\\; 6.15\\text{ m}$", "$2.45\\text{ m},\\; 4.45\\text{ m},\\; 6.45\\text{ m}$", "$1.98\\text{ m},\\; 3.98\\text{ m},\\; 5.98\\text{ m}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Let dimensions be } &x,\\; x+2,\\; x+4 \\\\ x(x+2)(x+4) &= 62 \\implies x \\approx 2.29\\text{ m} \\\\ \\text{Dimensions: } &2.29\\text{ m},\\; 4.29\\text{ m},\\; 6.29\\text{ m} \\end{aligned}$$"
-  },
-  {
-    id: 14, deck: "d3",
-    q: "How many three-digit numbers can be formed from the digits 2, 4, 6, 8, and 9 if (a) no digit is repeated in any number? (b) repetitions are allowed?",
-    opts: ["$60\\text{ ways}$ and $125\\text{ ways}$", "$120\\text{ ways}$ and $125\\text{ ways}$", "$60\\text{ ways}$ and $243\\text{ ways}$", "$24\\text{ ways}$ and $125\\text{ ways}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{(a) No repetition: } &5 \\times 4 \\times 3 = 60\\text{ ways} \\\\ \\text{(b) With repetition: } &5 \\times 5 \\times 5 = 125\\text{ ways} \\end{aligned}$$"
-  },
-  {
-    id: 15, deck: "d3",
-    q: "How many three-digit numbers, not beginning with zero, can be formed from the digits 0, 1, 3, 5, and 7 if (a) no digit is to be repeated in any number? (b) repetitions are allowed?",
-    opts: ["$48\\text{ ways}$ and $100\\text{ ways}$", "$60\\text{ ways}$ and $125\\text{ ways}$", "$48\\text{ ways}$ and $125\\text{ ways}$", "$36\\text{ ways}$ and $100\\text{ ways}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Hundreds digit} &\\neq 0 \\text{ (4 choices)} \\\\ \\text{(a) No repetition: } &4 \\times 4 \\times 3 = 48\\text{ ways} \\\\ \\text{(b) With repetition: } &4 \\times 5 \\times 5 = 100\\text{ ways} \\end{aligned}$$"
-  },
-  {
-    id: 16, deck: "d3",
-    q: "How many three-digit numbers, each less than 500, can be formed from the digits 1, 3, 4, 6, and 7 if (a) no digit is to be repeated? (b) repetitions are allowed?",
-    opts: ["$36\\text{ ways}$ and $75\\text{ ways}$", "$48\\text{ ways}$ and $75\\text{ ways}$", "$36\\text{ ways}$ and $125\\text{ ways}$", "$24\\text{ ways}$ and $50\\text{ ways}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Hundreds digit} &< 5 \\implies \\{1, 3, 4\\} \\text{ (3 choices)} \\\\ \\text{(a) No repetition: } &3 \\times 4 \\times 3 = 36\\text{ ways} \\\\ \\text{(b) With repetition: } &3 \\times 5 \\times 5 = 75\\text{ ways} \\end{aligned}$$"
-  },
-  {
-    id: 17, deck: "d3",
-    q: "A building has 5 outside doors. In how many ways can a person enter and leave (a) by any door? (b) by a different door?",
-    opts: ["$25\\text{ ways}$ and $20\\text{ ways}$", "$20\\text{ ways}$ and $25\\text{ ways}$", "$10\\text{ ways}$ and $9\\text{ ways}$", "$25\\text{ ways}$ and $15\\text{ ways}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{(a) Any door: } &5 \\times 5 = 25\\text{ ways} \\\\ \\text{(b) Different door: } &5 \\times 4 = 20\\text{ ways} \\end{aligned}$$"
-  },
-  {
-    id: 18, deck: "d3",
-    q: "In how many ways can 5 persons be seated in a room where there are 9 seats?",
-    opts: ["$15,120\\text{ ways}$", "$126\\text{ ways}$", "$3,024\\text{ ways}$", "$59,049\\text{ ways}$"],
-    ans: 0,
-    sol: "$$P = {}_9P_5 = \\frac{9!}{(9-5)!} = 9 \\times 8 \\times 7 \\times 6 \\times 5 = 15,120\\text{ ways}$$"
-  },
-  {
-    id: 19, deck: "d3",
-    q: "A club has a membership of 12 Civil Engineers, 9 Chemical Engineers, and 8 Mechanical Engineers. If a committee of 3 members, one from each group, is to be formed, how many such committees can be formed?",
-    opts: ["$864\\text{ ways}$", "$29\\text{ ways}$", "$3,654\\text{ ways}$", "$5,184\\text{ ways}$"],
-    ans: 0,
-    sol: "$$N = {}_{12}C_1 \\times {}_9C_1 \\times {}_8C_1 = 12 \\times 9 \\times 8 = 864\\text{ ways}$$"
-  },
-  {
-    id: 20, deck: "d3",
-    q: "In how many ways can a club of 25 members choose a President, a Vice-President, a Secretary, and a Treasurer, if no member can hold more than one position?",
-    opts: ["$303,600\\text{ ways}$", "$12,650\\text{ ways}$", "$390,625\\text{ ways}$", "$13,800\\text{ ways}$"],
-    ans: 0,
-    sol: "$$P = {}_{25}P_4 = 25 \\times 24 \\times 23 \\times 22 = 303,600\\text{ ways}$$"
-  },
-  {
-    id: 21, deck: "d3",
-    q: "Three copies of a chemistry book, 4 copies of a physics book, and 5 copies of a mathematics book are covered with covers of different colors for each kind of book. In how many different ways can they be placed on a shelf?",
-    opts: ["$27,720\\text{ ways}$", "$17,280\\text{ ways}$", "$60\\text{ ways}$", "$479,001,600\\text{ ways}$"],
-    ans: 0,
-    sol: "$$P = \\frac{12!}{3!\\,4!\\,5!} = 27,720\\text{ ways}$$"
-  },
-  {
-    id: 22, deck: "d3",
-    q: "Find the number of ways two 25-centavo, four 20-centavo, and six 10-centavo coins can be given to 12 children, if each child gets a coin?",
-    opts: ["$13,860\\text{ ways}$", "$27,720\\text{ ways}$", "$6,930\\text{ ways}$", "$48\\text{ ways}$"],
-    ans: 0,
-    sol: "$$P = \\frac{12!}{2!\\,4!\\,6!} = 13,860\\text{ ways}$$"
-  },
-  {
-    id: 23, deck: "d3",
-    q: "Six children join hands. In how many ways can they form a circle? In how many ways can they form a line?",
-    opts: ["$720\\text{ ways}$", "$120\\text{ ways}$", "$360\\text{ ways}$", "$5,040\\text{ ways}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Circle} &= (n - 1)! = (6 - 1)! = 120\\text{ ways} \\\\ \\text{Line} &= n! = 6! = 720\\text{ ways} \\end{aligned}$$",
-    note: "Written PDF Answer gives only 720 ways (the line arrangement); circle is 120 ways."
-  },
-  {
-    id: 24, deck: "d3",
-    q: "Four boys and four girls form a circle with the boys and girls alternating. In how many ways can they form a circle? In how many ways can they form a line, with the boys and girls alternating?",
-    opts: ["$144\\text{ ways}$", "$1,152\\text{ ways}$", "$576\\text{ ways}$", "$288\\text{ ways}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{For } n \\text{ boys and } n \\text{ girls alternating:} \\\\ \\text{Circle} &= (n - 1)!\\, n! = (4 - 1)! \\times 4! = 6 \\times 24 = 144\\text{ ways} \\\\ \\text{Line} &= 2(n!)^2 = 2 \\times 4! \\times 4! = 1,152\\text{ ways} \\end{aligned}$$",
-    note: "Written PDF Answer lists 144 ways (circle); line alternating is 1,152 ways."
-  },
-  {
-    id: 25, deck: "d3",
-    q: "A man and his wife invite 8 of their friends to dinner. They are to be seated around a round table. How many seating arrangements can be made (a) if the man and his wife are to sit side by side? (b) if the man and his wife sit opposite each other? (c) if the 10 people can sit in any way they please?",
-    opts: [
-      "a. $80,640$ &nbsp; b. $80,640$ &nbsp; c. $362,880\\text{ ways}$",
-      "a. $40,320$ &nbsp; b. $80,640$ &nbsp; c. $362,880\\text{ ways}$",
-      "a. $80,640$ &nbsp; b. $40,320$ &nbsp; c. $3,628,800\\text{ ways}$",
-      "a. $80,640$ &nbsp; b. $80,640$ &nbsp; c. $40,320\\text{ ways}$"
-    ],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{(a) Treat couple as 1 unit: } &(9-1)! \\times 2! = 80,640\\text{ ways} \\\\ \\text{(b) Fix man (1), wife opposite (1), 8 friends: } &2! \\times 8! = 80,640\\text{ ways} \\\\ \\text{(c) Any way around circle: } &(10-1)! = 9! = 362,880\\text{ ways} \\end{aligned}$$"
-  },
-  {
-    id: 26, deck: "d4",
-    q: "How many line segments are determined by 8 distinct points?",
-    opts: ["$28$", "$56$", "$64$", "$16$"],
-    ans: 0,
-    sol: "$$N = {}_8C_2 = \\frac{8 \\times 7}{2} = 28$$"
-  },
-  {
-    id: 27, deck: "d4",
-    q: "How many triangles are determined by 8 points, no three of which are collinear?",
-    opts: ["$56$", "$28$", "$336$", "$24$"],
-    ans: 0,
-    sol: "$$N = {}_8C_3 = \\frac{8 \\times 7 \\times 6}{3 \\times 2 \\times 1} = 56$$"
-  },
-  {
-    id: 28, deck: "d4",
-    q: "In how many ways can a committee of 4 be selected from a group of 9 people?",
-    opts: ["$126$", "$3,024$", "$36$", "$252$"],
-    ans: 0,
-    sol: "$$N = {}_9C_4 = \\frac{9!}{4!\\,5!} = 126$$"
-  },
-  {
-    id: 29, deck: "d4",
-    q: "In a mathematics examination, a student may select 7 problems from a set of 10 problems. In how many ways can he make his choice?",
-    opts: ["$120$", "$720$", "$70$", "$210$"],
-    ans: 0,
-    sol: "$$N = {}_{10}C_7 = {}_{10}C_3 = \\frac{10 \\times 9 \\times 8}{3 \\times 2 \\times 1} = 120$$"
-  },
-  {
-    id: 30, deck: "d4",
-    q: "In how many ways can one select 4 mathematics books and 4 chemistry books from a set of 9 mathematics books and 7 chemistry books, all different?",
-    opts: ["$4,410$", "$161$", "$105,840$", "$1,764$"],
-    ans: 0,
-    sol: "$$N = {}_9C_4 \\times {}_7C_4 = 126 \\times 35 = 4,410$$"
-  },
-  {
-    id: 31, deck: "d4",
-    q: "How many basketball quintets (5 men) can be chosen from a group of 15 players? How many of these will include the captain?",
-    opts: ["$3,003$ and $1,001$", "$3,003$ and $2,002$", "$1,365$ and $455$", "$360,360$ and $24,024$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Total quintets: } &{}_{15}C_5 = 3,003 \\\\ \\text{Including captain: } &{}_1C_1 \\times {}_{14}C_4 = 1 \\times 1,001 = 1,001 \\end{aligned}$$"
-  },
-  {
-    id: 32, deck: "d4",
-    q: "Seven Nacionalistas and 8 Liberals will form a committee of 7 composed of 4 Nacionalistas and 3 Liberals. In how many ways can the committee be chosen?",
-    opts: ["$1,960\\text{ ways}$", "$91\\text{ ways}$", "$6,435\\text{ ways}$", "$2,940\\text{ ways}$"],
-    ans: 0,
-    sol: "$$N = {}_7C_4 \\times {}_8C_3 = 35 \\times 56 = 1,960\\text{ ways}$$"
-  },
-  {
-    id: 33, deck: "d5",
-    q: "If A was four times as old as B 8 years ago, and if A will be twice as old as B 8 years hence, find their ages.",
-    opts: ["$16$ and $40\\text{ yrs old}$", "$12$ and $48\\text{ yrs old}$", "$18$ and $44\\text{ yrs old}$", "$14$ and $32\\text{ yrs old}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} A - 8 &= 4(B - 8) \\implies A - 4B = -24 \\\\ A + 8 &= 2(B + 8) \\implies A - 2B = 8 \\\\ \\text{Solving simultaneously: } &A = 40,\\quad B = 16\\text{ yrs old} \\end{aligned}$$"
-  },
-  {
-    id: 34, deck: "d5",
-    q: "The sum of the digits of a number of three digits is 11, the tens' digit being thrice the units' digit. If 99 is subtracted from the number, the digits will be reversed. Find the number.",
-    opts: ["$362$", "$263$", "$560$", "$164$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Let digits be } H, T, U:\\quad H + T + U &= 11,\\quad T = 3U \\\\ 100H + 10T + U - 99 &= 100U + 10T + H \\implies H - U = 1 \\\\ \\text{Testing } U = 2:\\; T = 6,\\; H = 3 &\\implies 362 \\quad (362 - 99 = 263) \\end{aligned}$$"
-  },
-  {
-    id: 35, deck: "d5",
-    q: "The sum of the digits of a number of three digits is 15. If the digits in the hundreds' and tens' places are interchanged, the number is increased by 360. The units' digit is $1/4$ of the sum of the hundreds' and tens' places. Find the number.",
-    opts: ["$483$", "$843$", "$384$", "$573$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} H + T + U &= 15, \\quad U = \\frac{1}{4}(H+T) \\implies U = 3,\\; H + T = 12 \\\\ (100T + 10H + U) - (100H + 10T + U) &= 360 \\implies T - H = 4 \\\\ \\text{Solving: } H = 4,\\; T = 8,\\; U = 3 &\\implies 483 \\end{aligned}$$"
-  },
-  {
-    id: 36, deck: "d5",
-    q: "A goldsmith has two alloys of gold, the first being 70% pure gold and the second 60% pure gold. How many grams of each must be used to make 100 grams of an alloy which will be 66% pure gold?",
-    opts: ["$60$ and $40\\text{ grams}$", "$40$ and $60\\text{ grams}$", "$70$ and $30\\text{ grams}$", "$55$ and $45\\text{ grams}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} 0.70x + 0.60y &= 0.66(100) \\\\ x + y &= 100 \\\\ \\text{Solving: } x &= 60\\text{ g},\\quad y = 40\\text{ g} \\end{aligned}$$"
-  },
-  {
-    id: 37, deck: "d5",
-    q: "A chemist has two alcohol solutions of different strengths, 30% alcohol and 45% alcohol solutions, respectively. How many cu. cm. of each must be used so as to make a mixture of 30 cu. cm. that will contain 39% alcohol?",
-    opts: ["$12$ and $18\\text{ cc}$", "$18$ and $12\\text{ cc}$", "$10$ and $20\\text{ cc}$", "$15$ and $15\\text{ cc}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} 0.30x + 0.45y &= 0.39(30) \\\\ x + y &= 30 \\\\ \\text{Solving: } x &= 12\\text{ cc},\\quad y = 18\\text{ cc} \\end{aligned}$$"
-  },
-  {
-    id: 38, deck: "d5",
-    q: "A and B start at the same time from two places 136 km apart and travel toward each other. A travels 10 km per hour and B 8 km per hour. If B rests 1 hour on the way, in how many hours will they meet?",
-    opts: ["$8\\text{ hrs}$", "$7.56\\text{ hrs}$", "$7\\text{ hrs}$", "$8.5\\text{ hrs}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} d_A + d_B &= 136 \\\\ 10t + 8(t - 1) &= 136 \\\\ 18t - 8 &= 136 \\implies 18t = 144 \\implies t = 8\\text{ hrs} \\end{aligned}$$"
-  },
-  {
-    id: 39, deck: "d5",
-    q: "A man (A) can walk 4 km in the time it takes B to walk 5 km. A requires 3 minutes longer than B to walk a km. Find their rates.",
-    opts: ["$5\\text{ kph}$ and $4\\text{ kph}$", "$6\\text{ kph}$ and $4.8\\text{ kph}$", "$4.5\\text{ kph}$ and $3.6\\text{ kph}$", "$5\\text{ kph}$ and $3.5\\text{ kph}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} t_A &= t_B \\implies \\frac{4}{V_A} = \\frac{5}{V_B} \\implies V_B = \\frac{5}{4}V_A \\\\ \\frac{1}{V_A} - \\frac{3}{60} &= \\frac{1}{V_B} \\\\ V_A &= 4\\text{ kph},\\quad V_B = 5\\text{ kph} \\end{aligned}$$",
-    note: "Written PDF Answer lists $5\\text{ kph}$ and $4\\text{ kph}$ ($V_B$ and $V_A$)."
-  },
-  {
-    id: 40, deck: "d5",
-    q: "A runs around a circular track in 60 seconds and B in 30 seconds. Five seconds after A starts, B starts from the same point in the same direction. When will they be together for the first time, assuming they run around the track continuously?",
-    opts: ["$5\\frac{1}{2}\\text{ min}$", "$10\\text{ sec}$", "$5\\text{ sec}$", "$6\\frac{1}{2}\\text{ min}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} V_A &= \\frac{1}{60},\\quad V_B = \\frac{1}{30},\\quad V_{\\text{rel}} = \\frac{1}{30} - \\frac{1}{60} = \\frac{1}{60} \\\\ D_A &= \\frac{1}{60} \\times 5 = \\frac{1}{12} \\\\ t_{\\text{catch}} &= \\frac{1/12}{1/60} = 5\\text{ sec} \\implies \\text{Total} = 5 + 5 = 10\\text{ sec} \\end{aligned}$$",
-    note: "Written PDF Answer states $5\\frac{1}{2}\\text{ min}$ (from the 5-min standard textbook variant); solution calculates 10 seconds."
-  },
-  {
-    id: 41, deck: "d5",
-    q: "A and B run around a circular track whose circumference is 150 meters. When they run in opposite directions they meet every 5 seconds, but when they run in the same direction from the same point they are together every 25 seconds. What are their rates?",
-    opts: ["$18\\text{ m/s}$ and $12\\text{ m/s}$", "$20\\text{ m/s}$ and $10\\text{ m/s}$", "$15\\text{ m/s}$ and $9\\text{ m/s}$", "$21\\text{ m/s}$ and $9\\text{ m/s}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Opposite: } 5(V_A + V_B) &= 150 \\implies V_A + V_B = 30 \\\\ \\text{Same: } 25(V_A - V_B) &= 150 \\implies V_A - V_B = 6 \\\\ \\text{Solving: } V_A &= 18\\text{ m/s},\\quad V_B = 12\\text{ m/s} \\end{aligned}$$"
-  },
-  {
-    id: 42, deck: "d5",
-    q: "A and B run two 200-meter races. In the first race A gives B a start of 20 meters and beats him by 5 seconds. In the second race A gives B a start of 8 seconds and beats him by 8 meters. Find their rates.",
-    opts: ["$4\\text{ m/s}$ and $5\\text{ m/s}$", "$6\\text{ m/s}$ and $5\\text{ m/s}$", "$5\\text{ m/s}$ and $3.5\\text{ m/s}$", "$4.5\\text{ m/s}$ and $4\\text{ m/s}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Race 1: } &\\frac{180}{V_B} - \\frac{200}{V_A} = 5 \\\\ \\text{Race 2: } &\\frac{192}{V_B} - \\frac{200}{V_A} = 8 \\\\ \\text{Solving: } &V_A = 5\\text{ m/s},\\quad V_B = 4\\text{ m/s} \\end{aligned}$$"
-  },
-  {
-    id: 43, deck: "d5",
-    q: "A cat is now 50 of her own leaps ahead of a dog which is pursuing her. How many more leaps will the cat take before it is overtaken if she takes 5 leaps while the dog takes 4, but 2 of the dog's leaps are equivalent to 3 of the cat's leaps?",
-    opts: ["$250\\text{ leaps}$", "$200\\text{ leaps}$", "$300\\text{ leaps}$", "$150\\text{ leaps}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Let } 1\\text{ cat leap} &= 2\\text{ units},\\quad 1\\text{ dog leap} = 3\\text{ units} \\\\ \\text{Lead} &= 50 \\times 2 = 100\\text{ units} \\\\ \\text{Per cycle: Cat} &= 5 \\times 2 = 10,\\quad \\text{Dog} = 4 \\times 3 = 12 \\quad (\\Delta = 2) \\\\ \\text{Cycles} &= \\frac{100}{2} = 50 \\implies \\text{Cat leaps} = 50 \\times 5 = 250\\text{ leaps} \\end{aligned}$$"
-  },
-  {
-    id: 44, deck: "d5",
-    q: "A policeman is pursuing a thief who is ahead by 72 of his own leaps. The thief takes 6 leaps while the policeman is taking 5 leaps, but 4 leaps of the thief are as long as 3 leaps of the policeman. How many leaps will each make before the thief is caught?",
-    opts: ["$540\\text{ leaps}$", "$648\\text{ leaps}$", "$432\\text{ leaps}$", "$720\\text{ leaps}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Let } 1\\text{ thief leap} &= 3\\text{ units},\\quad 1\\text{ police leap} = 4\\text{ units} \\\\ \\text{Lead} &= 72 \\times 3 = 216\\text{ units} \\\\ \\text{Per cycle: Thief} &= 6 \\times 3 = 18,\\quad \\text{Police} = 5 \\times 4 = 20 \\quad (\\Delta = 2) \\\\ \\text{Cycles} &= \\frac{216}{2} = 108 \\\\ \\text{Thief} &= 108 \\times 6 = 648\\text{ leaps};\\quad \\text{Police} = 108 \\times 5 = 540\\text{ leaps} \\end{aligned}$$",
-    note: "Written PDF Answer lists 540 leaps (policeman's leaps)."
-  },
-  {
-    id: 45, deck: "d5",
-    q: "It is between 3 and 4 o'clock, and in 20 minutes the minute hand will be as much after the hour hand as it is now behind it. What is the time?",
-    opts: ["$3:6\\frac{4}{11}\\text{ o'clock}$", "$3:5\\frac{5}{11}\\text{ o'clock}$", "$3:7\\frac{3}{11}\\text{ o'clock}$", "$3:16\\frac{4}{11}\\text{ o'clock}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\text{Behind now: } &\\left(15 + \\frac{x}{12}\\right) - x \\\\ \\text{After 20 min: } &(x + 20) - \\left(15 + \\frac{x+20}{12}\\right) \\\\ \\text{Equating: } 15 - \\frac{11x}{12} &= 5 + \\frac{11(x+20)}{12} \\\\ x &= 6\\frac{4}{11} \\implies t = 3:6\\frac{4}{11}\\text{ o'clock} \\end{aligned}$$"
-  },
-  {
-    id: 46, deck: "d5",
-    q: "A tank can be filled by two pipes in 4 and 6 hours, respectively. It can be emptied by a third pipe in 5 hours. In what time can an empty tank be filled if the three pipes are open?",
-    opts: ["$4\\frac{8}{13}\\text{ hrs}$", "$3\\frac{7}{11}\\text{ hrs}$", "$5\\frac{2}{13}\\text{ hrs}$", "$4\\frac{4}{13}\\text{ hrs}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\frac{1}{t} &= \\frac{1}{4} + \\frac{1}{6} - \\frac{1}{5} = \\frac{15 + 10 - 12}{60} = \\frac{13}{60} \\\\ t &= \\frac{60}{13} = 4\\frac{8}{13}\\text{ hrs} \\end{aligned}$$"
-  },
-  {
-    id: 47, deck: "d6",
-    q: "In how many ways can P500 be made up using both 5-peso and 20-peso bills?",
-    opts: ["$24\\text{ ways}$", "$25\\text{ ways}$", "$26\\text{ ways}$", "$20\\text{ ways}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} 5x + 20y &= 500 \\implies x + 4y = 100 \\quad (x \\ge 1,\\; y \\ge 1) \\\\ y &\\in \\{1, 2, \\dots, 24\\} \\implies 24\\text{ ways} \\end{aligned}$$"
-  },
-  {
-    id: 48, deck: "d6",
-    q: "In how many ways can tomatoes at 2 centavos each and onions at 5 centavos each be bought for P1?",
-    opts: ["$9\\text{ ways}$", "$10\\text{ ways}$", "$11\\text{ ways}$", "$8\\text{ ways}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} 2x + 5y &= 100 \\quad (x \\ge 1,\\; y \\ge 1) \\\\ y \\text{ must be even: } y &= 2, 4, 6, 8, 10, 12, 14, 16, 18 \\implies 9\\text{ ways} \\end{aligned}$$"
-  },
-  {
-    id: 49, deck: "d6",
-    q: "The sum of the squares of two consecutive positive integers is 265. Find the integers.",
-    opts: ["$11$ and $12$", "$10$ and $11$", "$12$ and $13$", "$9$ and $10$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} x^2 + (x+1)^2 &= 265 \\\\ 2x^2 + 2x - 264 &= 0 \\implies x^2 + x - 132 = 0 \\\\ (x+12)(x-11) &= 0 \\implies x = 11\\text{ and } 12 \\end{aligned}$$"
-  },
-  {
-    id: 50, deck: "d6",
-    q: "An audience of 540 persons is seated in rows having the same number of persons in each row. If 3 more persons seat in each row, it would require 2 rows less to seat the audience. How many persons were in each row originally?",
-    opts: ["$27$", "$30$", "$24$", "$18$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\frac{540}{x} - \\frac{540}{x+3} &= 2 \\implies 540(3) = 2x(x+3) \\\\ x^2 + 3x - 810 &= 0 \\implies (x+30)(x-27) = 0 \\\\ x &= 27 \\end{aligned}$$"
-  },
-  {
-    id: 51, deck: "d6",
-    q: "In a number of two digits, the tens' digit exceeds the units' digit by 2. If the product of the number and the units' digit is 159, find the number.",
-    opts: ["$53$", "$64$", "$42$", "$75$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} t &= u + 2, \\quad (10t + u)u = 159 \\\\ (11u + 20)u &= 159 \\implies 11u^2 + 20u - 159 = 0 \\\\ u &= 3,\\; t = 5 \\implies 53 \\end{aligned}$$"
-  },
-  {
-    id: 52, deck: "d6",
-    q: "The perimeter of a rectangular lot is 68 m and its diagonal is 26 m. Find the area of the rectangle.",
-    opts: ["$240$", "$260$", "$220$", "$280$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} 2(L + W) &= 68 \\implies L + W = 34 \\\\ L^2 + W^2 &= 26^2 = 676 \\\\ (L+W)^2 &= L^2 + W^2 + 2LW \\\\ 34^2 &= 676 + 2A \\implies A = 240\\text{ m}^2 \\end{aligned}$$"
-  },
-  {
-    id: 53, deck: "d6",
-    q: "Find two numbers such that their sum multiplied by the sum of their squares is 5500, and their difference multiplied by the difference of their squares is 352.",
-    opts: ["$9$ and $13$", "$8$ and $14$", "$10$ and $12$", "$7$ and $15$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} (x+y)(x^2+y^2) &= 5500 \\\\ (x-y)(x^2-y^2) &= (x-y)^2(x+y) = 352 \\\\ \\text{Testing factors: } x+y &= 22 \\implies x^2+y^2 = 250 \\\\ (x-y)^2 &= 16 \\implies x-y = 4 \\implies x = 13,\\; y = 9 \\end{aligned}$$"
-  },
-  {
-    id: 54, deck: "d6",
-    q: "The quotient of a two-digit number, divided by the sum of its digits, is 4. If the number be subtracted from the sum of the squares of its digits, the difference is 9. Find the number.",
-    opts: ["$36$", "$24$", "$48$", "$12$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\frac{10t + u}{t + u} &= 4 \\implies 6t = 3u \\implies u = 2t \\\\ (t^2 + u^2) - (10t + u) &= 9 \\\\ 5t^2 - 12t - 9 &= 0 \\implies (5t+3)(t-3) = 0 \\\\ t &= 3,\\; u = 6 \\implies 36 \\end{aligned}$$"
-  },
-  {
-    id: 55, deck: "d6",
-    q: "The difference of the cubes of two positive numbers is 2402 and the cube of their difference is 8. Find the numbers.",
-    opts: ["$21$ and $19$", "$22$ and $20$", "$20$ and $18$", "$19$ and $17$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} x^3 - y^3 &= 2402, \\quad (x - y)^3 = 8 \\implies x - y = 2 \\\\ x^3 - y^3 &= (x-y)(x^2 + xy + y^2) = 2402 \\\\ x^2 + xy + y^2 &= 1201 \\\\ \\text{Sub } x = y+2: \\quad 3y^2 + 6y - 1197 &= 0 \\implies y^2 + 2y - 399 = 0 \\\\ y &= 19,\\quad x = 21 \\end{aligned}$$"
-  },
-  {
-    id: 56, deck: "d6",
-    q: "The electrical resistance of a cable varies directly as its length and inversely as the square of its diameter. If a cable 600 m long and 10 mm in diameter has a resistance of 0.1 ohm, find the length of a cable 20 mm in diameter with a resistance of 0.15 ohm.",
-    opts: ["$1,800\\text{ m}$", "$3,600\\text{ m}$", "$900\\text{ m}$", "$2,400\\text{ m}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} R &= \\frac{kL}{d^2} \\implies \\frac{L_2}{L_1} = \\left(\\frac{R_2}{R_1}\\right)\\left(\\frac{d_2}{d_1}\\right)^2 \\\\ L_2 &= 600 \\times \\left(\\frac{0.15}{0.1}\\right) \\times \\left(\\frac{20}{10}\\right)^2 = 600 \\times 1.5 \\times 4 = 3,600\\text{ m} \\end{aligned}$$",
-    note: "Written PDF Answer states $1,800\\text{ m}$; solution evaluates to $3,600\\text{ m}$."
-  },
-  {
-    id: 57, deck: "d6",
-    q: "The time required for an elevator to lift a weight varies directly with the weight and the distance through which it is to be lifted and inversely as the power of the motors. If it takes 20 seconds for a 5-hp motor to lift 220 N through 12.00 m, what size of motor is required to lift 5,340 N in 30 seconds through 12.00 m?",
-    opts: ["$80.91\\text{ hp}$", "$182.05\\text{ hp}$", "$60.68\\text{ hp}$", "$121.36\\text{ hp}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} t &= \\frac{kWd}{P} \\implies \\frac{P_2}{P_1} = \\left(\\frac{W_2}{W_1}\\right)\\left(\\frac{d_2}{d_1}\\right)\\left(\\frac{t_1}{t_2}\\right) \\\\ P_2 &= 5 \\times \\left(\\frac{5340}{220}\\right) \\times \\left(\\frac{12}{12}\\right) \\times \\left(\\frac{20}{30}\\right) = 80.91\\text{ hp} \\end{aligned}$$"
-  },
-  {
-    id: 58, deck: "d6",
-    q: "For a given mass, the kinetic energy of a rotating wheel varies jointly as the square of its radius and the square of its angular velocity. The kinetic energy of a wheel with a radius of 1.20 m and rotating at the rate of 1 rev./sec. is 375 N-m. Find the kinetic energy of a wheel of the same mass whose radius is 1.50 m and which rotates 3 rev./sec.",
-    opts: ["$5,273.44\\text{ N-m}$", "$1,757.81\\text{ N-m}$", "$4,218.75\\text{ N-m}$", "$2,160.00\\text{ N-m}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} \\frac{KE_2}{KE_1} &= \\left(\\frac{r_2}{r_1}\\right)^2 \\left(\\frac{\\omega_2}{\\omega_1}\\right)^2 \\\\ KE_2 &= 375 \\times \\left(\\frac{1.50}{1.20}\\right)^2 \\times \\left(\\frac{3}{1}\\right)^2 \\\\ &= 375 \\times 1.5625 \\times 9 = 5,273.44\\text{ N-m} \\end{aligned}$$"
-  },
-  {
-    id: 59, deck: "d6",
-    q: "The horsepower which a shaft can transmit varies jointly as the cube of the diameter and the angular speed. If a 75-mm diameter shaft transmits 270 hp when turning 1,000 rpm, find the horsepower which can be transmitted by a 125-mm shaft rotating 1,500 rpm. Find the rpm of a 50-mm shaft if it transmits 100 hp.",
-    opts: ["$1,250\\text{ rpm}$", "$1,875\\text{ hp}$", "$1,125\\text{ rpm}$", "$833\\text{ rpm}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} HP &= k D^3 N \\\\ \\text{Part 1: } HP_2 &= 270 \\times \\left(\\frac{125}{75}\\right)^3 \\times \\left(\\frac{1500}{1000}\\right) = 1,875\\text{ hp} \\\\ \\text{Part 2: } N_3 &= 1000 \\times \\left(\\frac{100}{270}\\right) \\times \\left(\\frac{75}{50}\\right)^3 = 1,250\\text{ rpm} \\end{aligned}$$",
-    note: "Written PDF Answer lists only Part 2 ($1,250\\text{ rpm}$); Part 1 is $1,875\\text{ hp}$."
-  },
-  {
-    id: 60, deck: "d6",
-    q: "The load of a horizontal beam supported at the ends varies jointly as the breadth and the square of the depth of the beam, and inversely as the length between supports. If a beam 75 mm wide, 200 mm deep and 5.00 m long can safely support 6,700 N, find the length of a beam 150 mm wide, 150 mm deep, and supporting a safe load of 10,000 N.",
-    opts: ["$3.77\\text{ m}$", "$5.03\\text{ m}$", "$6.64\\text{ m}$", "$2.83\\text{ m}$"],
-    ans: 0,
-    sol: "$$\\begin{aligned} W &= k\\frac{bd^2}{L} \\implies \\frac{L_2}{L_1} = \\left(\\frac{b_2}{b_1}\\right)\\left(\\frac{d_2}{d_1}\\right)^2\\left(\\frac{W_1}{W_2}\\right) \\\\ L_2 &= 5.00 \\times \\left(\\frac{150}{75}\\right) \\times \\left(\\frac{150}{200}\\right)^2 \\times \\left(\\frac{6700}{10000}\\right) \\\\ &= 5.00 \\times 2 \\times 0.5625 \\times 0.67 = 3.76875 \\approx 3.77\\text{ m} \\end{aligned}$$"
+  // 1. Require signed-in account + unlocked IH_SET section grant
+  const S = H.session();
+  if (!S) { location.replace('../index.html'); return; }
+  const GRANT_KEY = 'sec-grant-IH_SET-' + S.u;
+  if (!sessionStorage.getItem(GRANT_KEY)) {
+    location.replace('../ih-section.html');
+    return;
   }
-];
 
-// ======================== STATE & STORAGE ========================
-const STORE_KEY = "ih1_mesl_progress_v1";
-let store = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
-if (!store.cards) store.cards = {}; // { [id]: { box: 0..3, due: timestamp, seen: n, ok: n } }
-if (!store.streak) store.streak = 0;
+  document.title = 'IH 01 — MESL Algebra — ' + (H.C.SITE_NAME || 'Review Hub');
+  H.Prog.load();
 
-function saveStore() {
-  localStorage.setItem(STORE_KEY, JSON.stringify(store));
-}
+  // ======================== 60 PROBLEMS DATA ========================
+  const DECKS = [
+    { id: "d1", num: "PART 01", title: "Quadratics & Binomial Expansion", range: [1, 4] },
+    { id: "d2", num: "PART 02", title: "Arithmetic & Geometric Progressions", range: [5, 13] },
+    { id: "d3", num: "PART 03", title: "Counting Principles & Permutations", range: [14, 25] },
+    { id: "d4", num: "PART 04", title: "Combinations & Geometry", range: [26, 32] },
+    { id: "d5", num: "PART 05", title: "Age, Digit, Mixture, Rate & Clock", range: [33, 46] },
+    { id: "d6", num: "PART 06", title: "Diophantine, Number & Variation", range: [47, 60] }
+  ];
 
-let state = {
-  unlocked: sessionStorage.getItem(AUTH_KEY) === "1",
-  view: "home", // home | quiz | flash | results
-  mode: "quiz", // quiz | flash
-  shuffle: true,
-  session: null
-};
-
-// ======================== HELPERS ========================
-function renderMath(el) {
-  if (window.renderMathInElement) {
-    renderMathInElement(el || document.body, {
-      delimiters: [
-        { left: "$$", right: "$$", display: true },
-        { left: "$", right: "$", display: false }
+  const QUESTIONS = [
+    {
+      id: 1, deck: "d1",
+      q: "Determine $k$ so that the equation $4x^{2} + kx + 1 = 0$ will have just one real solution.",
+      opts: ["$4$", "$5$", "$6$", "$8$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{For one real solution, } B^2 - 4AC &= 0 \\\\ k^2 - 4(4)(1) &= 0 \\\\ k^2 &= 16 \\\\ k &= 4 \\end{aligned}$$"
+    },
+    {
+      id: 2, deck: "d1",
+      q: "What is the 5th term of the expansion of $(e^{x} + e^{-x})^{8}$?",
+      opts: ["$70$", "$e^{4x}$", "$x^{23}$", "$\\sinh x$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} r\\text{th term} &= {}_nC_{r-1}\\, x^{n-r+1}\\, y^{r-1} \\\\ 5\\text{th term} &= {}_8C_{5-1}\\,(e^x)^{8-5+1}(e^{-x})^{5-1} \\\\ &= {}_8C_4\\, e^{4x}\\, e^{-4x} = 70 \\end{aligned}$$"
+    },
+    {
+      id: 3, deck: "d1",
+      q: "Find the term involving $x^{8}$ in the expansion of $(x - 2y)^{10}$.",
+      opts: ["$180\\,x^{8}y^{2}$", "$150\\,x^{8}y^{2}$", "$190\\,x^{8}y^{2}$", "$170\\,x^{8}y^{2}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} x^8 &= x^{n-r+1} \\implies n - r + 1 = 8 \\text{ (where } n = 10\\text{)} \\\\ r &= 3 \\\\ \\text{Term} &= {}_{10}C_{3-1}\\, x^8 (-2y)^{3-1} = 45(4)x^8y^2 = 180\\,x^8y^2 \\end{aligned}$$"
+    },
+    {
+      id: 4, deck: "d1",
+      q: "Find the middle term of the expansion $(\\sqrt{x} + \\sqrt{y})^{12}$.",
+      opts: ["$924\\,x^{3}+y^{3}$", "$826\\,x^{3}+y^{3}$", "$740\\,x^{3}+y^{3}$", "$628\\,x^{3}+y^{3}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Middle term} &= \\frac{n}{2} + 1 = \\frac{12}{2} + 1 = 7 \\\\ 7\\text{th term} &= {}_{12}C_{7-1}\\,(x^{1/2})^{12-7+1}(y^{1/2})^{7-1} \\\\ &= {}_{12}C_6\\, x^3 y^3 = 924\\,x^3 y^3 \\end{aligned}$$",
+      note: "Answer Key writes $924\\,x^3+y^3$ as Option A; exact product form is $924\\,x^3y^3$."
+    },
+    {
+      id: 5, deck: "d2",
+      q: "Find the sum of the terms of an arithmetic progression having nine terms with the middle term equal to 21.",
+      opts: ["$189$", "$168$", "$210$", "$198$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{For an odd number of terms: } S_n &= n \\cdot a_{\\text{mid}} \\\\ S_9 &= 9(21) = 189 \\end{aligned}$$"
+    },
+    {
+      id: 6, deck: "d2",
+      q: "What is the sum of the dates in a 31-day month?",
+      opts: ["$496$", "$465$", "$528$", "$480$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} S_n &= \\frac{n}{2}(a_1 + a_n) \\\\ S_{31} &= \\frac{31}{2}(1 + 31) = 31(16) = 496 \\end{aligned}$$"
+    },
+    {
+      id: 7, deck: "d2",
+      q: "Three numbers are in arithmetic progression. Their sum is 15, and the sum of their squares is 83. Find the numbers.",
+      opts: ["$3, 5, 7$", "$2, 5, 8$", "$4, 5, 6$", "$1, 5, 9$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Let numbers be } &(a-d),\\; a,\\; (a+d) \\\\ (a-d) + a + (a+d) &= 3a = 15 \\implies a = 5 \\\\ (5-d)^2 + 5^2 + (5+d)^2 &= 83 \\implies d = 2 \\\\ \\text{Numbers: } &3,\\; 5,\\; 7 \\end{aligned}$$"
+    },
+    {
+      id: 8, deck: "d2",
+      q: "There are twelve rows of billiards in a symmetrical arrangement on a billiard table. If there is 1 ball in the first row, 3 in the second, 5 in the third, and so on, with two balls in any row more than in the preceding one, how many balls are in the 12th row and how many balls in all are there?",
+      opts: ["$23$ and $144$", "$25$ and $169$", "$21$ and $121$", "$23$ and $132$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} a_1 &= 1,\\quad d = 2,\\quad n = 12 \\\\ a_{12} &= a_1 + (n-1)d = 1 + (12-1)(2) = 23 \\\\ S_{12} &= \\frac{n}{2}(a_1 + a_{12}) = \\frac{12}{2}(1 + 23) = 144 \\end{aligned}$$"
+    },
+    {
+      id: 9, deck: "d2",
+      q: "Two numbers differ by 40, and their arithmetic mean exceeds their positive geometric mean by 2. Find the numbers.",
+      opts: ["$81$ and $121$", "$64$ and $104$", "$100$ and $140$", "$49$ and $89$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} y - x &= 40 \\implies y = x + 40 \\\\ \\text{AM} &= \\text{GM} + 2 \\implies \\frac{x+y}{2} = \\sqrt{xy} + 2 \\\\ \\frac{2x+40}{2} &= \\sqrt{x(x+40)} + 2 \\implies x + 18 = \\sqrt{x^2+40x} \\\\ x &= 81,\\quad y = 121 \\end{aligned}$$"
+    },
+    {
+      id: 10, deck: "d2",
+      q: "If one-fourth of the air in a tank is removed by each stroke of an air pump, find the fractional part of the air remaining after seven strokes of the pump.",
+      opts: ["$0.1336$", "$0.1780$", "$0.1001$", "$0.2500$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Remaining after each stroke} &= 1 - \\frac{1}{4} = \\frac{3}{4} \\\\ \\text{After 7 strokes} &= \\left(\\frac{3}{4}\\right)^7 = \\frac{2187}{16384} \\approx 0.1336 \\end{aligned}$$"
+    },
+    {
+      id: 11, deck: "d2",
+      q: "A cask containing 20 liters of wine was emptied of one-fifth of its contents and then filled with water. If this is done six times, how many liters of wine remain in the cask?",
+      opts: ["$5.242\\text{ liters}$", "$6.554\\text{ liters}$", "$4.194\\text{ liters}$", "$3.355\\text{ liters}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Remaining wine} &= 20\\left(1 - \\frac{1}{5}\\right)^6 \\\\ &= 20(0.8)^6 = 5.24288 \\approx 5.242\\text{ liters} \\end{aligned}$$"
+    },
+    {
+      id: 12, deck: "d2",
+      q: "A pendulum is brought to rest by air resistance, each swing being $11/12$ as much as the preceding one. If the lower end of the pendulum describes an arc 60 cm long in the first swing, what will be the total length of the path which the pendulum describes before it comes to rest?",
+      opts: ["$720\\text{ cm}$", "$660\\text{ cm}$", "$540\\text{ cm}$", "$840\\text{ cm}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Note: } &11/2 \\text{ in problem text is a typo for } 11/12. \\\\ S &= \\frac{a_1}{1 - r} = \\frac{60}{1 - \\frac{11}{12}} = \\frac{60}{1/12} = 720\\text{ cm} \\end{aligned}$$"
+    },
+    {
+      id: 13, deck: "d2",
+      q: "The dimensions in meters of a rectangular box are in arithmetic progression whose common difference is 2. If the volume of the box is 62, find the dimensions of the box.",
+      opts: ["$2.29\\text{ m},\\; 4.29\\text{ m},\\; 6.29\\text{ m}$", "$2.15\\text{ m},\\; 4.15\\text{ m},\\; 6.15\\text{ m}$", "$2.45\\text{ m},\\; 4.45\\text{ m},\\; 6.45\\text{ m}$", "$1.98\\text{ m},\\; 3.98\\text{ m},\\; 5.98\\text{ m}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Let dimensions be } &x,\\; x+2,\\; x+4 \\\\ x(x+2)(x+4) &= 62 \\implies x \\approx 2.29\\text{ m} \\\\ \\text{Dimensions: } &2.29\\text{ m},\\; 4.29\\text{ m},\\; 6.29\\text{ m} \\end{aligned}$$"
+    },
+    {
+      id: 14, deck: "d3",
+      q: "How many three-digit numbers can be formed from the digits 2, 4, 6, 8, and 9 if (a) no digit is repeated in any number? (b) repetitions are allowed?",
+      opts: ["$60\\text{ ways}$ and $125\\text{ ways}$", "$120\\text{ ways}$ and $125\\text{ ways}$", "$60\\text{ ways}$ and $243\\text{ ways}$", "$24\\text{ ways}$ and $125\\text{ ways}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{(a) No repetition: } &5 \\times 4 \\times 3 = 60\\text{ ways} \\\\ \\text{(b) With repetition: } &5 \\times 5 \\times 5 = 125\\text{ ways} \\end{aligned}$$"
+    },
+    {
+      id: 15, deck: "d3",
+      q: "How many three-digit numbers, not beginning with zero, can be formed from the digits 0, 1, 3, 5, and 7 if (a) no digit is to be repeated in any number? (b) repetitions are allowed?",
+      opts: ["$48\\text{ ways}$ and $100\\text{ ways}$", "$60\\text{ ways}$ and $125\\text{ ways}$", "$48\\text{ ways}$ and $125\\text{ ways}$", "$36\\text{ ways}$ and $100\\text{ ways}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Hundreds digit} &\\neq 0 \\text{ (4 choices)} \\\\ \\text{(a) No repetition: } &4 \\times 4 \\times 3 = 48\\text{ ways} \\\\ \\text{(b) With repetition: } &4 \\times 5 \\times 5 = 100\\text{ ways} \\end{aligned}$$"
+    },
+    {
+      id: 16, deck: "d3",
+      q: "How many three-digit numbers, each less than 500, can be formed from the digits 1, 3, 4, 6, and 7 if (a) no digit is to be repeated? (b) repetitions are allowed?",
+      opts: ["$36\\text{ ways}$ and $75\\text{ ways}$", "$48\\text{ ways}$ and $75\\text{ ways}$", "$36\\text{ ways}$ and $125\\text{ ways}$", "$24\\text{ ways}$ and $50\\text{ ways}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Hundreds digit} &< 5 \\implies \\{1, 3, 4\\} \\text{ (3 choices)} \\\\ \\text{(a) No repetition: } &3 \\times 4 \\times 3 = 36\\text{ ways} \\\\ \\text{(b) With repetition: } &3 \\times 5 \\times 5 = 75\\text{ ways} \\end{aligned}$$"
+    },
+    {
+      id: 17, deck: "d3",
+      q: "A building has 5 outside doors. In how many ways can a person enter and leave (a) by any door? (b) by a different door?",
+      opts: ["$25\\text{ ways}$ and $20\\text{ ways}$", "$20\\text{ ways}$ and $25\\text{ ways}$", "$10\\text{ ways}$ and $9\\text{ ways}$", "$25\\text{ ways}$ and $15\\text{ ways}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{(a) Any door: } &5 \\times 5 = 25\\text{ ways} \\\\ \\text{(b) Different door: } &5 \\times 4 = 20\\text{ ways} \\end{aligned}$$"
+    },
+    {
+      id: 18, deck: "d3",
+      q: "In how many ways can 5 persons be seated in a room where there are 9 seats?",
+      opts: ["$15,120\\text{ ways}$", "$126\\text{ ways}$", "$3,024\\text{ ways}$", "$59,049\\text{ ways}$"],
+      ans: 0,
+      sol: "$$P = {}_9P_5 = \\frac{9!}{(9-5)!} = 9 \\times 8 \\times 7 \\times 6 \\times 5 = 15,120\\text{ ways}$$"
+    },
+    {
+      id: 19, deck: "d3",
+      q: "A club has a membership of 12 Civil Engineers, 9 Chemical Engineers, and 8 Mechanical Engineers. If a committee of 3 members, one from each group, is to be formed, how many such committees can be formed?",
+      opts: ["$864\\text{ ways}$", "$29\\text{ ways}$", "$3,654\\text{ ways}$", "$5,184\\text{ ways}$"],
+      ans: 0,
+      sol: "$$N = {}_{12}C_1 \\times {}_9C_1 \\times {}_8C_1 = 12 \\times 9 \\times 8 = 864\\text{ ways}$$"
+    },
+    {
+      id: 20, deck: "d3",
+      q: "In how many ways can a club of 25 members choose a President, a Vice-President, a Secretary, and a Treasurer, if no member can hold more than one position?",
+      opts: ["$303,600\\text{ ways}$", "$12,650\\text{ ways}$", "$390,625\\text{ ways}$", "$13,800\\text{ ways}$"],
+      ans: 0,
+      sol: "$$P = {}_{25}P_4 = 25 \\times 24 \\times 23 \\times 22 = 303,600\\text{ ways}$$"
+    },
+    {
+      id: 21, deck: "d3",
+      q: "Three copies of a chemistry book, 4 copies of a physics book, and 5 copies of a mathematics book are covered with covers of different colors for each kind of book. In how many different ways can they be placed on a shelf?",
+      opts: ["$27,720\\text{ ways}$", "$17,280\\text{ ways}$", "$60\\text{ ways}$", "$479,001,600\\text{ ways}$"],
+      ans: 0,
+      sol: "$$P = \\frac{12!}{3!\\,4!\\,5!} = 27,720\\text{ ways}$$"
+    },
+    {
+      id: 22, deck: "d3",
+      q: "Find the number of ways two 25-centavo, four 20-centavo, and six 10-centavo coins can be given to 12 children, if each child gets a coin?",
+      opts: ["$13,860\\text{ ways}$", "$27,720\\text{ ways}$", "$6,930\\text{ ways}$", "$48\\text{ ways}$"],
+      ans: 0,
+      sol: "$$P = \\frac{12!}{2!\\,4!\\,6!} = 13,860\\text{ ways}$$"
+    },
+    {
+      id: 23, deck: "d3",
+      q: "Six children join hands. In how many ways can they form a circle? In how many ways can they form a line?",
+      opts: ["$720\\text{ ways}$", "$120\\text{ ways}$", "$360\\text{ ways}$", "$5,040\\text{ ways}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Circle} &= (n - 1)! = (6 - 1)! = 120\\text{ ways} \\\\ \\text{Line} &= n! = 6! = 720\\text{ ways} \\end{aligned}$$",
+      note: "Written PDF Answer gives only 720 ways (the line arrangement); circle is 120 ways."
+    },
+    {
+      id: 24, deck: "d3",
+      q: "Four boys and four girls form a circle with the boys and girls alternating. In how many ways can they form a circle? In how many ways can they form a line, with the boys and girls alternating?",
+      opts: ["$144\\text{ ways}$", "$1,152\\text{ ways}$", "$576\\text{ ways}$", "$288\\text{ ways}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{For } n \\text{ boys and } n \\text{ girls alternating:} \\\\ \\text{Circle} &= (n - 1)!\\, n! = (4 - 1)! \\times 4! = 6 \\times 24 = 144\\text{ ways} \\\\ \\text{Line} &= 2(n!)^2 = 2 \\times 4! \\times 4! = 1,152\\text{ ways} \\end{aligned}$$",
+      note: "Written PDF Answer lists 144 ways (circle); line alternating is 1,152 ways."
+    },
+    {
+      id: 25, deck: "d3",
+      q: "A man and his wife invite 8 of their friends to dinner. They are to be seated around a round table. How many seating arrangements can be made (a) if the man and his wife are to sit side by side? (b) if the man and his wife sit opposite each other? (c) if the 10 people can sit in any way they please?",
+      opts: [
+        "a. $80,640$ &nbsp; b. $80,640$ &nbsp; c. $362,880\\text{ ways}$",
+        "a. $40,320$ &nbsp; b. $80,640$ &nbsp; c. $362,880\\text{ ways}$",
+        "a. $80,640$ &nbsp; b. $40,320$ &nbsp; c. $3,628,800\\text{ ways}$",
+        "a. $80,640$ &nbsp; b. $80,640$ &nbsp; c. $40,320\\text{ ways}$"
       ],
-      throwOnError: false
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{(a) Treat couple as 1 unit: } &(9-1)! \\times 2! = 80,640\\text{ ways} \\\\ \\text{(b) Fix man (1), wife opposite (1), 8 friends: } &2! \\times 8! = 80,640\\text{ ways} \\\\ \\text{(c) Any way around circle: } &(10-1)! = 9! = 362,880\\text{ ways} \\end{aligned}$$"
+    },
+    {
+      id: 26, deck: "d4",
+      q: "How many line segments are determined by 8 distinct points?",
+      opts: ["$28$", "$56$", "$64$", "$16$"],
+      ans: 0,
+      sol: "$$N = {}_8C_2 = \\frac{8 \\times 7}{2} = 28$$"
+    },
+    {
+      id: 27, deck: "d4",
+      q: "How many triangles are determined by 8 points, no three of which are collinear?",
+      opts: ["$56$", "$28$", "$336$", "$24$"],
+      ans: 0,
+      sol: "$$N = {}_8C_3 = \\frac{8 \\times 7 \\times 6}{3 \\times 2 \\times 1} = 56$$"
+    },
+    {
+      id: 28, deck: "d4",
+      q: "In how many ways can a committee of 4 be selected from a group of 9 people?",
+      opts: ["$126$", "$3,024$", "$36$", "$252$"],
+      ans: 0,
+      sol: "$$N = {}_9C_4 = \\frac{9!}{4!\\,5!} = 126$$"
+    },
+    {
+      id: 29, deck: "d4",
+      q: "In a mathematics examination, a student may select 7 problems from a set of 10 problems. In how many ways can he make his choice?",
+      opts: ["$120$", "$720$", "$70$", "$210$"],
+      ans: 0,
+      sol: "$$N = {}_{10}C_7 = {}_{10}C_3 = \\frac{10 \\times 9 \\times 8}{3 \\times 2 \\times 1} = 120$$"
+    },
+    {
+      id: 30, deck: "d4",
+      q: "In how many ways can one select 4 mathematics books and 4 chemistry books from a set of 9 mathematics books and 7 chemistry books, all different?",
+      opts: ["$4,410$", "$161$", "$105,840$", "$1,764$"],
+      ans: 0,
+      sol: "$$N = {}_9C_4 \\times {}_7C_4 = 126 \\times 35 = 4,410$$"
+    },
+    {
+      id: 31, deck: "d4",
+      q: "How many basketball quintets (5 men) can be chosen from a group of 15 players? How many of these will include the captain?",
+      opts: ["$3,003$ and $1,001$", "$3,003$ and $2,002$", "$1,365$ and $455$", "$360,360$ and $24,024$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Total quintets: } &{}_{15}C_5 = 3,003 \\\\ \\text{Including captain: } &{}_1C_1 \\times {}_{14}C_4 = 1 \\times 1,001 = 1,001 \\end{aligned}$$"
+    },
+    {
+      id: 32, deck: "d4",
+      q: "Seven Nacionalistas and 8 Liberals will form a committee of 7 composed of 4 Nacionalistas and 3 Liberals. In how many ways can the committee be chosen?",
+      opts: ["$1,960\\text{ ways}$", "$91\\text{ ways}$", "$6,435\\text{ ways}$", "$2,940\\text{ ways}$"],
+      ans: 0,
+      sol: "$$N = {}_7C_4 \\times {}_8C_3 = 35 \\times 56 = 1,960\\text{ ways}$$"
+    },
+    {
+      id: 33, deck: "d5",
+      q: "If A was four times as old as B 8 years ago, and if A will be twice as old as B 8 years hence, find their ages.",
+      opts: ["$16$ and $40\\text{ yrs old}$", "$12$ and $48\\text{ yrs old}$", "$18$ and $44\\text{ yrs old}$", "$14$ and $32\\text{ yrs old}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} A - 8 &= 4(B - 8) \\implies A - 4B = -24 \\\\ A + 8 &= 2(B + 8) \\implies A - 2B = 8 \\\\ \\text{Solving simultaneously: } &A = 40,\\quad B = 16\\text{ yrs old} \\end{aligned}$$"
+    },
+    {
+      id: 34, deck: "d5",
+      q: "The sum of the digits of a number of three digits is 11, the tens' digit being thrice the units' digit. If 99 is subtracted from the number, the digits will be reversed. Find the number.",
+      opts: ["$362$", "$263$", "$560$", "$164$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Let digits be } H, T, U:\\quad H + T + U &= 11,\\quad T = 3U \\\\ 100H + 10T + U - 99 &= 100U + 10T + H \\implies H - U = 1 \\\\ \\text{Testing } U = 2:\\; T = 6,\\; H = 3 &\\implies 362 \\quad (362 - 99 = 263) \\end{aligned}$$"
+    },
+    {
+      id: 35, deck: "d5",
+      q: "The sum of the digits of a number of three digits is 15. If the digits in the hundreds' and tens' places are interchanged, the number is increased by 360. The units' digit is $1/4$ of the sum of the hundreds' and tens' places. Find the number.",
+      opts: ["$483$", "$843$", "$384$", "$573$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} H + T + U &= 15, \\quad U = \\frac{1}{4}(H+T) \\implies U = 3,\\; H + T = 12 \\\\ (100T + 10H + U) - (100H + 10T + U) &= 360 \\implies T - H = 4 \\\\ \\text{Solving: } H = 4,\\; T = 8,\\; U = 3 &\\implies 483 \\end{aligned}$$"
+    },
+    {
+      id: 36, deck: "d5",
+      q: "A goldsmith has two alloys of gold, the first being 70% pure gold and the second 60% pure gold. How many grams of each must be used to make 100 grams of an alloy which will be 66% pure gold?",
+      opts: ["$60$ and $40\\text{ grams}$", "$40$ and $60\\text{ grams}$", "$70$ and $30\\text{ grams}$", "$55$ and $45\\text{ grams}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} 0.70x + 0.60y &= 0.66(100) \\\\ x + y &= 100 \\\\ \\text{Solving: } x &= 60\\text{ g},\\quad y = 40\\text{ g} \\end{aligned}$$"
+    },
+    {
+      id: 37, deck: "d5",
+      q: "A chemist has two alcohol solutions of different strengths, 30% alcohol and 45% alcohol solutions, respectively. How many cu. cm. of each must be used so as to make a mixture of 30 cu. cm. that will contain 39% alcohol?",
+      opts: ["$12$ and $18\\text{ cc}$", "$18$ and $12\\text{ cc}$", "$10$ and $20\\text{ cc}$", "$15$ and $15\\text{ cc}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} 0.30x + 0.45y &= 0.39(30) \\\\ x + y &= 30 \\\\ \\text{Solving: } x &= 12\\text{ cc},\\quad y = 18\\text{ cc} \\end{aligned}$$"
+    },
+    {
+      id: 38, deck: "d5",
+      q: "A and B start at the same time from two places 136 km apart and travel toward each other. A travels 10 km per hour and B 8 km per hour. If B rests 1 hour on the way, in how many hours will they meet?",
+      opts: ["$8\\text{ hrs}$", "$7.56\\text{ hrs}$", "$7\\text{ hrs}$", "$8.5\\text{ hrs}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} d_A + d_B &= 136 \\\\ 10t + 8(t - 1) &= 136 \\\\ 18t - 8 &= 136 \\implies 18t = 144 \\implies t = 8\\text{ hrs} \\end{aligned}$$"
+    },
+    {
+      id: 39, deck: "d5",
+      q: "A man (A) can walk 4 km in the time it takes B to walk 5 km. A requires 3 minutes longer than B to walk a km. Find their rates.",
+      opts: ["$5\\text{ kph}$ and $4\\text{ kph}$", "$6\\text{ kph}$ and $4.8\\text{ kph}$", "$4.5\\text{ kph}$ and $3.6\\text{ kph}$", "$5\\text{ kph}$ and $3.5\\text{ kph}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} t_A &= t_B \\implies \\frac{4}{V_A} = \\frac{5}{V_B} \\implies V_B = \\frac{5}{4}V_A \\\\ \\frac{1}{V_A} - \\frac{3}{60} &= \\frac{1}{V_B} \\\\ V_A &= 4\\text{ kph},\\quad V_B = 5\\text{ kph} \\end{aligned}$$",
+      note: "Written PDF Answer lists $5\\text{ kph}$ and $4\\text{ kph}$ ($V_B$ and $V_A$)."
+    },
+    {
+      id: 40, deck: "d5",
+      q: "A runs around a circular track in 60 seconds and B in 30 seconds. Five seconds after A starts, B starts from the same point in the same direction. When will they be together for the first time, assuming they run around the track continuously?",
+      opts: ["$5\\frac{1}{2}\\text{ min}$", "$10\\text{ sec}$", "$5\\text{ sec}$", "$6\\frac{1}{2}\\text{ min}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} V_A &= \\frac{1}{60},\\quad V_B = \\frac{1}{30},\\quad V_{\\text{rel}} = \\frac{1}{30} - \\frac{1}{60} = \\frac{1}{60} \\\\ D_A &= \\frac{1}{60} \\times 5 = \\frac{1}{12} \\\\ t_{\\text{catch}} &= \\frac{1/12}{1/60} = 5\\text{ sec} \\implies \\text{Total} = 5 + 5 = 10\\text{ sec} \\end{aligned}$$",
+      note: "Written PDF Answer states $5\\frac{1}{2}\\text{ min}$ (from the 5-min standard textbook variant); solution calculates 10 seconds."
+    },
+    {
+      id: 41, deck: "d5",
+      q: "A and B run around a circular track whose circumference is 150 meters. When they run in opposite directions they meet every 5 seconds, but when they run in the same direction from the same point they are together every 25 seconds. What are their rates?",
+      opts: ["$18\\text{ m/s}$ and $12\\text{ m/s}$", "$20\\text{ m/s}$ and $10\\text{ m/s}$", "$15\\text{ m/s}$ and $9\\text{ m/s}$", "$21\\text{ m/s}$ and $9\\text{ m/s}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Opposite: } 5(V_A + V_B) &= 150 \\implies V_A + V_B = 30 \\\\ \\text{Same: } 25(V_A - V_B) &= 150 \\implies V_A - V_B = 6 \\\\ \\text{Solving: } V_A &= 18\\text{ m/s},\\quad V_B = 12\\text{ m/s} \\end{aligned}$$"
+    },
+    {
+      id: 42, deck: "d5",
+      q: "A and B run two 200-meter races. In the first race A gives B a start of 20 meters and beats him by 5 seconds. In the second race A gives B a start of 8 seconds and beats him by 8 meters. Find their rates.",
+      opts: ["$4\\text{ m/s}$ and $5\\text{ m/s}$", "$6\\text{ m/s}$ and $5\\text{ m/s}$", "$5\\text{ m/s}$ and $3.5\\text{ m/s}$", "$4.5\\text{ m/s}$ and $4\\text{ m/s}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Race 1: } &\\frac{180}{V_B} - \\frac{200}{V_A} = 5 \\\\ \\text{Race 2: } &\\frac{192}{V_B} - \\frac{200}{V_A} = 8 \\\\ \\text{Solving: } &V_A = 5\\text{ m/s},\\quad V_B = 4\\text{ m/s} \\end{aligned}$$"
+    },
+    {
+      id: 43, deck: "d5",
+      q: "A cat is now 50 of her own leaps ahead of a dog which is pursuing her. How many more leaps will the cat take before it is overtaken if she takes 5 leaps while the dog takes 4, but 2 of the dog's leaps are equivalent to 3 of the cat's leaps?",
+      opts: ["$250\\text{ leaps}$", "$200\\text{ leaps}$", "$300\\text{ leaps}$", "$150\\text{ leaps}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Let } 1\\text{ cat leap} &= 2\\text{ units},\\quad 1\\text{ dog leap} = 3\\text{ units} \\\\ \\text{Lead} &= 50 \\times 2 = 100\\text{ units} \\\\ \\text{Per cycle: Cat} &= 5 \\times 2 = 10,\\quad \\text{Dog} = 4 \\times 3 = 12 \\quad (\\Delta = 2) \\\\ \\text{Cycles} &= \\frac{100}{2} = 50 \\implies \\text{Cat leaps} = 50 \\times 5 = 250\\text{ leaps} \\end{aligned}$$"
+    },
+    {
+      id: 44, deck: "d5",
+      q: "A policeman is pursuing a thief who is ahead by 72 of his own leaps. The thief takes 6 leaps while the policeman is taking 5 leaps, but 4 leaps of the thief are as long as 3 leaps of the policeman. How many leaps will each make before the thief is caught?",
+      opts: ["$540\\text{ leaps}$", "$648\\text{ leaps}$", "$432\\text{ leaps}$", "$720\\text{ leaps}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Let } 1\\text{ thief leap} &= 3\\text{ units},\\quad 1\\text{ police leap} = 4\\text{ units} \\\\ \\text{Lead} &= 72 \\times 3 = 216\\text{ units} \\\\ \\text{Per cycle: Thief} &= 6 \\times 3 = 18,\\quad \\text{Police} = 5 \\times 4 = 20 \\quad (\\Delta = 2) \\\\ \\text{Cycles} &= \\frac{216}{2} = 108 \\\\ \\text{Thief} &= 108 \\times 6 = 648\\text{ leaps};\\quad \\text{Police} = 108 \\times 5 = 540\\text{ leaps} \\end{aligned}$$",
+      note: "Written PDF Answer lists 540 leaps (policeman's leaps)."
+    },
+    {
+      id: 45, deck: "d5",
+      q: "It is between 3 and 4 o'clock, and in 20 minutes the minute hand will be as much after the hour hand as it is now behind it. What is the time?",
+      opts: ["$3:6\\frac{4}{11}\\text{ o'clock}$", "$3:5\\frac{5}{11}\\text{ o'clock}$", "$3:7\\frac{3}{11}\\text{ o'clock}$", "$3:16\\frac{4}{11}\\text{ o'clock}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\text{Behind now: } &\\left(15 + \\frac{x}{12}\\right) - x \\\\ \\text{After 20 min: } &(x + 20) - \\left(15 + \\frac{x+20}{12}\\right) \\\\ \\text{Equating: } 15 - \\frac{11x}{12} &= 5 + \\frac{11(x+20)}{12} \\\\ x &= 6\\frac{4}{11} \\implies t = 3:6\\frac{4}{11}\\text{ o'clock} \\end{aligned}$$"
+    },
+    {
+      id: 46, deck: "d5",
+      q: "A tank can be filled by two pipes in 4 and 6 hours, respectively. It can be emptied by a third pipe in 5 hours. In what time can an empty tank be filled if the three pipes are open?",
+      opts: ["$4\\frac{8}{13}\\text{ hrs}$", "$3\\frac{7}{11}\\text{ hrs}$", "$5\\frac{2}{13}\\text{ hrs}$", "$4\\frac{4}{13}\\text{ hrs}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\frac{1}{t} &= \\frac{1}{4} + \\frac{1}{6} - \\frac{1}{5} = \\frac{15 + 10 - 12}{60} = \\frac{13}{60} \\\\ t &= \\frac{60}{13} = 4\\frac{8}{13}\\text{ hrs} \\end{aligned}$$"
+    },
+    {
+      id: 47, deck: "d6",
+      q: "In how many ways can P500 be made up using both 5-peso and 20-peso bills?",
+      opts: ["$24\\text{ ways}$", "$25\\text{ ways}$", "$26\\text{ ways}$", "$20\\text{ ways}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} 5x + 20y &= 500 \\implies x + 4y = 100 \\quad (x \\ge 1,\\; y \\ge 1) \\\\ y &\\in \\{1, 2, \\dots, 24\\} \\implies 24\\text{ ways} \\end{aligned}$$"
+    },
+    {
+      id: 48, deck: "d6",
+      q: "In how many ways can tomatoes at 2 centavos each and onions at 5 centavos each be bought for P1?",
+      opts: ["$9\\text{ ways}$", "$10\\text{ ways}$", "$11\\text{ ways}$", "$8\\text{ ways}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} 2x + 5y &= 100 \\quad (x \\ge 1,\\; y \\ge 1) \\\\ y \\text{ must be even: } y &= 2, 4, 6, 8, 10, 12, 14, 16, 18 \\implies 9\\text{ ways} \\end{aligned}$$"
+    },
+    {
+      id: 49, deck: "d6",
+      q: "The sum of the squares of two consecutive positive integers is 265. Find the integers.",
+      opts: ["$11$ and $12$", "$10$ and $11$", "$12$ and $13$", "$9$ and $10$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} x^2 + (x+1)^2 &= 265 \\\\ 2x^2 + 2x - 264 &= 0 \\implies x^2 + x - 132 = 0 \\\\ (x+12)(x-11) &= 0 \\implies x = 11\\text{ and } 12 \\end{aligned}$$"
+    },
+    {
+      id: 50, deck: "d6",
+      q: "An audience of 540 persons is seated in rows having the same number of persons in each row. If 3 more persons seat in each row, it would require 2 rows less to seat the audience. How many persons were in each row originally?",
+      opts: ["$27$", "$30$", "$24$", "$18$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\frac{540}{x} - \\frac{540}{x+3} &= 2 \\implies 540(3) = 2x(x+3) \\\\ x^2 + 3x - 810 &= 0 \\implies (x+30)(x-27) = 0 \\\\ x &= 27 \\end{aligned}$$"
+    },
+    {
+      id: 51, deck: "d6",
+      q: "In a number of two digits, the tens' digit exceeds the units' digit by 2. If the product of the number and the units' digit is 159, find the number.",
+      opts: ["$53$", "$64$", "$42$", "$75$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} t &= u + 2, \\quad (10t + u)u = 159 \\\\ (11u + 20)u &= 159 \\implies 11u^2 + 20u - 159 = 0 \\\\ u &= 3,\\; t = 5 \\implies 53 \\end{aligned}$$"
+    },
+    {
+      id: 52, deck: "d6",
+      q: "The perimeter of a rectangular lot is 68 m and its diagonal is 26 m. Find the area of the rectangle.",
+      opts: ["$240$", "$260$", "$220$", "$280$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} 2(L + W) &= 68 \\implies L + W = 34 \\\\ L^2 + W^2 &= 26^2 = 676 \\\\ (L+W)^2 &= L^2 + W^2 + 2LW \\\\ 34^2 &= 676 + 2A \\implies A = 240\\text{ m}^2 \\end{aligned}$$"
+    },
+    {
+      id: 53, deck: "d6",
+      q: "Find two numbers such that their sum multiplied by the sum of their squares is 5500, and their difference multiplied by the difference of their squares is 352.",
+      opts: ["$9$ and $13$", "$8$ and $14$", "$10$ and $12$", "$7$ and $15$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} (x+y)(x^2+y^2) &= 5500 \\\\ (x-y)(x^2-y^2) &= (x-y)^2(x+y) = 352 \\\\ \\text{Testing factors: } x+y &= 22 \\implies x^2+y^2 = 250 \\\\ (x-y)^2 &= 16 \\implies x-y = 4 \\implies x = 13,\\; y = 9 \\end{aligned}$$"
+    },
+    {
+      id: 54, deck: "d6",
+      q: "The quotient of a two-digit number, divided by the sum of its digits, is 4. If the number be subtracted from the sum of the squares of its digits, the difference is 9. Find the number.",
+      opts: ["$36$", "$24$", "$48$", "$12$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\frac{10t + u}{t + u} &= 4 \\implies 6t = 3u \\implies u = 2t \\\\ (t^2 + u^2) - (10t + u) &= 9 \\\\ 5t^2 - 12t - 9 &= 0 \\implies (5t+3)(t-3) = 0 \\\\ t &= 3,\\; u = 6 \\implies 36 \\end{aligned}$$"
+    },
+    {
+      id: 55, deck: "d6",
+      q: "The difference of the cubes of two positive numbers is 2402 and the cube of their difference is 8. Find the numbers.",
+      opts: ["$21$ and $19$", "$22$ and $20$", "$20$ and $18$", "$19$ and $17$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} x^3 - y^3 &= 2402, \\quad (x - y)^3 = 8 \\implies x - y = 2 \\\\ x^3 - y^3 &= (x-y)(x^2 + xy + y^2) = 2402 \\\\ x^2 + xy + y^2 &= 1201 \\\\ \\text{Sub } x = y+2: \\quad 3y^2 + 6y - 1197 &= 0 \\implies y^2 + 2y - 399 = 0 \\\\ y &= 19,\\quad x = 21 \\end{aligned}$$"
+    },
+    {
+      id: 56, deck: "d6",
+      q: "The electrical resistance of a cable varies directly as its length and inversely as the square of its diameter. If a cable 600 m long and 10 mm in diameter has a resistance of 0.1 ohm, find the length of a cable 20 mm in diameter with a resistance of 0.15 ohm.",
+      opts: ["$1,800\\text{ m}$", "$3,600\\text{ m}$", "$900\\text{ m}$", "$2,400\\text{ m}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} R &= \\frac{kL}{d^2} \\implies \\frac{L_2}{L_1} = \\left(\\frac{R_2}{R_1}\\right)\\left(\\frac{d_2}{d_1}\\right)^2 \\\\ L_2 &= 600 \\times \\left(\\frac{0.15}{0.1}\\right) \\times \\left(\\frac{20}{10}\\right)^2 = 600 \\times 1.5 \\times 4 = 3,600\\text{ m} \\end{aligned}$$",
+      note: "Written PDF Answer states $1,800\\text{ m}$; solution evaluates to $3,600\\text{ m}$."
+    },
+    {
+      id: 57, deck: "d6",
+      q: "The time required for an elevator to lift a weight varies directly with the weight and the distance through which it is to be lifted and inversely as the power of the motors. If it takes 20 seconds for a 5-hp motor to lift 220 N through 12.00 m, what size of motor is required to lift 5,340 N in 30 seconds through 12.00 m?",
+      opts: ["$80.91\\text{ hp}$", "$182.05\\text{ hp}$", "$60.68\\text{ hp}$", "$121.36\\text{ hp}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} t &= \\frac{kWd}{P} \\implies \\frac{P_2}{P_1} = \\left(\\frac{W_2}{W_1}\\right)\\left(\\frac{d_2}{d_1}\\right)\\left(\\frac{t_1}{t_2}\\right) \\\\ P_2 &= 5 \\times \\left(\\frac{5340}{220}\\right) \\times \\left(\\frac{12}{12}\\right) \\times \\left(\\frac{20}{30}\\right) = 80.91\\text{ hp} \\end{aligned}$$"
+    },
+    {
+      id: 58, deck: "d6",
+      q: "For a given mass, the kinetic energy of a rotating wheel varies jointly as the square of its radius and the square of its angular velocity. The kinetic energy of a wheel with a radius of 1.20 m and rotating at the rate of 1 rev./sec. is 375 N-m. Find the kinetic energy of a wheel of the same mass whose radius is 1.50 m and which rotates 3 rev./sec.",
+      opts: ["$5,273.44\\text{ N-m}$", "$1,757.81\\text{ N-m}$", "$4,218.75\\text{ N-m}$", "$2,160.00\\text{ N-m}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} \\frac{KE_2}{KE_1} &= \\left(\\frac{r_2}{r_1}\\right)^2 \\left(\\frac{\\omega_2}{\\omega_1}\\right)^2 \\\\ KE_2 &= 375 \\times \\left(\\frac{1.50}{1.20}\\right)^2 \\times \\left(\\frac{3}{1}\\right)^2 \\\\ &= 375 \\times 1.5625 \\times 9 = 5,273.44\\text{ N-m} \\end{aligned}$$"
+    },
+    {
+      id: 59, deck: "d6",
+      q: "The horsepower which a shaft can transmit varies jointly as the cube of the diameter and the angular speed. If a 75-mm diameter shaft transmits 270 hp when turning 1,000 rpm, find the horsepower which can be transmitted by a 125-mm shaft rotating 1,500 rpm. Find the rpm of a 50-mm shaft if it transmits 100 hp.",
+      opts: ["$1,250\\text{ rpm}$", "$1,875\\text{ hp}$", "$1,125\\text{ rpm}$", "$833\\text{ rpm}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} HP &= k D^3 N \\\\ \\text{Part 1: } HP_2 &= 270 \\times \\left(\\frac{125}{75}\\right)^3 \\times \\left(\\frac{1500}{1000}\\right) = 1,875\\text{ hp} \\\\ \\text{Part 2: } N_3 &= 1000 \\times \\left(\\frac{100}{270}\\right) \\times \\left(\\frac{75}{50}\\right)^3 = 1,250\\text{ rpm} \\end{aligned}$$",
+      note: "Written PDF Answer lists only Part 2 ($1,250\\text{ rpm}$); Part 1 is $1,875\\text{ hp}$."
+    },
+    {
+      id: 60, deck: "d6",
+      q: "The load of a horizontal beam supported at the ends varies jointly as the breadth and the square of the depth of the beam, and inversely as the length between supports. If a beam 75 mm wide, 200 mm deep and 5.00 m long can safely support 6,700 N, find the length of a beam 150 mm wide, 150 mm deep, and supporting a safe load of 10,000 N.",
+      opts: ["$3.77\\text{ m}$", "$5.03\\text{ m}$", "$6.64\\text{ m}$", "$2.83\\text{ m}$"],
+      ans: 0,
+      sol: "$$\\begin{aligned} W &= k\\frac{bd^2}{L} \\implies \\frac{L_2}{L_1} = \\left(\\frac{b_2}{b_1}\\right)\\left(\\frac{d_2}{d_1}\\right)^2\\left(\\frac{W_1}{W_2}\\right) \\\\ L_2 &= 5.00 \\times \\left(\\frac{150}{75}\\right) \\times \\left(\\frac{150}{200}\\right)^2 \\times \\left(\\frac{6700}{10000}\\right) \\\\ &= 5.00 \\times 2 \\times 0.5625 \\times 0.67 = 3.76875 \\approx 3.77\\text{ m} \\end{aligned}$$"
+    }
+  ];
+
+  // ======================== PROGRESS SYNCED VIA HUB.PROG ========================
+  const cid = id => 'IH1-' + id;
+  let streak = Number(H.LS.get('ih1-streak-' + S.u, 0)) || 0;
+
+  let state = {
+    view: 'home', // home | quiz | flash | results
+    mode: 'quiz',
+    shuffle: true,
+    session: null
+  };
+
+  function renderMath(el) {
+    if (window.renderMathInElement) {
+      renderMathInElement(el || app, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    }
+  }
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function fireConfetti() {
+    const box = document.getElementById('conf');
+    box.innerHTML = '';
+    const colors = ['#4b4fe0', '#12a05c', '#f5b301', '#e0425f', '#38bdf8'];
+    for (let i = 0; i < 42; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.background = colors[i % colors.length];
+      p.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
+      p.style.animationDelay = (Math.random() * 0.3) + 's';
+      box.appendChild(p);
+    }
+    setTimeout(() => { box.innerHTML = ''; }, 3500);
+  }
+
+  function getStats(qList) {
+    let mastered = 0, learning = 0;
+    qList.forEach(q => {
+      const c = H.Prog.card(cid(q.id));
+      if (c.l === 'M') mastered++;
+      else if (c.l === 'F' || c.l === 'W') learning++;
+    });
+    return { mastered, learning, total: qList.length };
+  }
+
+  function getDueQuestions() {
+    const today = H.today();
+    const due = QUESTIONS.filter(q => {
+      const c = H.Prog.card(cid(q.id));
+      return !c.n || c.n <= today || c.l !== 'M';
+    });
+    return due.length ? due : QUESTIONS;
+  }
+
+  function addDays(days) {
+    const d = new Date(Date.now() + days * 864e5);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function updateCardSRS(id, rating) {
+    // rating: 0 = Hard/Wrong, 1 = Good, 2 = Easy/Right
+    const prev = H.Prog.card(cid(id));
+    const revs = (prev.r || 0) + 1;
+    const today = H.today();
+    let lvl = 'W', next = today;
+    if (rating === 2) {
+      lvl = 'M';
+      next = addDays(3);
+    } else if (rating === 1) {
+      lvl = prev.l === 'F' ? 'M' : 'F';
+      next = addDays(1);
+    }
+    H.Prog.setCard(cid(id), {
+      l: lvl,
+      n: next,
+      t: today,
+      i: prev.i || today,
+      r: revs
     });
   }
-}
 
-function shuffleArr(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+  function startSession(qList, title) {
+    const list = state.shuffle ? shuffleArr(qList) : qList.slice();
+    const items = list.map(q => {
+      const indexed = q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans }));
+      const mixed = shuffleArr(indexed);
+      return {
+        ...q,
+        mixedOpts: mixed,
+        correctIdx: mixed.findIndex(o => o.isCorrect)
+      };
+    });
 
-function fireConfetti() {
-  const box = document.getElementById("conf");
-  box.innerHTML = "";
-  const colors = ["#4b4fe0", "#12a05c", "#f5b301", "#e0425f", "#38bdf8"];
-  for (let i = 0; i < 42; i++) {
-    const p = document.createElement("i");
-    p.style.left = Math.random() * 100 + "vw";
-    p.style.background = colors[i % colors.length];
-    p.style.animationDuration = (1.6 + Math.random() * 1.4) + "s";
-    p.style.animationDelay = (Math.random() * 0.3) + "s";
-    box.appendChild(p);
-  }
-  setTimeout(() => box.innerHTML = "", 3500);
-}
-
-function toast(msg) {
-  const t = document.createElement("div");
-  t.className = "toast";
-  t.textContent = msg;
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2200);
-}
-
-function getStats(qList) {
-  let mastered = 0, learning = 0;
-  qList.forEach(q => {
-    const c = store.cards[q.id];
-    if (c && c.box >= 2) mastered++;
-    else if (c && c.seen > 0) learning++;
-  });
-  return { mastered, learning, total: qList.length };
-}
-
-function getDueQuestions() {
-  const now = Date.now();
-  const due = QUESTIONS.filter(q => {
-    const c = store.cards[q.id];
-    return !c || !c.due || c.due <= now || c.box < 2;
-  });
-  return due.length ? due : QUESTIONS;
-}
-
-// ======================== SESSION LOGIC ========================
-function startSession(qList, title) {
-  const list = state.shuffle ? shuffleArr(qList) : qList.slice();
-  const items = list.map(q => {
-    // Shuffle options while preserving correct index
-    const indexed = q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans }));
-    const mixed = shuffleArr(indexed);
-    return {
-      ...q,
-      mixedOpts: mixed,
-      correctIdx: mixed.findIndex(o => o.isCorrect)
+    state.session = {
+      title,
+      items,
+      idx: 0,
+      picked: null,
+      flipped: false,
+      combo: 0,
+      results: []
     };
-  });
-
-  state.session = {
-    title,
-    items,
-    idx: 0,
-    picked: null,
-    flipped: false,
-    combo: 0,
-    results: [] // { q, correct }
-  };
-  state.view = state.mode === "flash" ? "flash" : "quiz";
-  render();
-}
-
-function pickOption(optIdx) {
-  const s = state.session;
-  if (!s || s.picked !== null) return;
-  s.picked = optIdx;
-  const cur = s.items[s.idx];
-  const isOk = optIdx === cur.correctIdx;
-
-  if (isOk) {
-    s.combo++;
-    store.streak = (store.streak || 0) + 1;
-  } else {
-    s.combo = 0;
-    store.streak = 0;
-  }
-
-  updateCardSRS(cur.id, isOk ? 2 : 0);
-  s.results.push({ q: cur, correct: isOk });
-  render();
-}
-
-function updateCardSRS(id, rating) {
-  // rating: 0 = Hard/Wrong, 1 = Good, 2 = Easy/Right
-  const prev = store.cards[id] || { box: 0, seen: 0, ok: 0 };
-  prev.seen++;
-  if (rating > 0) prev.ok++;
-  prev.box = rating === 0 ? 0 : Math.min(3, prev.box + rating);
-  const mins = [1, 15, 180, 1440][prev.box];
-  prev.due = Date.now() + mins * 60 * 1000;
-  store.cards[id] = prev;
-  saveStore();
-}
-
-function rateFlash(rating) {
-  const s = state.session;
-  const cur = s.items[s.idx];
-  updateCardSRS(cur.id, rating);
-  s.results.push({ q: cur, correct: rating > 0 });
-  nextItem();
-}
-
-function nextItem() {
-  const s = state.session;
-  if (s.idx + 1 < s.items.length) {
-    s.idx++;
-    s.picked = null;
-    s.flipped = false;
-    render();
-  } else {
-    state.view = "results";
-    const okCount = s.results.filter(r => r.correct).length;
-    if (okCount / s.items.length >= 0.7) fireConfetti();
+    state.view = state.mode === 'flash' ? 'flash' : 'quiz';
     render();
   }
-}
 
-// ======================== RENDERING ========================
-function renderLock() {
-  const app = document.getElementById("app");
-  app.innerHTML = `
-    <div class="lock-screen">
-      <div class="lock-card">
-        <div class="lock-icon">IH1</div>
-        <h1>Private Refresher</h1>
-        <p>Enter the access password to open <b>IH 01 — MESL Problems (Algebra)</b>.</p>
-        <form class="lock-form" id="lockForm">
-          <input type="password" id="passInput" class="lock-input" placeholder="Enter password" autocomplete="off" autofocus>
-          <div class="lock-err" id="lockErr"></div>
-          <button type="submit" class="btn acc" style="width:100%">Unlock Quiz</button>
-        </form>
-      </div>
-    </div>
-  `;
-  document.getElementById("lockForm").onsubmit = e => {
-    e.preventDefault();
-    const inp = document.getElementById("passInput");
-    const err = document.getElementById("lockErr");
-    if (inp.value.trim() === QUIZ_PASS) {
-      sessionStorage.setItem(AUTH_KEY, "1");
-      state.unlocked = true;
+  function pickOption(optIdx) {
+    const s = state.session;
+    if (!s || s.picked !== null) return;
+    s.picked = optIdx;
+    const cur = s.items[s.idx];
+    const isOk = optIdx === cur.correctIdx;
+
+    if (isOk) {
+      s.combo++;
+      streak++;
+    } else {
+      s.combo = 0;
+      streak = 0;
+    }
+    H.LS.set('ih1-streak-' + S.u, streak);
+
+    updateCardSRS(cur.id, isOk ? 2 : 0);
+    s.results.push({ q: cur, correct: isOk });
+    render();
+  }
+
+  function rateFlash(rating) {
+    const s = state.session;
+    const cur = s.items[s.idx];
+    updateCardSRS(cur.id, rating);
+    s.results.push({ q: cur, correct: rating > 0 });
+    nextItem();
+  }
+
+  function nextItem() {
+    const s = state.session;
+    if (s.idx + 1 < s.items.length) {
+      s.idx++;
+      s.picked = null;
+      s.flipped = false;
       render();
     } else {
-      inp.classList.remove("err");
-      void inp.offsetWidth;
-      inp.classList.add("err");
-      err.textContent = "Incorrect password. Try again.";
-      inp.select();
+      state.view = 'results';
+      const okCount = s.results.filter(r => r.correct).length;
+      if (okCount / s.items.length >= 0.7) fireConfetti();
+      render();
     }
-  };
-}
+  }
 
-function renderHome() {
-  const app = document.getElementById("app");
-  const allStats = getStats(QUESTIONS);
-  const pct = Math.round((allStats.mastered / allStats.total) * 100);
-  const dueCount = getDueQuestions().length;
+  function renderHome() {
+    const allStats = getStats(QUESTIONS);
+    const pct = Math.round((allStats.mastered / allStats.total) * 100);
+    const dueCount = getDueQuestions().length;
 
-  const deckCards = DECKS.map(d => {
-    const qs = QUESTIONS.filter(q => q.deck === d.id);
-    const st = getStats(qs);
-    const mPct = (st.mastered / st.total) * 100;
-    const lPct = (st.learning / st.total) * 100;
-    return `
-      <button class="card" onclick="startDeck('${d.id}')">
-        <div class="num">${d.num} &bull; #${d.range[0]}–${d.range[1]}</div>
-        <h3>${d.title}</h3>
-        <div class="bar"><i class="m" style="width:${mPct}%"></i><i class="l" style="width:${lPct}%"></i></div>
-        <div class="meta"><span>${st.mastered}/${st.total} mastered</span><span>${qs.length} items</span></div>
-      </button>
-    `;
-  }).join("");
+    const deckCards = DECKS.map(d => {
+      const qs = QUESTIONS.filter(q => q.deck === d.id);
+      const st = getStats(qs);
+      const mPct = (st.mastered / st.total) * 100;
+      const lPct = (st.learning / st.total) * 100;
+      return `
+        <button class="card" onclick="startDeck('${d.id}')">
+          <div class="num">${d.num} &bull; #${d.range[0]}–${d.range[1]}</div>
+          <h3>${d.title}</h3>
+          <div class="bar"><i class="m" style="width:${mPct}%"></i><i class="l" style="width:${lPct}%"></i></div>
+          <div class="meta"><span>${st.mastered}/${st.total} mastered</span><span>${qs.length} items</span></div>
+        </button>
+      `;
+    }).join('');
 
-  app.innerHTML = `
-    <div class="wrap">
-      <header class="top">
-        <div class="brand" onclick="goHome()">
-          <div class="logo">MR</div>
-          <b>MESL Inhouse</b>
-        </div>
-        <div class="chips">
-          <div class="chip">🔥 ${store.streak || 0} <small>Streak</small></div>
-          <div class="chip">✅ ${allStats.mastered}/${allStats.total} <small>Mastered</small></div>
-          <button class="chip" onclick="lockQuiz()" title="Lock Quiz">🔒 <small>Lock</small></button>
-        </div>
-      </header>
-
+    app.innerHTML = H.header() + `
+      <a class="back" href="../ih-section.html">&larr; Back to Inhouse Sets</a>
       <div class="hero-row">
         <div>
           <h1 class="hero">Inhouse Discussion 01:<br><em>MESL Algebra</em></h1>
-          <p class="sub">All 60 probable problems with step-by-step solutions. Pick a mode below and drill by topic or run a full smart review.</p>
+          <p class="sub">All 60 probable problems with step-by-step LaTeX solutions. Progress syncs automatically to your account.</p>
+          <p class="sync" id="syncStatus" style="margin-top:8px">${H.Prog.statusText(H.Prog.status())}</p>
         </div>
         <div class="ring" style="--p:${pct}">
-          <div>
-            <b>${pct}%</b>
-            <span>Mastery</span>
-          </div>
+          <div><div><b>${pct}%</b><br><span>Mastery</span></div></div>
         </div>
       </div>
 
@@ -856,11 +725,12 @@ function renderHome() {
         <div class="toggle ${state.shuffle ? 'on' : ''}" onclick="toggleShuffle()">
           <i></i> Shuffle Order
         </div>
-        <button class="link" style="margin-left:auto" onclick="resetProgress()">Reset progress</button>
+        <span class="chip" style="margin-left:auto">🔥 ${streak} <small>Streak</small></span>
+        <button class="link" onclick="resetProgress()">Reset IH 01</button>
       </div>
 
       <div class="grid">
-        <button class="card smart" onclick="startSmart()">
+        <button class="card dark" onclick="startSmart()">
           <div class="num">SMART REVIEW</div>
           <h3>Due &amp; Unmastered Queue</h3>
           <div class="meta"><span>${dueCount} items ready</span><span>All Topics &rarr;</span></div>
@@ -870,71 +740,69 @@ function renderHome() {
         <button class="card" onclick="startAll()">
           <div class="num">FULL SET &bull; #1–60</div>
           <h3>Complete IH 01 Drill</h3>
-          <div class="bar"><i class="m" style="width:${pct}%"></i><i class="l" style="width:${(allStats.learning/allStats.total)*100}%"></i></div>
+          <div class="bar"><i class="m" style="width:${pct}%"></i><i class="l" style="width:${(allStats.learning / allStats.total) * 100}%"></i></div>
           <div class="meta"><span>All 60 problems</span><span>Start &rarr;</span></div>
         </button>
       </div>
 
       <div class="sec-title">
         <h2>Topic Breakdown</h2>
-        <span style="font-size:12.5px;color:var(--mute);font-weight:600">Click any deck to begin</span>
+        <span class="sync">Click any deck to begin</span>
       </div>
 
       <div class="grid">
         ${deckCards}
       </div>
-    </div>
-  `;
-}
-
-function renderQuiz() {
-  const app = document.getElementById("app");
-  const s = state.session;
-  const cur = s.items[s.idx];
-  const letters = ["A", "B", "C", "D"];
-  const answered = s.picked !== null;
-
-  const okTotal = s.results.filter(r => r.correct).length;
-  const noTotal = s.results.filter(r => !r.correct).length;
-  const gPct = (okTotal / s.items.length) * 100;
-  const rPct = (noTotal / s.items.length) * 100;
-
-  const optsHtml = cur.mixedOpts.map((o, idx) => {
-    let cls = "opt";
-    if (answered) {
-      if (idx === cur.correctIdx) cls += " ok";
-      else if (idx === s.picked) cls += " no";
-      else cls += " dim";
-    }
-    return `
-      <button class="${cls}" ${answered ? "disabled" : ""} onclick="pickOption(${idx})">
-        <span class="k">${letters[idx]}</span>
-        <span>${o.text}</span>
-      </button>
     `;
-  }).join("");
+    H.bindHeader();
+  }
 
-  const hookHtml = answered ? `
-    <div class="hook">
-      <div class="lab">${s.picked === cur.correctIdx ? "✅ Correct — Step-by-Step Solution" : "❌ Solution Breakdown"}</div>
-      <div class="line">${cur.sol}</div>
-      ${cur.note ? `<div class="note"><strong>Note:</strong> ${cur.note}</div>` : ""}
-    </div>
-  ` : "";
+  function renderQuiz() {
+    const s = state.session;
+    const cur = s.items[s.idx];
+    const letters = ['A', 'B', 'C', 'D'];
+    const answered = s.picked !== null;
 
-  app.innerHTML = `
-    <div class="wrap">
+    const okTotal = s.results.filter(r => r.correct).length;
+    const noTotal = s.results.filter(r => !r.correct).length;
+    const gPct = (okTotal / s.items.length) * 100;
+    const rPct = (noTotal / s.items.length) * 100;
+
+    const optsHtml = cur.mixedOpts.map((o, idx) => {
+      let cls = 'opt';
+      if (answered) {
+        if (idx === cur.correctIdx) cls += ' ok';
+        else if (idx === s.picked) cls += ' no';
+        else cls += ' dim';
+      }
+      return `
+        <button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickOption(${idx})">
+          <span class="k">${letters[idx]}</span>
+          <span>${o.text}</span>
+        </button>
+      `;
+    }).join('');
+
+    const hookHtml = answered ? `
+      <div class="hook">
+        <div class="lab">${s.picked === cur.correctIdx ? '✅ Correct — Step-by-Step Solution' : '❌ Solution Breakdown'}</div>
+        <div class="line">${cur.sol}</div>
+        ${cur.note ? `<div class="note"><strong>Note:</strong> ${cur.note}</div>` : ''}
+      </div>
+    ` : '';
+
+    app.innerHTML = H.header() + `
       <div class="sbar">
         <button class="x" onclick="goHome()" title="Exit">&times;</button>
         <div class="dots">
           <div class="pb"><i class="g" style="width:${gPct}%"></i><i class="r" style="width:${rPct}%"></i></div>
           <div class="cnt">${s.idx + 1} / ${s.items.length}</div>
         </div>
-        <div class="combo ${s.combo > 1 ? 'pop' : ''}">${s.combo > 1 ? `🔥 ${s.combo}x` : ""}</div>
+        <div class="combo ${s.combo > 1 ? 'pop' : ''}">${s.combo > 1 ? `🔥 ${s.combo}x` : ''}</div>
       </div>
 
       <div class="qcard">
-        <div class="qtag">Problem #${cur.id} &bull; ${s.title}</div>
+        <div class="qtag">Problem #${cur.id} &bull; ${esc(s.title)}</div>
         <div class="qtext">${cur.q}</div>
         <div class="opts">${optsHtml}</div>
         ${hookHtml}
@@ -943,27 +811,25 @@ function renderQuiz() {
       ${answered ? `
         <div class="nextbar">
           <span class="kbd"><kbd>Enter</kbd> to continue</span>
-          <button class="btn acc" onclick="nextItem()">${s.idx + 1 < s.items.length ? "Next Problem &rarr;" : "Finish Session"}</button>
+          <button class="btn acc" onclick="nextItem()">${s.idx + 1 < s.items.length ? 'Next Problem &rarr;' : 'Finish Session'}</button>
         </div>
       ` : `
         <div style="margin-top:14px;text-align:right" class="kbd">
           Press <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd> to answer
         </div>
       `}
-    </div>
-  `;
-  renderMath(app);
-}
+    `;
+    H.bindHeader();
+    renderMath(app);
+  }
 
-function renderFlash() {
-  const app = document.getElementById("app");
-  const s = state.session;
-  const cur = s.items[s.idx];
-  const ansText = cur.opts[cur.ans];
-  const pct = ((s.idx + 1) / s.items.length) * 100;
+  function renderFlash() {
+    const s = state.session;
+    const cur = s.items[s.idx];
+    const ansText = cur.opts[cur.ans];
+    const pct = ((s.idx + 1) / s.items.length) * 100;
 
-  app.innerHTML = `
-    <div class="wrap">
+    app.innerHTML = H.header() + `
       <div class="sbar">
         <button class="x" onclick="goHome()" title="Exit">&times;</button>
         <div class="dots">
@@ -974,7 +840,7 @@ function renderFlash() {
 
       <div class="flip ${s.flipped ? 'on' : ''}" onclick="toggleFlip()">
         <div class="in">
-          <div class="face front">
+          <div class="face">
             <div class="qtag">Flashcard &bull; Problem #${cur.id}</div>
             <div class="qtext" style="margin-bottom:0">${cur.q}</div>
             <div class="hint">Click card or press Space to reveal answer &amp; solution</div>
@@ -985,140 +851,125 @@ function renderFlash() {
             <div class="hook" style="margin-top:6px">
               <div class="lab">LaTeX Solution</div>
               <div class="line">${cur.sol}</div>
-              ${cur.note ? `<div class="note"><strong>Note:</strong> ${cur.note}</div>` : ""}
+              ${cur.note ? `<div class="note"><strong>Note:</strong> ${cur.note}</div>` : ''}
             </div>
           </div>
         </div>
       </div>
 
       ${s.flipped ? `
-        <div class="feel" style="justify-content:center;margin-top:20px">
+        <div class="feel">
           <span>Rate recall:</span>
           <button onclick="rateFlash(0)">Again (Hard)</button>
           <button onclick="rateFlash(1)">Good</button>
           <button class="on" onclick="rateFlash(2)">Easy (Mastered)</button>
         </div>
-      ` : ""}
-    </div>
-  `;
-  renderMath(app);
-}
+      ` : ''}
+    `;
+    H.bindHeader();
+    renderMath(app);
+  }
 
-function renderResults() {
-  const app = document.getElementById("app");
-  const s = state.session;
-  const total = s.results.length;
-  const ok = s.results.filter(r => r.correct).length;
-  const pct = Math.round((ok / total) * 100);
-  const missed = s.results.filter(r => !r.correct);
+  function renderResults() {
+    const s = state.session;
+    const total = s.results.length;
+    const ok = s.results.filter(r => r.correct).length;
+    const pct = Math.round((ok / total) * 100);
+    const missed = s.results.filter(r => !r.correct);
 
-  const missedHtml = missed.length ? `
-    <div class="miss">
-      <h3 style="font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin-bottom:4px">Review Missed Items (${missed.length})</h3>
-      ${missed.map(m => `
-        <div>
-          <div style="font-weight:700;margin-bottom:4px">#${m.q.id}. ${m.q.q}</div>
-          <div>Correct Answer: <b>${m.q.opts[m.q.ans]}</b></div>
-        </div>
-      `).join("")}
-    </div>
-  ` : `<p style="color:var(--good);font-weight:700;margin-top:12px">Flawless run! Every single problem answered correctly.</p>`;
+    const missedHtml = missed.length ? `
+      <div class="miss">
+        <h3 style="font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin-bottom:4px">Review Missed Items (${missed.length})</h3>
+        ${missed.map(m => `
+          <div>
+            <div style="font-weight:700;margin-bottom:4px">#${m.q.id}. ${m.q.q}</div>
+            <div>Correct Answer: <b>${m.q.opts[m.q.ans]}</b></div>
+          </div>
+        `).join('')}
+      </div>
+    ` : `<p style="color:var(--good);font-weight:700;margin-top:12px">Flawless run! Every single problem answered correctly.</p>`;
 
-  app.innerHTML = `
-    <div class="wrap">
+    app.innerHTML = H.header() + `
       <div class="qcard res">
         <div class="qtag">Session Complete</div>
         <div class="ring" style="--p:${pct}">
-          <div>
-            <b>${pct}%</b>
-            <span>${ok} / ${total}</span>
-          </div>
+          <div><div><b>${pct}%</b><br><span>${ok} / ${total}</span></div></div>
         </div>
-        <h2>${pct >= 80 ? "Solid Board Exam Form!" : pct >= 50 ? "Good Progress — Keep Drilling!" : "Review the Solutions & Retry"}</h2>
-        <p class="sub" style="margin:0 auto">${s.title}</p>
+        <h2>${pct >= 80 ? 'Solid Board Exam Form!' : pct >= 50 ? 'Good Progress — Keep Drilling!' : 'Review the Solutions & Retry'}</h2>
+        <p class="sub" style="margin:0 auto">${esc(s.title)}</p>
 
         <div class="row">
           <button class="btn ghost" onclick="goHome()">Back to Decks</button>
-          ${missed.length ? `<button class="btn acc" onclick="retryMissed()">Drill Missed (${missed.length})</button>` : ""}
+          ${missed.length ? `<button class="btn acc" onclick="retryMissed()">Drill Missed (${missed.length})</button>` : ''}
           <button class="btn" onclick="restartSession()">Restart Set</button>
         </div>
 
         ${missedHtml}
       </div>
-    </div>
-  `;
-  renderMath(app);
-}
-
-function render() {
-  if (!state.unlocked) return renderLock();
-  if (state.view === "home") return renderHome();
-  if (state.view === "quiz") return renderQuiz();
-  if (state.view === "flash") return renderFlash();
-  if (state.view === "results") return renderResults();
-}
-
-// ======================== ACTIONS & EVENTS ========================
-window.goHome = () => { state.view = "home"; state.session = null; render(); };
-window.setMode = m => { state.mode = m; render(); };
-window.toggleShuffle = () => { state.shuffle = !state.shuffle; render(); };
-window.toggleFlip = () => { if (state.session) { state.session.flipped = !state.session.flipped; render(); } };
-window.lockQuiz = () => { sessionStorage.removeItem(AUTH_KEY); state.unlocked = false; render(); };
-
-window.startDeck = deckId => {
-  const d = DECKS.find(x => x.id === deckId);
-  const qs = QUESTIONS.filter(q => q.deck === deckId);
-  startSession(qs, `${d.num}: ${d.title}`);
-};
-
-window.startSmart = () => {
-  startSession(getDueQuestions(), "Smart Review Queue");
-};
-
-window.startAll = () => {
-  startSession(QUESTIONS, "Complete IH 01 Set (#1–60)");
-};
-
-window.retryMissed = () => {
-  const missedQs = state.session.results.filter(r => !r.correct).map(r => r.q);
-  startSession(missedQs, "Missed Items Review");
-};
-
-window.restartSession = () => {
-  const origQs = state.session.items.map(i => QUESTIONS.find(q => q.id === i.id));
-  startSession(origQs, state.session.title);
-};
-
-window.resetProgress = () => {
-  if (confirm("Reset all mastery and streak data for IH 01?")) {
-    store = { cards: {}, streak: 0 };
-    saveStore();
-    toast("Progress reset");
-    render();
+    `;
+    H.bindHeader();
+    renderMath(app);
   }
-};
 
-document.addEventListener("keydown", e => {
-  if (!state.unlocked) return;
-  if (state.view === "quiz" && state.session) {
-    const k = e.key.toLowerCase();
-    const map = { "1": 0, "a": 0, "2": 1, "b": 1, "3": 2, "c": 2, "4": 3, "d": 3 };
-    if (state.session.picked === null && k in map) {
-      pickOption(map[k]);
-    } else if (state.session.picked !== null && (e.key === "Enter" || e.key === " ")) {
-      e.preventDefault();
-      nextItem();
+  function render() {
+    if (state.view === 'home') return renderHome();
+    if (state.view === 'quiz') return renderQuiz();
+    if (state.view === 'flash') return renderFlash();
+    if (state.view === 'results') return renderResults();
+  }
+
+  window.goHome = () => { state.view = 'home'; state.session = null; render(); };
+  window.setMode = m => { state.mode = m; render(); };
+  window.toggleShuffle = () => { state.shuffle = !state.shuffle; render(); };
+  window.toggleFlip = () => { if (state.session) { state.session.flipped = !state.session.flipped; render(); } };
+  window.pickOption = pickOption;
+  window.rateFlash = rateFlash;
+  window.nextItem = nextItem;
+
+  window.startDeck = deckId => {
+    const d = DECKS.find(x => x.id === deckId);
+    const qs = QUESTIONS.filter(q => q.deck === deckId);
+    startSession(qs, `${d.num}: ${d.title}`);
+  };
+  window.startSmart = () => startSession(getDueQuestions(), 'Smart Review Queue');
+  window.startAll = () => startSession(QUESTIONS, 'Complete IH 01 Set (#1–60)');
+  window.retryMissed = () => {
+    const missedQs = state.session.results.filter(r => !r.correct).map(r => r.q);
+    startSession(missedQs, 'Missed Items Review');
+  };
+  window.restartSession = () => {
+    const origQs = state.session.items.map(i => QUESTIONS.find(q => q.id === i.id));
+    startSession(origQs, state.session.title);
+  };
+  window.resetProgress = () => {
+    if (confirm('Reset all mastery and streak data for IH 01?')) {
+      QUESTIONS.forEach(q => H.Prog.setCard(cid(q.id), { l: null, n: null, t: null, i: null, r: null }));
+      streak = 0;
+      H.LS.set('ih1-streak-' + S.u, 0);
+      H.toast('IH 01 progress reset');
+      render();
     }
-  } else if (state.view === "flash" && state.session) {
-    if (e.key === " ") {
+  };
+
+  document.addEventListener('keydown', e => {
+    if (state.view === 'quiz' && state.session) {
+      const k = e.key.toLowerCase();
+      const map = { '1': 0, a: 0, '2': 1, b: 1, '3': 2, c: 2, '4': 3, d: 3 };
+      if (state.session.picked === null && k in map) {
+        pickOption(map[k]);
+      } else if (state.session.picked !== null && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        nextItem();
+      }
+    } else if (state.view === 'flash' && state.session && e.key === ' ') {
       e.preventDefault();
       toggleFlip();
     }
-  }
-});
+  });
 
-window.addEventListener("load", () => render());
-render();
+  H.Prog.pull().then(changed => { if (changed && state.view === 'home') render(); });
+  render();
+})();
 </script>
 </body>
 </html>
