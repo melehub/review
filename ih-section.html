@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restricted — ME Review Hub</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script>
+(function () {
+  const H = Hub, esc = H.esc;
+  const app = document.getElementById('app');
+  if (!H.requireAuth()) return;
+  const S = H.session();
+
+  // Matches Script Property SEC_IH_SET_PASS in Apps Script
+  const SECTION_CODE = 'IH_SET';
+  const GRANT_KEY = 'sec-grant-' + SECTION_CODE + '-' + S.u;
+
+  // Add protected quizzes across MESL, PIPE, and MDSP here
+  const SUBJECTS = [
+    {
+      code: 'MESL',
+      title: 'Mathematics, Engineering Economics, Sciences & Laws',
+      items: [
+        { title: 'IH 01 — MESL Algebra', desc: '60 probable algebra problems with worked solutions.', href: 'quizzes/ih1-mesl-algebra.html' }
+      ]
+    },
+    {
+      code: 'PIPE',
+      title: 'Power & Industrial Plant Engineering',
+      items: [
+        // Example for future PIPE quizzes:
+        // { title: 'IH 01 — PIPE Set', desc: 'Protected PIPE problems.', href: 'quizzes/ih1-pipe.html' }
+      ]
+    },
+    {
+      code: 'MDSP',
+      title: 'Machine Design & Shop Practice',
+      items: [
+        // Example for future MDSP quizzes:
+        // { title: 'IH 01 — MDSP Set', desc: 'Protected MDSP problems.', href: 'quizzes/ih1-mdsp.html' }
+      ]
+    }
+  ];
+
+  let grant = sessionStorage.getItem(GRANT_KEY) || '';
+  let activeSubj = 'ALL';
+
+  function renderLock(errMsg) {
+    app.innerHTML = H.header() + `
+      <a class="back" href="index.html">← Back to Hub</a>
+      <form class="auth" id="secForm">
+        <div class="qtag">Restricted Access</div>
+        <h2 style="margin-top:8px">Enter Access Code</h2>
+        <p class="sub" style="font-size:14px">Signed in as <b>${esc(S.u)}</b>. Enter the section password to unlock protected MESL, PIPE, and MDSP sets.</p>
+        ${errMsg ? `<div class="err" style="margin-top:14px">${esc(errMsg)}</div>` : ''}
+        <div class="field" style="margin-top:14px">
+          <label for="spw">Section password</label>
+          <input class="input" id="spw" type="password" required autocomplete="off" placeholder="Enter section password">
+        </div>
+        <button class="btn acc" style="width:100%" id="sgo">Unlock</button>
+      </form>`;
+    H.bindHeader();
+
+    document.getElementById('secForm').onsubmit = async ev => {
+      ev.preventDefault();
+      const btn = document.getElementById('sgo');
+      btn.disabled = true;
+      btn.textContent = 'Checking…';
+      const r = await H.api('section_unlock', {
+        username: S.u,
+        token: S.t,
+        sectionCode: SECTION_CODE,
+        sectionPassword: document.getElementById('spw').value
+      });
+      if (r.ok && r.sectionGrant) {
+        grant = r.sectionGrant;
+        sessionStorage.setItem(GRANT_KEY, grant);
+        renderPortal();
+      } else if (r.error === 'auth') {
+        H.signOut();
+      } else {
+        const msg = {
+          bad_section_pass: 'Incorrect section password.',
+          network: 'Cannot reach the server. Check your connection.'
+        }[r.error] || 'Could not unlock section.';
+        renderLock(msg);
+      }
+    };
+  }
+
+  function renderPortal() {
+    const visible = activeSubj === 'ALL' ? SUBJECTS : SUBJECTS.filter(s => s.code === activeSubj);
+
+    app.innerHTML = H.header() + `
+      <a class="back" href="index.html">← Back to Hub</a>
+      <div class="hero-row">
+        <div>
+          <h1 class="hero">Inhouse <em>Review Sets</em></h1>
+          <p class="sub">Protected quizzes and problem sets for MESL, PIPE, and MDSP.</p>
+        </div>
+        <button type="button" class="btn ghost sm" id="lockNow">🔒 Lock Section</button>
+      </div>
+      <div class="tabs">
+        <button type="button" data-tab="ALL" class="${activeSubj === 'ALL' ? 'on' : ''}">All Subjects</button>
+        ${SUBJECTS.map(s => `<button type="button" data-tab="${s.code}" class="${activeSubj === s.code ? 'on' : ''}">${s.code}</button>`).join('')}
+      </div>
+      ${visible.map(sec => `
+        <div class="sec-title">
+          <h2>${sec.code} — ${esc(sec.title)}</h2>
+          <span class="sync">${sec.items.length}</span>
+        </div>
+        ${sec.items.length ? `<div class="grid">
+          ${sec.items.map(q => `
+            <a class="card" href="${esc(q.href)}">
+              <span class="tag quiz">Quiz</span>
+              <h3>${esc(q.title)}</h3>
+              ${q.desc ? `<p>${esc(q.desc)}</p>` : ''}
+              <div class="meta"><span></span><span>Start →</span></div>
+            </a>
+          `).join('')}
+        </div>` : `<div class="empty">No ${sec.code} sets added yet.</div>`}
+      `).join('')}`;
+
+    H.bindHeader();
+    document.getElementById('lockNow').onclick = () => {
+      sessionStorage.removeItem(GRANT_KEY);
+      grant = '';
+      renderLock('');
+    };
+    app.querySelectorAll('[data-tab]').forEach(b => {
+      b.onclick = () => { activeSubj = b.dataset.tab; renderPortal(); };
+    });
+  }
+
+  if (grant) renderPortal(); else renderLock('');
+})();
+</script>
+</body>
+</html>
