@@ -230,8 +230,11 @@
   /* ---------- header ---------- */
   function header() {
     const s = session();
-    return `<header class="top"><a class="brand" href="index.html"><div class="logo">${esc((C.SITE_NAME || 'ME').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</div><b>${esc(C.SITE_NAME || 'Review Hub')}</b></a>
-      <div class="chips">${s ? `<span class="chip">👤 ${esc(s.u)}</span><button class="chip" id="signout">Sign out</button>` : ''}</div></header>`;
+    const isSub = location.pathname.includes('/quizzes/');
+    const secHref = isSub ? '../ih-section.html' : 'ih-section.html';
+    const homeHref = isSub ? '../index.html' : 'index.html';
+    return `<header class="top"><a class="brand" href="${homeHref}"><div class="logo">${esc((C.SITE_NAME || 'ME').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</div><b>${esc(C.SITE_NAME || 'Review Hub')}</b></a>
+      <div class="chips">${s ? `<a class="chip" href="${secHref}" title="Restricted" aria-label="Restricted" style="padding:7px 10px">🔒</a><span class="chip">👤 ${esc(s.u)}</span><button class="chip" id="signout">Sign out</button>` : ''}</div></header>`;
   }
   function bindHeader() { const b = document.getElementById('signout'); if (b) b.onclick = signOut; }
   function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
