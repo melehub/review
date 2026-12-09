@@ -78,6 +78,7 @@ function render(){
     <a class="card dark" href="formulas.html"><div class="num">FORMULAS</div><h3>Formula tracker &amp; memorizer</h3>
       <div class="bar" style="background:rgba(255,255,255,.18)"><i class="m" style="width:${all.pm}%"></i><i class="l" style="width:${all.pl}%"></i></div>
       <div class="meta"><span>${all.m} of ${all.n} memorized</span><span>Practice →</span></div></a>
+    <a class="card" href="library.html"><div class="num">LIBRARY</div><h3>Machine Design library</h3><p>Lessons on every topic in your Machine Design notes — materials to machine shop — with formulas, diagrams and memory tricks.</p><div class="meta"><span>11 chapters · 76 lessons</span><span>Study →</span></div></a>
   </div>`;
   H.bindHeader();
   const el=document.getElementById('syncStatus');if(el)el.textContent=H.Prog.statusText(H.Prog.status());
