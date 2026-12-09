@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IH 02 — MESL Algebra & Plane Geometry</title>
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+.toggle{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;user-select:none}
+.toggle i{width:38px;height:22px;border-radius:99px;background:var(--soft2);position:relative;transition:.2s;border:1px solid var(--line)}
+.toggle i:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.toggle.on i{background:var(--accent);border-color:var(--accent)}.toggle.on i:after{left:18px}.toggle.on{color:var(--ink)}
+.link{color:var(--accent);font-weight:600;font-size:13px}.link:hover{text-decoration:underline}
+.dots{flex:1;display:flex;gap:10px;align-items:center}
+.combo{font-weight:700;font-size:14px;min-width:70px;text-align:right}
+.combo.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.opt{justify-content:flex-start;text-align:left;font-size:16px;line-height:1.35}
+.opt:hover:not([disabled]){transform:translateX(3px)}
+.opt .k{flex:none;width:32px;height:32px;border-radius:10px;background:var(--soft2);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--mute);transition:.18s}
+.opt:hover:not([disabled]) .k{background:var(--accent);color:#fff}
+.opt.ok{animation:glow .6s}.opt.ok .k{background:var(--good);color:#fff}
+.opt.no .k{background:var(--bad);color:#fff}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(18,160,92,.45)}100%{box-shadow:0 0 0 16px rgba(18,160,92,0)}}
+.fib-box{display:grid;gap:10px;margin-top:6px}
+.fib-hint{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:10px;display:inline-block}
+.fib-row{display:flex;gap:10px;flex-wrap:wrap}
+.fib-row .input{flex:1;min-width:210px;font-size:16px;padding:13px 15px}
+.fib-row .input.ok{border-color:var(--good);background:var(--good-soft)}
+.fib-row .input.no{border-color:var(--bad);background:var(--bad-soft)}
+.ans-pill{margin-top:10px;padding:11px 14px;border-radius:12px;font-size:15px;font-weight:700}
+.ans-pill.ok{background:var(--good-soft);color:var(--good);border:1px solid var(--good)}
+.ans-pill.no{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad)}
+.hook{margin-top:12px;border-radius:18px;background:var(--soft);border:1px solid var(--line);padding:18px;animation:rise .35s ease}
+.hook .lab{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.hook .line{font-size:15px;line-height:1.65;overflow-x:auto}
+.hook .katex-display{margin:.55em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.hook .katex{font-size:1.05em}
+.hook .note{margin:10px 0 0;background:transparent;border:0;border-top:1px dashed var(--line);padding:10px 0 0;border-radius:0;font-size:13px;color:var(--mute);line-height:1.5}
+.flip .in{min-height:430px}.flip .face{padding:28px}.flip .face.back{justify-content:flex-start}
+.big-ans{font-family:'Fraunces',serif;font-size:clamp(20px,3.6vw,26px);line-height:1.35;font-weight:700;margin-bottom:10px}
+.big-ans span{background:linear-gradient(transparent 60%,#ffe58a 60%);padding:0 4px}
+.feel{margin-top:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);font-weight:600;justify-content:center}
+.feel button{padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:13px}
+.feel button:hover{border-color:var(--accent)}.feel button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.miss{margin-top:24px;text-align:left;display:grid;gap:10px}
+.miss div{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 14px;background:#fff;font-size:14.5px;line-height:1.5}
+.miss b{color:var(--good)}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="conf" id="conf"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/core.js"></script>
+<script>
+(function () {
+  const H = Hub, esc = H.esc;
+  const app = document.getElementById('app');
+
+  const S = H.session();
+  if (!S) { location.replace('../index.html'); return; }
+  if (!sessionStorage.getItem('sec-grant-IH_SET-' + S.u)) {
+    location.replace('../ih-section.html');
+    return;
+  }
+
+  document.title = 'IH 02 — MESL Algebra & Plane Geometry — ' + (H.C.SITE_NAME || 'Review Hub');
+  H.Prog.load();
+
+  const DECKS = [
+    { id: "d1", num: "PART 01", title: "Probability & Expectation", range: [1, 8] },
+    { id: "d2", num: "PART 02", title: "Algebra Word Problems", range: [9, 15] },
+    { id: "d3", num: "PART 03", title: "Angles, Triangles & Polygons", range: [16, 28] },
+    { id: "d4", num: "PART 04", title: "Quadrilaterals, Circles & Tangents", range: [29, 38] },
+    { id: "d5", num: "PART 05", title: "Triangle Laws & Heights/Distances", range: [39, 54] },
+    { id: "d6", num: "PART 06", title: "Parallelograms, Sectors & Segments", range: [55, 65] }
+  ];
+
+  const QUESTIONS = [
+    { id: 1, deck: "d1", q: "From a box containing 5 white balls, 7 blue balls, and 10 black balls, one ball is drawn at random. Determine the probability that it is (a) white, (b) not white, (c) blue, (d) blue or white.", opts: ["a. $5/22$, b. $17/22$, c. $7/22$, d. $6/11$", "a. $5/17$, b. $12/17$, c. $7/17$, d. $12/22$", "a. $7/22$, b. $15/22$, c. $5/22$, d. $5/11$", "a. $5/22$, b. $17/22$, c. $6/11$, d. $7/22$"], ans: 0, hint: "Enter all 4 fractions separated by commas (e.g., 5/22, 17/22, 7/22, 6/11)", displayAns: "a. 5/22, b. 17/22, c. 7/22, d. 6/11", nums: [5/22, 17/22, 7/22, 6/11], ordered: true, sol: "$$\\begin{aligned} \\text{Total balls} &= 5 + 7 + 10 = 22 \\\\ \\text{(a) } P(\\text{white}) &= \\frac{5}{22}, \\quad \\text{(b) } P(\\text{not white}) = 1 - \\frac{5}{22} = \\frac{17}{22} \\\\ \\text{(c) } P(\\text{blue}) &= \\frac{7}{22}, \\quad \\text{(d) } P(\\text{blue or white}) = \\frac{7+5}{22} = \\frac{12}{22} = \\frac{6}{11} \\end{aligned}$$" },
+    { id: 2, deck: "d1", q: "A box contains 5 red balls and 3 blue balls, another box contains 7 red balls and 10 blue balls. If one ball is drawn from each box, determine the probability that (a) both are red, (b) both are blue, (c) 1 is red, the other blue.", opts: ["a. $35/136$, b. $30/136$, c. $71/136$", "a. $35/136$, b. $30/136$, c. $50/136$", "a. $12/25$, b. $13/25$, c. $21/136$", "a. $30/136$, b. $35/136$, c. $65/136$"], ans: 0, hint: "Enter 3 fractions separated by commas (e.g., 35/136, 30/136, 71/136)", displayAns: "a. 35/136, b. 30/136, c. 71/136", nums: [35/136, 30/136, 71/136], ordered: true, sol: "$$\\begin{aligned} \\text{Box 1: } 8\\text{ balls (5R, 3B); Box 2: } 17\\text{ balls (7R, 10B)} \\\\ \\text{(a) } P(R_1 \\cap R_2) &= \\left(\\frac{5}{8}\\right)\\left(\\frac{7}{17}\\right) = \\frac{35}{136} \\\\ \\text{(b) } P(B_1 \\cap B_2) &= \\left(\\frac{3}{8}\\right)\\left(\\frac{10}{17}\\right) = \\frac{30}{136} \\\\ \\text{(c) } P(1R, 1B) &= \\left(\\frac{5}{8}\\right)\\left(\\frac{10}{17}\\right) + \\left(\\frac{3}{8}\\right)\\left(\\frac{7}{17}\\right) = \\frac{50+21}{136} = \\frac{71}{136} \\end{aligned}$$" },
+    { id: 3, deck: "d1", q: "Dice have their faces numbered 1 to 6. Determine the probability of throwing a total of 7 in a single throw with two dice.", opts: ["$1/6$", "$7/36$", "$5/36$", "$1/12$"], ans: 0, hint: "Exact fraction or 4 decimal places", displayAns: "1/6", nums: [1/6], sol: "$$\\begin{aligned} \\text{Total outcomes} &= 6 \\times 6 = 36 \\\\ \\text{Favorable for 7} &: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) \\implies 6 \\\\ P(\\text{sum}=7) &= \\frac{6}{36} = \\frac{1}{6} \\end{aligned}$$" },
+    { id: 4, deck: "d1", q: "Four cards are drawn from a standard 52-card pack, each card being returned to the pack before the next card is drawn. Determine the probability that all are (a) clubs, (b) aces, (c) black cards.", opts: ["a. $1/256$, b. $1/28,561$, c. $1/16$", "a. $1/64$, b. $1/2,197$, c. $1/8$", "a. $1/256$, b. $1/270,725$, c. $1/16$", "a. $1/16$, b. $1/169$, c. $1/4$"], ans: 0, hint: "Enter 3 fractions separated by commas (e.g., 1/256, 1/28561, 1/16)", displayAns: "a. 1/256, b. 1/28,561, c. 1/16", nums: [1/256, 1/28561, 1/16], ordered: true, sol: "$$\\begin{aligned} \\text{With replacement (independent draws):} \\\\ \\text{(a) } P(4\\text{ clubs}) &= \\left(\\frac{13}{52}\\right)^4 = \\left(\\frac{1}{4}\\right)^4 = \\frac{1}{256} \\\\ \\text{(b) } P(4\\text{ aces}) &= \\left(\\frac{4}{52}\\right)^4 = \\left(\\frac{1}{13}\\right)^4 = \\frac{1}{28,561} \\\\ \\text{(c) } P(4\\text{ black}) &= \\left(\\frac{26}{52}\\right)^4 = \\left(\\frac{1}{2}\\right)^4 = \\frac{1}{16} \\end{aligned}$$" },
+    { id: 5, deck: "d1", q: "A man bought 5 tickets in a lottery for a prize of P2,000. If there are a total of 400 tickets, what is his mathematical expectation?", opts: ["$\\text{P}25.00$", "$\\text{P}5.00$", "$\\text{P}125.00$", "$\\text{P}20.00$"], ans: 0, hint: "Whole number or 2 decimal places (units optional, e.g., 25 or P25.00)", displayAns: "P25.00", nums: [25], sol: "$$E = P(\\text{win}) \\times \\text{Prize} = \\left(\\frac{5}{400}\\right) \\times \\text{P}2,000 = \\text{P}25.00$$" },
+    { id: 6, deck: "d1", q: "Nineteen tickets numbered from 1 to 19 are in a box. If 2 tickets are drawn at random, determine the probability that (a) both are odd, (b) both are even, (c) one is odd, the other even, (d) they are numbered 5 and 12.", opts: ["a. $5/19$, b. $4/19$, c. $10/19$, d. $1/171$", "a. $10/19$, b. $9/19$, c. $90/361$, d. $2/171$", "a. $4/19$, b. $5/19$, c. $10/19$, d. $1/342$", "a. $5/19$, b. $4/19$, c. $9/19$, d. $1/190$"], ans: 0, hint: "Enter 4 fractions separated by commas (e.g., 5/19, 4/19, 10/19, 1/171)", displayAns: "a. 5/19, b. 4/19, c. 10/19, d. 1/171", nums: [5/19, 4/19, 10/19, 1/171], ordered: true, sol: "$$\\begin{aligned} 10\\text{ odd, } 9\\text{ even; Total} &= {}_{19}C_2 = 171 \\\\ \\text{(a) } \\frac{{}_{10}C_2}{171} = \\frac{45}{171} = \\frac{5}{19}, \\quad &\\text{(b) } \\frac{{}_9C_2}{171} = \\frac{36}{171} = \\frac{4}{19} \\\\ \\text{(c) } \\frac{10 \\times 9}{171} = \\frac{90}{171} = \\frac{10}{19}, \\quad &\\text{(d) } \\frac{1}{{}_{19}C_2} = \\frac{1}{171} \\end{aligned}$$" },
+    { id: 7, deck: "d1", q: "Ten books, consisting of 5 mathematics books, 3 physics books, and 2 chemistry books, are arranged on a shelf at random. Determine the probability that books of the same kind are all together.", opts: ["$1/420$", "$1/2,520$", "$1/120$", "$1/840$"], ans: 0, hint: "Exact fraction (e.g., 1/420)", displayAns: "1/420", nums: [1/420], sol: "$$P = \\frac{3! \\cdot 5! \\cdot 3! \\cdot 2!}{10!} = \\frac{6 \\cdot 120 \\cdot 6 \\cdot 2}{3,628,800} = \\frac{8,640}{3,628,800} = \\frac{1}{420}$$" },
+    { id: 8, deck: "d1", q: "A coin is tossed 5 times. Determine the probability of getting at least 3 heads and the odds in favor of getting at least 3 heads.", opts: ["$1/2$ and $1$", "$1/2$ and $2$", "$5/16$ and $5/11$", "$3/5$ and $3/2$"], ans: 0, hint: "Enter probability and odds separated by a comma (e.g., 1/2, 1)", displayAns: "1/2 and 1 (PDF key prints 2)", nums: [0.5, 1], altNums: [[0.5, 2]], ordered: true, sol: "$$\\begin{aligned} P(X \\ge 3) &= \\frac{{}_5C_3 + {}_5C_4 + {}_5C_5}{2^5} = \\frac{10 + 5 + 1}{32} = \\frac{16}{32} = \\frac{1}{2} \\\\ \\text{Odds in favor} &= \\frac{p}{1-p} = \\frac{1/2}{1/2} = 1 \\end{aligned}$$", note: "PDF answer line prints '1/2 and 2', while the worked solution evaluates Odds in favor = (1/2)/(1/2) = 1." },
+    { id: 9, deck: "d2", q: "Three towns are connected by triangular roads all of different lengths. It is 24 km around the circuit. One of the roads is 11 km long and the longest is 11 km longer than the shortest. What are the lengths of the shortest and longest roads?", opts: ["$1\\text{ km}$ and $12\\text{ km}$", "$2\\text{ km}$ and $13\\text{ km}$", "$1.5\\text{ km}$ and $12.5\\text{ km}$", "$1\\text{ km}$ and $11\\text{ km}$"], ans: 0, hint: "Whole numbers separated by comma (units optional, e.g., 1 km and 12 km)", displayAns: "1 km and 12 km", nums: [1, 12], sol: "$$\\begin{aligned} x + (x + 11) + 11 &= 24 \\implies 2x + 22 = 24 \\implies x = 1\\text{ km} \\\\ \\text{Shortest} &= 1\\text{ km}, \\quad \\text{Longest} = 1 + 11 = 12\\text{ km} \\end{aligned}$$" },
+    { id: 10, deck: "d2", q: "If a train passes as many telegraph poles in 1 minute and 40 seconds as it goes km per hour, how far apart are the poles?", opts: ["$27.78\\text{ m}$", "$16.67\\text{ m}$", "$36.00\\text{ m}$", "$25.00\\text{ m}$"], ans: 0, hint: "2 decimal places (units optional, e.g., 27.78 m)", displayAns: "27.78 m", nums: [27.78], sol: "$$\\begin{aligned} t &= 1\\text{ min } 40\\text{ s} = 100\\text{ s}, \\quad v = v\\left(\\frac{1000}{3600}\\right) = \\frac{5v}{18}\\text{ m/s} \\\\ d &= \\frac{\\text{total distance}}{v} = \\frac{(5v/18)(100)}{v} = \\frac{500}{18} = 27.78\\text{ m} \\end{aligned}$$" },
+    { id: 11, deck: "d2", q: "A man has 108 animals consisting of pigs, cows, and chickens. His pigs are four times as many as the cows lacking 8, and his chickens are five times as many as the cows lacking 4. How many animals of each kind are there?", opts: ["$40$ pigs, $12$ cows, $56$ chickens", "$44$ pigs, $13$ cows, $51$ chickens", "$36$ pigs, $11$ cows, $61$ chickens", "$48$ pigs, $14$ cows, $46$ chickens"], ans: 0, hint: "Whole numbers for pigs, cows, chickens (e.g., 40, 12, 56)", displayAns: "40 pigs, 12 cows and 56 chickens", nums: [40, 12, 56], sol: "$$\\begin{aligned} (4C - 8) + C + (5C - 4) &= 108 \\implies 10C - 12 = 108 \\implies C = 12 \\\\ \\text{Pigs} &= 4(12) - 8 = 40, \\quad \\text{Chickens} = 5(12) - 4 = 56 \\end{aligned}$$" },
+    { id: 12, deck: "d2", q: "A boatman rows to a place 48 km distant and back in 14 hours. He finds that he can row 4 km with the stream in the same time as 3 km against the stream. Find the rate of the stream.", opts: ["$1\\text{ kph}$", "$7\\text{ kph}$", "$2\\text{ kph}$", "$1.5\\text{ kph}$"], ans: 0, hint: "Whole number (units optional, e.g., 1 kph)", displayAns: "1 kph", nums: [1], sol: "$$\\begin{aligned} \\frac{4}{v+c} = \\frac{3}{v-c} &\\implies v = 7c \\\\ \\frac{48}{7c+c} + \\frac{48}{7c-c} &= 14 \\implies \\frac{6}{c} + \\frac{8}{c} = 14 \\implies c = 1\\text{ kph} \\end{aligned}$$" },
+    { id: 13, deck: "d2", q: "Two pals $P_1$ and $P_2$ run at constant speeds along a circular track 1,350 meters in circumference. Running in opposite directions, they meet every 3 minutes, while running in the same direction, they are together every 27 minutes. Find their speeds.", opts: ["$200$ and $250\\text{ m/min}$", "$225$ and $275\\text{ m/min}$", "$180$ and $270\\text{ m/min}$", "$150$ and $300\\text{ m/min}$"], ans: 0, hint: "Whole numbers separated by comma (units optional, e.g., 200 and 250 m/min)", displayAns: "200 and 250 m/min", nums: [200, 250], sol: "$$\\begin{aligned} v_1 + v_2 &= \\frac{1350}{3} = 450, \\quad v_1 - v_2 = \\frac{1350}{27} = 50 \\\\ 2v_1 &= 500 \\implies v_1 = 250\\text{ m/min}, \\quad v_2 = 200\\text{ m/min} \\end{aligned}$$" },
+    { id: 14, deck: "d2", q: "In what time would A, B, and C together do a work if A alone could do it in 6 hours more, B alone in 1 hour more, and C alone in twice the time?", opts: ["$2/3\\text{ hr}$ (or $40\\text{ min}$)", "$3/2\\text{ hrs}$ (or $90\\text{ min}$)", "$1/2\\text{ hr}$ (or $30\\text{ min}$)", "$3/4\\text{ hr}$ (or $45\\text{ min}$)"], ans: 0, hint: "Exact fraction in hours (e.g., 2/3 hr) or whole minutes (40 min)", displayAns: "2/3 hr (or 40 min)", nums: [2/3], altNums: [[40]], sol: "$$\\begin{aligned} \\frac{1}{t+6} + \\frac{1}{t+1} + \\frac{1}{2t} &= \\frac{1}{t} \\implies \\frac{2t+7}{t^2+7t+6} = \\frac{1}{2t} \\\\ 3t^2 + 7t - 6 &= 0 \\implies (3t-2)(t+3) = 0 \\implies t = \\frac{2}{3}\\text{ hr} = 40\\text{ min} \\end{aligned}$$" },
+    { id: 15, deck: "d2", q: "The sides of a right triangle are in arithmetic progression whose common difference is 6. Find the sides.", opts: ["$18, 24, 30$", "$12, 18, 24$", "$15, 21, 27$", "$24, 30, 36$"], ans: 0, hint: "3 whole numbers separated by commas (e.g., 18, 24, 30)", displayAns: "18, 24, 30", nums: [18, 24, 30], sol: "$$\\begin{aligned} (x-6)^2 + x^2 &= (x+6)^2 \\implies x^2 - 24x = 0 \\implies x = 24 \\\\ \\text{Sides} &: 18,\\; 24,\\; 30 \\end{aligned}$$" },
+    { id: 16, deck: "d3", q: "Find the angle equal to $3/7$ of its complement.", opts: ["$27^\\circ$", "$54^\\circ$", "$63^\\circ$", "$38.57^\\circ$"], ans: 0, hint: "Whole number (units optional, e.g., 27 deg)", displayAns: "27 deg", nums: [27], sol: "$$x = \\frac{3}{7}(90^\\circ - x) \\implies 10x = 270^\\circ \\implies x = 27^\\circ$$" },
+    { id: 17, deck: "d3", q: "Find the angle equal to $3/7$ of its supplement.", opts: ["$54^\\circ$", "$27^\\circ$", "$126^\\circ$", "$77.14^\\circ$"], ans: 0, hint: "Whole number (units optional, e.g., 54 deg)", displayAns: "54 deg", nums: [54], sol: "$$x = \\frac{3}{7}(180^\\circ - x) \\implies 10x = 540^\\circ \\implies x = 54^\\circ$$" },
+    { id: 18, deck: "d3", q: "Find the supplement of an angle whose complement is $62^\\circ$.", opts: ["$152^\\circ$", "$28^\\circ$", "$118^\\circ$", "$142^\\circ$"], ans: 0, hint: "Whole number (units optional, e.g., 152 deg)", displayAns: "152 deg", nums: [152], sol: "$$x = 90^\\circ - 62^\\circ = 28^\\circ \\implies \\text{Supplement} = 180^\\circ - 28^\\circ = 152^\\circ$$" },
+    { id: 19, deck: "d3", q: "Find the angle whose supplement is 5 times its complement.", opts: ["$67.5^\\circ$", "$45^\\circ$", "$72^\\circ$", "$60^\\circ$"], ans: 0, hint: "1 decimal place (units optional, e.g., 67.5 deg)", displayAns: "67.5 deg", nums: [67.5], sol: "$$180^\\circ - x = 5(90^\\circ - x) \\implies 4x = 270^\\circ \\implies x = 67.5^\\circ$$" },
+    { id: 20, deck: "d3", q: "Find the angle whose supplement exceeds 6 times its complement by $20^\\circ$.", opts: ["$76^\\circ$", "$68^\\circ$", "$80^\\circ$", "$72^\\circ$"], ans: 0, hint: "Whole number (units optional, e.g., 76 deg)", displayAns: "76 deg", nums: [76], sol: "$$(180^\\circ - x) - 6(90^\\circ - x) = 20^\\circ \\implies 5x = 380^\\circ \\implies x = 76^\\circ$$" },
+    { id: 21, deck: "d3", q: "If the vertex angle of an isosceles triangle is $80^\\circ$, what are the base angles?", opts: ["$50^\\circ$", "$40^\\circ$", "$80^\\circ$", "$100^\\circ$"], ans: 0, hint: "Whole number (units optional, e.g., 50 deg)", displayAns: "50 deg", nums: [50], sol: "$$2B + 80^\\circ = 180^\\circ \\implies 2B = 100^\\circ \\implies B = 50^\\circ$$" },
+    { id: 22, deck: "d3", q: "If the angles of a triangle are in the ratio $2:4:6$, find each angle.", opts: ["$30^\\circ, 60^\\circ, 90^\\circ$", "$20^\\circ, 40^\\circ, 60^\\circ$", "$40^\\circ, 60^\\circ, 80^\\circ$", "$15^\\circ, 30^\\circ, 45^\\circ$"], ans: 0, hint: "3 whole numbers separated by commas (e.g., 30, 60, 90 degrees)", displayAns: "30, 60, 90 degrees", nums: [30, 60, 90], sol: "$$2x + 4x + 6x = 180^\\circ \\implies x = 15^\\circ \\implies 30^\\circ,\\; 60^\\circ,\\; 90^\\circ$$" },
+    { id: 23, deck: "d3", q: "Find the angles of a triangle if the sum and difference of two angles are $100^\\circ$ and $20^\\circ$, respectively.", opts: ["$60^\\circ, 40^\\circ, 80^\\circ$", "$70^\\circ, 30^\\circ, 80^\\circ$", "$60^\\circ, 40^\\circ, 100^\\circ$", "$50^\\circ, 50^\\circ, 80^\\circ$"], ans: 0, hint: "3 whole numbers separated by commas (e.g., 60, 40, 80 degrees)", displayAns: "60, 40 and 80 degrees", nums: [60, 40, 80], sol: "$$A + B = 100^\\circ,\\; A - B = 20^\\circ \\implies A = 60^\\circ,\\; B = 40^\\circ,\\; C = 180^\\circ - 100^\\circ = 80^\\circ$$" },
+    { id: 24, deck: "d3", q: "Find the three angles of a triangle if an exterior angle is $130^\\circ$ and a remote interior angle is $60^\\circ$.", opts: ["$60^\\circ, 70^\\circ, 50^\\circ$", "$60^\\circ, 130^\\circ, 50^\\circ$", "$60^\\circ, 80^\\circ, 40^\\circ$", "$50^\\circ, 50^\\circ, 80^\\circ$"], ans: 0, hint: "Enter the other two angles (70, 50) or all three (60, 70, 50)", displayAns: "60, 70 and 50 degrees", nums: [70, 50], altNums: [[60, 70, 50]], sol: "$$\\begin{aligned} \\text{Adjacent interior} &= 180^\\circ - 130^\\circ = 50^\\circ \\\\ \\text{Other remote interior} &= 130^\\circ - 60^\\circ = 70^\\circ \\\\ \\text{Angles} &: 60^\\circ,\\; 70^\\circ,\\; 50^\\circ \\end{aligned}$$" },
+    { id: 25, deck: "d3", q: "How many sides has a polygon if the sum of the interior angles is $2,520^\\circ$?", opts: ["$16$", "$14$", "$15$", "$18$"], ans: 0, hint: "Whole number", displayAns: "16", nums: [16], sol: "$$(n - 2) \\times 180^\\circ = 2,520^\\circ \\implies n - 2 = 14 \\implies n = 16$$" },
+    { id: 26, deck: "d3", q: "How many sides has an equiangular polygon if each of its interior angles is $165^\\circ$?", opts: ["$24$", "$18$", "$20$", "$15$"], ans: 0, hint: "Whole number", displayAns: "24", nums: [24], sol: "$$\\text{Exterior angle} = 180^\\circ - 165^\\circ = 15^\\circ \\implies n = \\frac{360^\\circ}{15^\\circ} = 24$$" },
+    { id: 27, deck: "d3", q: "How many sides has an equiangular polygon if each of its exterior angles is $25\\frac{5}{7}^\\circ$?", opts: ["$14$", "$12$", "$15$", "$16$"], ans: 0, hint: "Whole number", displayAns: "14", nums: [14], sol: "$$25\\frac{5}{7}^\\circ = \\frac{180}{7}^\\circ \\implies n = \\frac{360^\\circ}{180^\\circ/7} = 14$$" },
+    { id: 28, deck: "d3", q: "How many sides has a polygon if the sum of its interior angles equals the sum of its exterior angles?", opts: ["$4$", "$3$", "$5$", "$6$"], ans: 0, hint: "Whole number", displayAns: "4", nums: [4], sol: "$$(n - 2) \\times 180^\\circ = 360^\\circ \\implies n - 2 = 2 \\implies n = 4$$" },
+    { id: 29, deck: "d4", q: "Find the dimensions of a rectangle whose perimeter is $40\\text{ cm}$ and whose area is $96\\text{ sq. cm}$.", opts: ["$12\\text{ cm}$ and $8\\text{ cm}$", "$16\\text{ cm}$ and $6\\text{ cm}$", "$14\\text{ cm}$ and $6\\text{ cm}$", "$24\\text{ cm}$ and $4\\text{ cm}$"], ans: 0, hint: "2 whole numbers separated by comma (units optional, e.g., 12 cm and 8 cm)", displayAns: "12 cm and 8 cm", nums: [12, 8], sol: "$$L + W = 20,\\; LW = 96 \\implies t^2 - 20t + 96 = 0 \\implies 12\\text{ cm and } 8\\text{ cm}$$" },
+    { id: 30, deck: "d4", q: "Find the dimensions of a rectangle whose area is $54\\text{ sq. cm}$ and whose length is $3\\text{ cm}$ more than its width.", opts: ["$6\\text{ cm}$ and $9\\text{ cm}$", "$6\\text{ cm}$ and $18\\text{ cm}$", "$3\\text{ cm}$ and $18\\text{ cm}$", "$9\\text{ cm}$ and $12\\text{ cm}$"], ans: 0, hint: "2 whole numbers separated by comma (e.g., 6 cm and 9 cm)", displayAns: "6 cm and 9 cm (PDF key typo: 6 and 18)", nums: [6, 9], altNums: [[6, 18]], sol: "$$W(W + 3) = 54 \\implies (W + 9)(W - 6) = 0 \\implies W = 6\\text{ cm},\\; L = 9\\text{ cm}$$", note: "PDF answer line had a typo '6 cm and 18 cm'; the solution confirms W = 6 cm and L = 9 cm." },
+    { id: 31, deck: "d4", q: "The legs of a right triangle are in the ratio $2:3$ and its area is $108\\text{ sq. cm}$. Find the length of the legs.", opts: ["$12\\text{ cm}$ and $18\\text{ cm}$", "$6\\text{ cm}$ and $9\\text{ cm}$", "$8\\text{ cm}$ and $12\\text{ cm}$", "$14\\text{ cm}$ and $21\\text{ cm}$"], ans: 0, hint: "2 whole numbers separated by comma (units optional, e.g., 12 cm and 18 cm)", displayAns: "12 cm and 18 cm", nums: [12, 18], sol: "$$\\frac{1}{2}(2x)(3x) = 3x^2 = 108 \\implies x = 6 \\implies 12\\text{ cm and } 18\\text{ cm}$$" },
+    { id: 32, deck: "d4", q: "Find the area of a rhombus whose diagonals are $10\\text{ cm}$ and $16\\text{ cm}$, respectively.", opts: ["$80\\text{ sq. cm}$", "$160\\text{ sq. cm}$", "$40\\text{ sq. cm}$", "$52\\text{ sq. cm}$"], ans: 0, hint: "Whole number (units optional, e.g., 80 sq. cm)", displayAns: "80 sq. cm", nums: [80], sol: "$$A = \\frac{1}{2} d_1 d_2 = \\frac{1}{2}(10)(16) = 80\\text{ sq. cm}$$" },
+    { id: 33, deck: "d4", q: "The area of a rhombus is $132\\text{ sq. m}$. If its shorter diagonal is $12\\text{ m}$, find the length of the longer diagonal.", opts: ["$22\\text{ m}$", "$11\\text{ m}$", "$24\\text{ m}$", "$18\\text{ m}$"], ans: 0, hint: "Whole number (units optional, e.g., 22 m)", displayAns: "22 m", nums: [22], sol: "$$132 = \\frac{1}{2}(12) d_2 \\implies 6 d_2 = 132 \\implies d_2 = 22\\text{ m}$$" },
+    { id: 34, deck: "d4", q: "Find the two bases of a trapezoid if they are in the ratio $4:5$, the altitude is $20\\text{ cm}$, and the area is $180\\text{ sq. cm}$.", opts: ["$8\\text{ cm}$ and $10\\text{ cm}$", "$4\\text{ cm}$ and $5\\text{ cm}$", "$12\\text{ cm}$ and $15\\text{ cm}$", "$16\\text{ cm}$ and $20\\text{ cm}$"], ans: 0, hint: "2 whole numbers separated by comma (units optional, e.g., 8 cm and 10 cm)", displayAns: "8 cm and 10 cm", nums: [8, 10], sol: "$$\\frac{1}{2}(4x + 5x)(20) = 90x = 180 \\implies x = 2 \\implies 8\\text{ cm and } 10\\text{ cm}$$" },
+    { id: 35, deck: "d4", q: "One side of a rectangle inscribed in a circle of diameter $17\\text{ cm}$ is $8\\text{ cm}$. Find the length of the other side.", opts: ["$15\\text{ cm}$", "$9\\text{ cm}$", "$12\\text{ cm}$", "$16\\text{ cm}$"], ans: 0, hint: "Whole number (units optional, e.g., 15 cm)", displayAns: "15 cm", nums: [15], sol: "$$\\text{Other side} = \\sqrt{17^2 - 8^2} = \\sqrt{289 - 64} = \\sqrt{225} = 15\\text{ cm}$$" },
+    { id: 36, deck: "d4", q: "Find the length of the common chord of two circles of radii $25\\text{ cm}$ and $26\\text{ cm}$, respectively, if the distance between their centers is $17\\text{ cm}$.", opts: ["$48\\text{ cm}$", "$24\\text{ cm}$", "$34\\text{ cm}$", "$51\\text{ cm}$"], ans: 0, hint: "Whole number (units optional, e.g., 48 cm)", displayAns: "48 cm", nums: [48], sol: "$$\\begin{aligned} s &= \\frac{25+26+17}{2} = 34, \\quad A = \\sqrt{34 \\cdot 9 \\cdot 8 \\cdot 17} = 204 \\\\ h &= \\frac{2(204)}{17} = 24\\text{ cm} \\implies \\text{Chord} = 2h = 48\\text{ cm} \\end{aligned}$$" },
+    { id: 37, deck: "d4", q: "Find the length of the common external tangent to two circles of radii $5\\text{ cm}$ and $12\\text{ cm}$, respectively, if the distance between their centers is $25\\text{ cm}$.", opts: ["$24\\text{ cm}$", "$20\\text{ cm}$", "$25.96\\text{ cm}$", "$18\\text{ cm}$"], ans: 0, hint: "Whole number (units optional, e.g., 24 cm)", displayAns: "24 cm", nums: [24], sol: "$$L = \\sqrt{d^2 - (R - r)^2} = \\sqrt{25^2 - (12 - 5)^2} = \\sqrt{625 - 49} = 24\\text{ cm}$$" },
+    { id: 38, deck: "d4", q: "Find the length of the common internal tangent to two circles of radii $3\\text{ cm}$ and $12\\text{ cm}$, respectively, if the distance between their centers is $25\\text{ cm}$.", opts: ["$20\\text{ cm}$", "$23.32\\text{ cm}$", "$24\\text{ cm}$", "$16\\text{ cm}$"], ans: 0, hint: "Whole number (units optional, e.g., 20 cm)", displayAns: "20 cm", nums: [20], sol: "$$L = \\sqrt{d^2 - (R + r)^2} = \\sqrt{25^2 - (12 + 3)^2} = \\sqrt{625 - 225} = 20\\text{ cm}$$" },
+    { id: 39, deck: "d5", q: "Find the area of a triangle whose sides are $25$, $39$, and $40$.", opts: ["$468$", "$520$", "$480$", "$432$"], ans: 0, hint: "Whole number", displayAns: "468", nums: [468], sol: "$$s = \\frac{25+39+40}{2} = 52 \\implies A = \\sqrt{52 \\cdot 27 \\cdot 13 \\cdot 12} = \\sqrt{219,024} = 468$$" },
+    { id: 40, deck: "d5", q: "Two sides of a triangle are $13$ and $21$, respectively, and its area is $126\\text{ sq. units}$. Find the third side.", opts: ["$20$ or $28.6$", "$20$ or $24.5$", "$18$ or $28.6$", "$22$ or $30.2$"], ans: 0, hint: "Whole number and 1 decimal place separated by comma (e.g., 20 or 28.6)", displayAns: "20 or 28.6", nums: [20, 28.6], sol: "$$\\begin{aligned} \\frac{1}{2}(13)(21)\\sin\\theta &= 126 \\implies \\sin\\theta = \\frac{12}{13},\\; \\cos\\theta = \\pm\\frac{5}{13} \\\\ c &= \\sqrt{13^2 + 21^2 - 2(13)(21)(\\pm 5/13)} = \\sqrt{400} = 20 \\text{ or } \\sqrt{820} \\approx 28.6 \\end{aligned}$$" },
+    { id: 41, deck: "d5", q: "The sides of a triangle are $5$, $7$, and $10$, respectively. Find the radius of the inscribed circle.", opts: ["$1.477$", "$5.385$", "$1.625$", "$2.954$"], ans: 0, hint: "3 decimal places (e.g., 1.477)", displayAns: "1.477", nums: [1.477], sol: "$$s = \\frac{5+7+10}{2} = 11,\\; A = \\sqrt{11 \\cdot 6 \\cdot 4 \\cdot 1} = \\sqrt{264} \\implies r = \\frac{\\sqrt{264}}{11} = 1.477$$" },
+    { id: 42, deck: "d5", q: "The sides of a triangle are $5$, $7$, and $10$, respectively. Find the radius of the circumscribed circle.", opts: ["$5.39$", "$1.48$", "$10.77$", "$4.85$"], ans: 0, hint: "2 decimal places (e.g., 5.39)", displayAns: "5.39", nums: [5.39], sol: "$$R = \\frac{abc}{4A} = \\frac{5 \\times 7 \\times 10}{4\\sqrt{264}} = \\frac{350}{64.992} = 5.385 \\approx 5.39$$" },
+    { id: 43, deck: "d5", q: "From the top of a building $45\\text{ m}$ high, the angle of depression of an object on the ground is $31^\\circ 47'$. Find the distance of the object from the base of the building.", opts: ["$72.62\\text{ m}$", "$27.88\\text{ m}$", "$85.43\\text{ m}$", "$68.40\\text{ m}$"], ans: 0, hint: "2 decimal places (units optional, e.g., 72.62 m)", displayAns: "72.62 m", nums: [72.62], sol: "$$d = \\frac{45}{\\tan 31^\\circ 47'} = \\frac{45}{0.6196} = 72.62\\text{ m}$$" },
+    { id: 44, deck: "d5", q: "From a point $23\\text{ m}$ away from a building, the angle of elevation of the building is $49^\\circ 15'$. How high is the building?", opts: ["$26.69\\text{ m}$", "$19.82\\text{ m}$", "$35.23\\text{ m}$", "$24.15\\text{ m}$"], ans: 0, hint: "2 decimal places (units optional, e.g., 26.69 m)", displayAns: "26.69 m", nums: [26.69], sol: "$$h = 23 \\tan 49^\\circ 15' = 23(1.16056) = 26.69\\text{ m}$$" },
+    { id: 45, deck: "d5", q: "Find the angle of elevation of the sun if a post $10\\text{ m}$ high casts a shadow $12.80\\text{ m}$ long on level ground.", opts: ["$38^\\circ$ (PDF key: $52^\\circ$)", "$42^\\circ$", "$35^\\circ$", "$48^\\circ$"], ans: 0, hint: "Whole degrees (e.g., 38 deg; PDF key prints complement 52 deg)", displayAns: "38 deg (PDF key: 52 deg)", nums: [38], altNums: [[52]], sol: "$$\\tan\\theta = \\frac{10}{12.80} = 0.78125 \\implies \\theta = 38^\\circ \\quad (\\text{complement } = 52^\\circ)$$", note: "PDF answer line lists 52 deg (the complement), while the solution notes arctan(10/12.80) = 38°." },
+    { id: 46, deck: "d5", q: "Find the bearing of an object $412\\text{ m}$ south and $679\\text{ m}$ east of a point of reference.", opts: ["$\\text{S } 58^\\circ 45' \\text{ E}$", "$\\text{S } 31^\\circ 15' \\text{ E}$", "$\\text{N } 58^\\circ 45' \\text{ E}$", "$\\text{S } 58^\\circ 75' \\text{ E}$"], ans: 0, hint: "Format: S 58 deg 45 min E", displayAns: "S 58 deg 45 min E", nums: [58, 45], textRe: /^s\s*58.*45.*e$/i, sol: "$$\\tan\\theta = \\frac{679}{412} = 1.64806 \\implies \\theta = 58.75^\\circ = \\text{S } 58^\\circ 45' \\text{ E}$$" },
+    { id: 47, deck: "d5", q: "Find the area of a parallelogram whose sides are $87\\text{ cm}$ and $43\\text{ cm}$, the acute angle between them being $65^\\circ 47'$.", opts: ["$3,411.8\\text{ sq. cm}$ (PDF: $2,627.47$)", "$3,741.0\\text{ sq. cm}$", "$1,705.9\\text{ sq. cm}$", "$2,980.5\\text{ sq. cm}$"], ans: 0, hint: "1 or 2 decimal places (e.g., 3411.8 sq. cm or PDF key 2627.47)", displayAns: "3,411.8 sq. cm (PDF key: 2,627.47)", nums: [3411.8], altNums: [[2627.47]], sol: "$$A = ab\\sin\\theta = 87 \\times 43 \\times \\sin 65^\\circ 47' = 3,411.8\\text{ sq. cm}$$", note: "PDF answer line lists 2,627.47 sq. cm (using sin 44.6°); direct evaluation gives 3,411.8 sq. cm." },
+    { id: 48, deck: "d5", q: "Tangents are drawn to a circle of radius $10\\text{ cm}$ from a point $25\\text{ cm}$ from its center. Find the length of the tangents and the angle between them.", opts: ["$22.91\\text{ cm}$ and $47^\\circ 9.4'$", "$22.91\\text{ cm}$ and $23^\\circ 34.7'$", "$26.93\\text{ cm}$ and $47^\\circ 9.4'$", "$20.00\\text{ cm}$ and $43^\\circ 36.2'$"], ans: 0, hint: "Enter length & angle (e.g., 22.91 cm, 47 deg 9.4 min) or angle (47 deg 9.4 min)", displayAns: "22.91 cm and 47 deg 9.4 min", nums: [22.91, 47, 9.4], altNums: [[47, 9.4]], sol: "$$L = \\sqrt{25^2 - 10^2} = 22.91\\text{ cm}, \\quad \\sin\\left(\\frac{\\theta}{2}\\right) = \\frac{10}{25} \\implies \\theta = 47^\\circ 9.4'$$" },
+    { id: 49, deck: "d5", q: "An observer on top of a cliff $45.8\\text{ m}$ high observes the angles of depression of two ships due north of him to be $20^\\circ 12'$ and $47^\\circ 39'$. Find the distance between the ships.", opts: ["$82.73\\text{ m}$", "$166.25\\text{ m}$", "$41.76\\text{ m}$", "$124.49\\text{ m}$"], ans: 0, hint: "2 decimal places (units optional, e.g., 82.73 m)", displayAns: "82.73 m", nums: [82.73], sol: "$$d = \\frac{45.8}{\\tan 20^\\circ 12'} - \\frac{45.8}{\\tan 47^\\circ 39'} = 124.49 - 41.76 = 82.73\\text{ m}$$" },
+    { id: 50, deck: "d5", q: "The angle of elevation of a point C from a point B is $29^\\circ 42'$; the angle of elevation of C from another point A, $31.2\\text{ m}$ below B, is $59^\\circ 23'$. How high is C from the horizontal line through A?", opts: ["$47.1\\text{ m}$", "$15.9\\text{ m}$", "$52.8\\text{ m}$", "$38.4\\text{ m}$"], ans: 0, hint: "1 decimal place (units optional, e.g., 47.1 m)", displayAns: "47.1 m", nums: [47.1], sol: "$$h - 31.2 = h\\frac{\\tan 29^\\circ 42'}{\\tan 59^\\circ 23'} = 0.3375h \\implies 0.6625h = 31.2 \\implies h = 47.1\\text{ m}$$" },
+    { id: 51, deck: "d5", q: "From a second-floor window of a building, the angle of depression of an object on the ground is $35^\\circ 58'$, while from a fifth-floor window $9.75\\text{ m}$ above the first point of observation, the angle of depression is $58^\\circ 35'$. How far is the object from the building?", opts: ["$10.70\\text{ m}$", "$7.76\\text{ m}$", "$13.43\\text{ m}$", "$17.51\\text{ m}$"], ans: 0, hint: "2 decimal places (units optional, e.g., 10.70 m)", displayAns: "10.70 m", nums: [10.7], sol: "$$d = \\frac{9.75}{\\tan 58^\\circ 35' - \\tan 35^\\circ 58'} = \\frac{9.75}{1.6372 - 0.7257} = 10.70\\text{ m}$$" },
+    { id: 52, deck: "d5", q: "From the top of a building $100\\text{ m}$ high, the angles of depression of two cars due east of the observer are $32^\\circ 25'$ and $58^\\circ 53'$, respectively. Find the distance between the cars.", opts: ["$97.11\\text{ m}$", "$217.83\\text{ m}$", "$60.36\\text{ m}$", "$157.47\\text{ m}$"], ans: 0, hint: "2 decimal places (units optional, e.g., 97.11 m)", displayAns: "97.11 m", nums: [97.11], sol: "$$d = \\frac{100}{\\tan 32^\\circ 25'} - \\frac{100}{\\tan 58^\\circ 53'} = 157.47 - 60.36 = 97.11\\text{ m}$$" },
+    { id: 53, deck: "d5", q: "From the top of a tower $18.3\\text{ m}$ high, the angle of depression of the top of a flagpole is $20^\\circ 45'$. From the bottom of the tower, the angle of elevation of the top of the flagpole is $42^\\circ 27'$. Find the height of the flagpole and its distance from the tower.", opts: ["$12.94\\text{ m}$ and $14.15\\text{ m}$", "$14.15\\text{ m}$ and $12.94\\text{ m}$", "$5.36\\text{ m}$ and $14.15\\text{ m}$", "$11.42\\text{ m}$ and $16.80\\text{ m}$"], ans: 0, hint: "2 decimal places separated by comma (units optional, e.g., 12.94 m, 14.15 m)", displayAns: "12.94 m, 14.15 m", nums: [12.94, 14.15], sol: "$$d = \\frac{18.3}{\\tan 42^\\circ 27' + \\tan 20^\\circ 45'} = 14.15\\text{ m}, \\quad h = 14.15\\tan 42^\\circ 27' = 12.94\\text{ m}$$" },
+    { id: 54, deck: "d5", q: "The side of a mountain slopes upward at an angle of $21^\\circ 14'$. At a point on the mountain side, a mine tunnel is constructed at an angle of $15^\\circ 27'$ downward from the horizontal. Find the vertical distance to the surface from a point $250\\text{ m}$ down the tunnel.", opts: ["$160.23\\text{ m}$", "$93.63\\text{ m}$", "$66.60\\text{ m}$", "$149.36\\text{ m}$"], ans: 0, hint: "2 decimal places (units optional, e.g., 160.23 m)", displayAns: "160.23 m", nums: [160.23], sol: "$$y = 250\\cos 15^\\circ 27'\\tan 21^\\circ 14' + 250\\sin 15^\\circ 27' = 93.63 + 66.60 = 160.23\\text{ m}$$" },
+    { id: 55, deck: "d6", q: "The base of a parallelogram is $57.5\\text{ cm}$ and its diagonals make angles of $27^\\circ 20'$ and $42^\\circ 46'$ with the base. Find the lengths of the diagonals.", opts: ["$83.04\\text{ cm}$ and $56.16\\text{ cm}$", "$41.52\\text{ cm}$ and $28.08\\text{ cm}$", "$83.04\\text{ m}$ and $56.16\\text{ m}$", "$76.40\\text{ cm}$ and $49.85\\text{ cm}$"], ans: 0, hint: "2 decimal places separated by comma (units optional, e.g., 83.04 and 56.16)", displayAns: "83.04 cm and 56.16 cm", nums: [83.04, 56.16], sol: "$$\\begin{aligned} \\theta_3 &= 180^\\circ - (27^\\circ 20' + 42^\\circ 46') = 109^\\circ 54' \\\\ d_1 &= 2\\left(\\frac{57.5\\sin 42^\\circ 46'}{\\sin 109^\\circ 54'}\\right) = 83.04\\text{ cm}, \\quad d_2 = 2\\left(\\frac{57.5\\sin 27^\\circ 20'}{\\sin 109^\\circ 54'}\\right) = 56.16\\text{ cm} \\end{aligned}$$" },
+    { id: 56, deck: "d6", q: "Two streets intersect at an angle of $62^\\circ 58'$. A triangular lot has frontages of $36.65\\text{ m}$ and $51.18\\text{ m}$ on the two streets. Find the length of the third side and the area of the lot.", opts: ["$47.51\\text{ m}$ and $835.40\\text{ sq. m}$", "$47.51\\text{ m}$ and $1,670.80\\text{ sq. m}$", "$63.01\\text{ m}$ and $835.40\\text{ sq. m}$", "$44.12\\text{ m}$ and $426.15\\text{ sq. m}$"], ans: 0, hint: "2 decimal places separated by comma (units optional, e.g., 47.51 m and 835.40 sq. m)", displayAns: "47.51 m and 835.40 sq. m", nums: [47.51, 835.4], sol: "$$\\begin{aligned} c &= \\sqrt{36.65^2 + 51.18^2 - 2(36.65)(51.18)\\cos 62^\\circ 58'} = 47.51\\text{ m} \\\\ A &= \\frac{1}{2}(36.65)(51.18)\\sin 62^\\circ 58' = 835.40\\text{ sq. m} \\end{aligned}$$" },
+    { id: 57, deck: "d6", q: "An arc subtends an angle of $40^\\circ$ in a circle of radius $10\\text{ cm}$. Find the length of the arc and the chord joining the ends of the arc.", opts: ["$6.98\\text{ cm}$ and $6.84\\text{ cm}$", "$6.84\\text{ cm}$ and $6.98\\text{ cm}$", "$13.96\\text{ cm}$ and $12.86\\text{ cm}$", "$3.49\\text{ cm}$ and $3.42\\text{ cm}$"], ans: 0, hint: "2 decimal places (enter arc & chord: 6.98, 6.84 or chord: 6.84 cm)", displayAns: "6.98 cm (arc) and 6.84 cm (chord)", nums: [6.98, 6.84], altNums: [[6.84]], sol: "$$s = 10\\left(40^\\circ \\cdot \\frac{\\pi}{180^\\circ}\\right) = 6.98\\text{ cm}, \\quad c = 2(10)\\sin 20^\\circ = 6.84\\text{ cm}$$" },
+    { id: 58, deck: "d6", q: "Express in degrees and in radians the angle between the hands of a clock at 3:25 P.M.", opts: ["$47.5^\\circ$ and $0.829\\text{ rad}$", "$60.0^\\circ$ and $1.047\\text{ rad}$", "$45.0^\\circ$ and $0.785\\text{ rad}$", "$52.5^\\circ$ and $0.916\\text{ rad}$"], ans: 0, hint: "Enter degrees (1 dec) & radians (3 dec), or radians alone (e.g., 47.5 deg, 0.829 rad)", displayAns: "47.5 deg and 0.829 radian", nums: [47.5, 0.829], altNums: [[0.829]], sol: "$$\\theta = 25(6^\\circ) - [3(30^\\circ) + 25(0.5^\\circ)] = 150^\\circ - 102.5^\\circ = 47.5^\\circ = 0.829\\text{ rad}$$" },
+    { id: 59, deck: "d6", q: "An inscribed angle is $\\pi/4\\text{ radian}$, and the chord subtended by this angle is $12\\sqrt{2}\\text{ cm}$ (printed as $2\\sqrt{12}$). Find the radius of the circle and the length of the arc.", opts: ["$12\\text{ cm}$ and $6\\pi\\text{ cm}$", "$6\\text{ cm}$ and $3\\pi\\text{ cm}$", "$12\\text{ cm}$ and $3\\pi\\text{ cm}$", "$24\\text{ cm}$ and $12\\pi\\text{ cm}$"], ans: 0, hint: "Enter radius & arc (e.g., 12 cm, 6pi cm) or arc length (6pi cm or 18.85 cm)", displayAns: "12 cm and 6pi cm", nums: [12, 6 * Math.PI], altNums: [[6 * Math.PI]], sol: "$$\\theta = 2\\left(\\frac{\\pi}{4}\\right) = \\frac{\\pi}{2}, \\quad r\\sqrt{2} = 12\\sqrt{2} \\implies r = 12\\text{ cm}, \\quad s = 12\\left(\\frac{\\pi}{2}\\right) = 6\\pi\\text{ cm}$$" },
+    { id: 60, deck: "d6", q: "In a circle of radius $10\\text{ cm}$, find the area of a sector and of a segment whose central angle is $86^\\circ$.", opts: ["$75.05\\text{ sq. cm}$ and $25.17\\text{ sq. cm}$", "$75.05\\text{ sq. cm}$ and $49.88\\text{ sq. cm}$", "$150.10\\text{ sq. cm}$ and $50.34\\text{ sq. cm}$", "$25.17\\text{ sq. cm}$ and $75.05\\text{ sq. cm}$"], ans: 0, hint: "2 decimal places (enter sector & segment: 75.05, 25.17 or segment: 25.17 sq cm)", displayAns: "75.05 sq cm and 25.17 sq cm", nums: [75.05, 25.17], altNums: [[25.17]], sol: "$$\\begin{aligned} \\theta &= 86^\\circ = 1.501\\text{ rad}, \\quad \\text{Sector} = \\frac{1}{2}(10)^2(1.501) = 75.05\\text{ sq. cm} \\\\ \\text{Segment} &= 75.05 - \\frac{1}{2}(10)^2\\sin 86^\\circ = 75.05 - 49.88 = 25.17\\text{ sq. cm} \\end{aligned}$$" },
+    { id: 61, deck: "d6", q: "Find the area of the smaller segment of a circle bounded by a chord $16\\text{ cm}$ long at a distance of $6\\text{ cm}$ from the center.", opts: ["$44.74\\text{ sq. cm}$", "$92.73\\text{ sq. cm}$", "$48.00\\text{ sq. cm}$", "$269.42\\text{ sq. cm}$"], ans: 0, hint: "2 decimal places (units optional, e.g., 44.74 sq. cm)", displayAns: "44.74 sq. cm", nums: [44.74], sol: "$$r = \\sqrt{8^2 + 6^2} = 10\\text{ cm}, \\quad \\theta = 2\\arccos(0.6) = 1.8546\\text{ rad} \\implies A = \\frac{1}{2}(100)(1.8546 - \\sin 106.26^\\circ) = 44.74\\text{ sq. cm}$$" },
+    { id: 62, deck: "d6", q: "A cylindrical tank with horizontal axis has a radius of $1.00\\text{ m}$ and is $6.00\\text{ m}$ long. If it is filled with gasoline to a depth of $1.30\\text{ m}$, how many liters does it contain?", opts: ["$12,970\\text{ liters}$", "$5,880\\text{ liters}$", "$18,850\\text{ liters}$", "$11,760\\text{ liters}$"], ans: 0, hint: "Whole number / nearest 10 liters (units optional, e.g., 12,970 liters)", displayAns: "12,970 liters", nums: [12970], sol: "$$\\begin{aligned} h_{\\text{empty}} &= 0.70\\text{ m}, \\quad \\theta = 2\\arccos(0.30) = 2.5322\\text{ rad} \\\\ A_{\\text{filled}} &= \\pi(1)^2 - \\frac{1}{2}(1)^2(2.5322 - \\sin 2.5322) = 2.1616\\text{ m}^2 \\\\ V &= 2.1616 \\times 6.00 = 12.97\\text{ m}^3 = 12,970\\text{ liters} \\end{aligned}$$" },
+    { id: 63, deck: "d6", q: "Find the area common to two intersecting circles of radii $6\\text{ cm}$ and $8\\text{ cm}$ if their centers are $10\\text{ cm}$ apart.", opts: ["$26.57\\text{ sq. cm}$", "$35.66\\text{ sq. cm}$", "$48.00\\text{ sq. cm}$", "$16.10\\text{ sq. cm}$"], ans: 0, hint: "2 decimal places (units optional, e.g., 26.57 sq. cm)", displayAns: "26.57 sq. cm", nums: [26.57], sol: "$$\\begin{aligned} 2\\alpha &= 1.8546\\text{ rad}, \\quad 2\\beta = 1.2870\\text{ rad} \\\\ A &= \\frac{1}{2}(6)^2(1.8546 - \\sin 1.8546) + \\frac{1}{2}(8)^2(1.2870 - \\sin 1.2870) = 16.10 + 10.46 = 26.57\\text{ sq. cm} \\end{aligned}$$" },
+    { id: 64, deck: "d6", q: "Two men A and B started to walk from the same point on the circumference of a circle whose radius is $300\\text{ m}$, each walking at $120\\text{ m/min}$. If A walks toward the center and B along the circumference, what is the distance between them after 1 minute?", opts: ["$151.2\\text{ m}$", "$169.7\\text{ m}$", "$120.0\\text{ m}$", "$180.0\\text{ m}$"], ans: 0, hint: "1 decimal place (units optional, e.g., 151.2 m)", displayAns: "151.2 m", nums: [151.2], sol: "$$OA = 180\\text{ m},\\; OB = 300\\text{ m},\\; \\theta = \\frac{120}{300} = 0.4\\text{ rad} \\implies d = \\sqrt{180^2 + 300^2 - 2(180)(300)\\cos 0.4} \\approx 151.2\\text{ m}$$" },
+    { id: 65, deck: "d6", q: "From a tower $100\\text{ m}$ high, two objects A and B in the plane of the base have angles of depression of $15^\\circ$ and $12^\\circ$, respectively. The horizontal angle subtended by A and B at the foot of the tower is $48^\\circ$. Find the distance from A to B.", opts: ["$354.49\\text{ m}$", "$843.67\\text{ m}$", "$267.95\\text{ m}$", "$412.80\\text{ m}$"], ans: 0, hint: "2 decimal places (units optional, e.g., 354.49 m)", displayAns: "354.49 m", nums: [354.49], sol: "$$d_A = \\frac{100}{\\tan 15^\\circ} = 373.21\\text{ m},\\; d_B = \\frac{100}{\\tan 12^\\circ} = 470.46\\text{ m} \\implies AB = \\sqrt{373.21^2 + 470.46^2 - 2(373.21)(470.46)\\cos 48^\\circ} = 354.49\\text{ m}$$" }
+  ];
+
+  function extractNumbers(raw) {
+    let s = String(raw || '').trim().replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/\b[a-d]\s*[.)]/gi, ' ').replace(/π/gi, 'pi');
+    const tokens = [];
+    const re = /(-?\d+\s+\d+\/\d+|-?\d+\/\d+|-?\d*\.?\d+\s*\*?\s*pi|-?\d*\.?\d+)/gi;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      let t = m[0].trim();
+      if (/pi$/i.test(t)) {
+        const coeff = t.replace(/\*?\s*pi$/i, '').trim();
+        const k = coeff === '' || coeff === '+' ? 1 : (coeff === '-' ? -1 : parseFloat(coeff));
+        if (isFinite(k)) tokens.push(k * Math.PI);
+      } else if (t.includes(' ') && t.includes('/')) {
+        const [whole, frac] = t.split(/\s+/);
+        const [num, den] = frac.split('/').map(Number);
+        if (den) tokens.push(Number(whole) + (Number(whole) < 0 ? -num / den : num / den));
+      } else if (t.includes('/')) {
+        const [num, den] = t.split('/').map(Number);
+        if (den) tokens.push(num / den);
+      } else {
+        const val = parseFloat(t);
+        if (isFinite(val)) tokens.push(val);
+      }
+    }
+    return tokens;
+  }
+  function closeEnough(a, b) { return Math.abs(a - b) <= Math.max(0.02, Math.abs(b) * 0.004); }
+  function compareList(got, exp, ordered) {
+    if (got.length !== exp.length) return false;
+    if (ordered) return exp.every((v, i) => closeEnough(got[i], v));
+    const used = new Array(got.length).fill(false);
+    return exp.every(v => { const idx = got.findIndex((g, i) => !used[i] && closeEnough(g, v)); if (idx < 0) return false; used[idx] = true; return true; });
+  }
+  function checkBlankAnswer(q, userRaw) {
+    const raw = String(userRaw || '').trim();
+    if (!raw) return false;
+    if (q.textRe && q.textRe.test(raw)) return true;
+    const got = extractNumbers(raw);
+    if (compareList(got, q.nums, !!q.ordered)) return true;
+    if (q.altNums) return q.altNums.some(alt => compareList(got, alt, !!q.ordered));
+    return false;
+  }
+
+  const cid = id => 'IH2-' + id;
+  let streak = Number(H.LS.get('ih2-streak-' + S.u, 0)) || 0;
+  // mode: 'mc' (Multiple Choice), 'fib' (Fill in the Blank), 'flash' (Flashcards)
+  let state = { view: 'home', mode: 'mc', shuffle: true, session: null };
+
+  function renderMath(el) {
+    if (window.renderMathInElement) {
+      renderMathInElement(el || app, {
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+        throwOnError: false
+      });
+    }
+  }
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function fireConfetti() {
+    const box = document.getElementById('conf'); box.innerHTML = '';
+    const colors = ['#4b4fe0', '#12a05c', '#f5b301', '#e0425f', '#38bdf8'];
+    for (let i = 0; i < 42; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + 'vw'; p.style.background = colors[i % colors.length];
+      p.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; p.style.animationDelay = (Math.random() * 0.3) + 's';
+      box.appendChild(p);
+    }
+    setTimeout(() => { box.innerHTML = ''; }, 3500);
+  }
+  function getStats(qList) {
+    let mastered = 0, learning = 0;
+    qList.forEach(q => { const c = H.Prog.card(cid(q.id)); if (c.l === 'M') mastered++; else if (c.l === 'F' || c.l === 'W') learning++; });
+    return { mastered, learning, total: qList.length };
+  }
+  function getDueQuestions() {
+    const today = H.today();
+    const due = QUESTIONS.filter(q => { const c = H.Prog.card(cid(q.id)); return !c.n || c.n <= today || c.l !== 'M'; });
+    return due.length ? due : QUESTIONS;
+  }
+  function addDays(days) {
+    const d = new Date(Date.now() + days * 864e5);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function updateCardSRS(id, rating) {
+    const prev = H.Prog.card(cid(id)), revs = (prev.r || 0) + 1, today = H.today();
+    let lvl = 'W', next = today;
+    if (rating === 2) { lvl = 'M'; next = addDays(3); }
+    else if (rating === 1) { lvl = prev.l === 'F' ? 'M' : 'F'; next = addDays(1); }
+    H.Prog.setCard(cid(id), { l: lvl, n: next, t: today, i: prev.i || today, r: revs });
+  }
+  function buildSessionItems(rawList) {
+    const list = state.shuffle ? shuffleArr(rawList) : rawList.slice();
+    return list.map(q => {
+      const mixed = shuffleArr(q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans })));
+      return { ...q, mixedOpts: mixed, correctIdx: mixed.findIndex(o => o.isCorrect) };
+    });
+  }
+  function startSession(qList, title) {
+    state.session = {
+      title,
+      items: buildSessionItems(qList),
+      idx: 0,
+      picked: null,
+      submitted: false,
+      userText: '',
+      isOk: false,
+      flipped: false,
+      combo: 0,
+      results: []
+    };
+    state.view = state.mode === 'flash' ? 'flash' : 'quiz';
+    render();
+  }
+  function switchActiveMode(newMode) {
+    state.mode = newMode;
+    if (state.session) {
+      state.session.idx = 0;
+      state.session.picked = null;
+      state.session.submitted = false;
+      state.session.userText = '';
+      state.session.isOk = false;
+      state.session.flipped = false;
+      state.session.results = [];
+      state.view = newMode === 'flash' ? 'flash' : 'quiz';
+    }
+    render();
+  }
+  function pickOption(optIdx) {
+    const s = state.session; if (!s || s.picked !== null) return;
+    s.picked = optIdx;
+    const cur = s.items[s.idx], isOk = optIdx === cur.correctIdx;
+    if (isOk) { s.combo++; streak++; } else { s.combo = 0; streak = 0; }
+    H.LS.set('ih2-streak-' + S.u, streak);
+    updateCardSRS(cur.id, isOk ? 2 : 0);
+    s.results.push({ q: cur, correct: isOk, answerLabel: cur.opts[cur.ans] });
+    render();
+  }
+  function submitBlank(ev) {
+    if (ev) ev.preventDefault();
+    const s = state.session; if (!s || s.submitted) return;
+    const inp = document.getElementById('fibInput');
+    const val = inp ? inp.value.trim() : '';
+    if (!val) return;
+    const cur = s.items[s.idx], ok = checkBlankAnswer(cur, val);
+    s.submitted = true; s.userText = val; s.isOk = ok;
+    if (ok) { s.combo++; streak++; } else { s.combo = 0; streak = 0; }
+    H.LS.set('ih2-streak-' + S.u, streak);
+    updateCardSRS(cur.id, ok ? 2 : 0);
+    s.results.push({ q: cur, correct: ok, userText: val, answerLabel: cur.displayAns });
+    render();
+  }
+  function rateFlash(rating) {
+    const s = state.session, cur = s.items[s.idx];
+    updateCardSRS(cur.id, rating);
+    s.results.push({ q: cur, correct: rating > 0, answerLabel: cur.opts[cur.ans] });
+    nextItem();
+  }
+  function nextItem() {
+    const s = state.session;
+    if (s.idx + 1 < s.items.length) {
+      s.idx++; s.picked = null; s.submitted = false; s.userText = ''; s.isOk = false; s.flipped = false;
+      render();
+    } else {
+      state.view = 'results';
+      if (s.results.filter(r => r.correct).length / s.items.length >= 0.7) fireConfetti();
+      render();
+    }
+  }
+  function renderHome() {
+    const allStats = getStats(QUESTIONS), pct = Math.round((allStats.mastered / allStats.total) * 100), dueCount = getDueQuestions().length;
+    app.innerHTML = H.header() + `
+      <a class="back" href="../ih-section.html">&larr; Back to Inhouse Sets</a>
+      <div class="hero-row">
+        <div>
+          <h1 class="hero">IH 02: <em>MESL Algebra &amp; Plane Geom</em></h1>
+          <p class="sub">All 65 probable problems with worked LaTeX solutions — switch between Multiple Choice, Fill in the Blank, or Flashcards.</p>
+          <p class="sync" style="margin-top:8px">${H.Prog.statusText(H.Prog.status())}</p>
+        </div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><br><span>Mastery</span></div></div></div>
+      </div>
+      <div class="tools">
+        <div class="seg">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" onclick="setMode('mc')">Multiple Choice</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" onclick="setMode('fib')">Fill in the Blank</button>
+          <button class="${state.mode === 'flash' ? 'on' : ''}" onclick="setMode('flash')">Flashcards</button>
+        </div>
+        <div class="toggle ${state.shuffle ? 'on' : ''}" onclick="toggleShuffle()"><i></i> Shuffle Order</div>
+        <span class="chip" style="margin-left:auto">🔥 ${streak} <small>Streak</small></span>
+        <button class="link" onclick="resetProgress()">Reset IH 02</button>
+      </div>
+      <div class="grid">
+        <button class="card dark" onclick="startSmart()">
+          <div class="num">SMART REVIEW</div><h3>Due &amp; Unmastered Queue</h3>
+          <div class="meta"><span>${dueCount} items ready</span><span>All Topics &rarr;</span></div>
+          <div class="bar" style="background:rgba(255,255,255,.15)"><i class="m" style="width:${pct}%"></i></div>
+        </button>
+        <button class="card" onclick="startAll()">
+          <div class="num">FULL SET &bull; #1–65</div><h3>Complete IH 02 Drill</h3>
+          <div class="bar"><i class="m" style="width:${pct}%"></i><i class="l" style="width:${(allStats.learning / allStats.total) * 100}%"></i></div>
+          <div class="meta"><span>All 65 problems</span><span>Start &rarr;</span></div>
+        </button>
+      </div>
+      <div class="sec-title"><h2>Topic Breakdown</h2><span class="sync">Click any deck to begin</span></div>
+      <div class="grid">${DECKS.map(d => {
+        const qs = QUESTIONS.filter(q => q.deck === d.id), st = getStats(qs);
+        return `<button class="card" onclick="startDeck('${d.id}')">
+          <div class="num">${d.num} &bull; #${d.range[0]}–${d.range[1]}</div><h3>${d.title}</h3>
+          <div class="bar"><i class="m" style="width:${(st.mastered / st.total) * 100}%"></i><i class="l" style="width:${(st.learning / st.total) * 100}%"></i></div>
+          <div class="meta"><span>${st.mastered}/${st.total} mastered</span><span>${qs.length} items</span></div>
+        </button>`;
+      }).join('')}</div>`;
+    H.bindHeader();
+  }
+  function renderQuiz() {
+    const s = state.session, cur = s.items[s.idx], isFIB = state.mode === 'fib';
+    const answered = isFIB ? s.submitted : (s.picked !== null);
+    const gPct = (s.results.filter(r => r.correct).length / s.items.length) * 100;
+    const rPct = (s.results.filter(r => !r.correct).length / s.items.length) * 100;
+    const letters = ['A', 'B', 'C', 'D'];
+
+    let bodyHtml = '';
+    if (!isFIB) {
+      bodyHtml = `<div class="opts">${cur.mixedOpts.map((o, idx) => {
+        let cls = 'opt';
+        if (answered) { if (idx === cur.correctIdx) cls += ' ok'; else if (idx === s.picked) cls += ' no'; else cls += ' dim'; }
+        return `<button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickOption(${idx})"><span class="k">${letters[idx]}</span><span>${o.text}</span></button>`;
+      }).join('')}</div>`;
+    } else {
+      bodyHtml = `
+        <form class="fib-box" onsubmit="submitBlank(event)">
+          <div><span class="fib-hint">Format: ${esc(cur.hint)}</span></div>
+          <div class="fib-row">
+            <input class="input ${s.submitted ? (s.isOk ? 'ok' : 'no') : ''}" id="fibInput" type="text" autocomplete="off" placeholder="Type your answer here..." value="${esc(s.userText)}" ${s.submitted ? 'disabled' : ''}>
+            ${!s.submitted ? `<button type="submit" class="btn acc">Check Answer</button>` : ''}
+          </div>
+        </form>
+        ${s.submitted ? `<div class="ans-pill ${s.isOk ? 'ok' : 'no'}">${s.isOk ? '✓ Correct!' : '✕ Incorrect.'} Expected Answer: ${esc(cur.displayAns)}</div>` : ''}`;
+    }
+
+    app.innerHTML = H.header() + `
+      <div class="sbar">
+        <button class="x" onclick="goHome()">&times;</button>
+        <div class="dots"><div class="pb"><i class="g" style="width:${gPct}%"></i><i class="r" style="width:${rPct}%"></i></div><div class="cnt">${s.idx + 1} / ${s.items.length}</div></div>
+        <div class="seg" style="padding:2px">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" style="padding:5px 10px;font-size:12px" onclick="switchActiveMode('mc')">MC</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" style="padding:5px 10px;font-size:12px" onclick="switchActiveMode('fib')">Blank</button>
+        </div>
+        <div class="combo ${s.combo > 1 ? 'pop' : ''}">${s.combo > 1 ? `🔥 ${s.combo}x` : ''}</div>
+      </div>
+      <div class="qcard">
+        <div class="qtag">Problem #${cur.id} &bull; ${esc(s.title)}</div>
+        <div class="qtext">${cur.q}</div>
+        ${bodyHtml}
+        ${answered ? `<div class="hook"><div class="lab">LaTeX Worked Solution</div><div class="line">${cur.sol}</div>${cur.note ? `<div class="note"><strong>Note:</strong> ${cur.note}</div>` : ''}</div>` : ''}
+      </div>
+      ${answered ? `<div class="nextbar"><span class="kbd"><kbd>Enter</kbd> to continue</span><button class="btn acc" id="nextBtn" onclick="nextItem()">${s.idx + 1 < s.items.length ? 'Next Problem &rarr;' : 'Finish Session'}</button></div>` : (!isFIB ? `<div style="margin-top:14px;text-align:right" class="kbd">Press <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd></div>` : '')}`;
+    H.bindHeader(); renderMath(app);
+    if (isFIB) {
+      if (!s.submitted) { const inp = document.getElementById('fibInput'); if (inp) inp.focus(); }
+      else { const nb = document.getElementById('nextBtn'); if (nb) nb.focus(); }
+    }
+  }
+  function renderFlash() {
+    const s = state.session, cur = s.items[s.idx], pct = ((s.idx + 1) / s.items.length) * 100;
+    app.innerHTML = H.header() + `
+      <div class="sbar"><button class="x" onclick="goHome()">&times;</button><div class="dots"><div class="pb"><i class="g" style="width:${pct}%"></i></div><div class="cnt">${s.idx + 1} / ${s.items.length}</div></div></div>
+      <div class="flip ${s.flipped ? 'on' : ''}" onclick="toggleFlip()"><div class="in">
+        <div class="face"><div class="qtag">Flashcard &bull; Problem #${cur.id}</div><div class="qtext" style="margin-bottom:0">${cur.q}</div><div class="hint">Click card or press Space to reveal</div></div>
+        <div class="face back"><div class="qtag">Answer &amp; Solution &bull; #${cur.id}</div><div class="big-ans"><span>${cur.opts[cur.ans]}</span></div><div class="hook" style="margin-top:6px"><div class="lab">LaTeX Solution</div><div class="line">${cur.sol}</div>${cur.note ? `<div class="note"><strong>Note:</strong> ${cur.note}</div>` : ''}</div></div>
+      </div></div>
+      ${s.flipped ? `<div class="feel"><span>Rate recall:</span><button onclick="rateFlash(0)">Again</button><button onclick="rateFlash(1)">Good</button><button class="on" onclick="rateFlash(2)">Mastered</button></div>` : ''}`;
+    H.bindHeader(); renderMath(app);
+  }
+  function renderResults() {
+    const s = state.session, total = s.results.length, ok = s.results.filter(r => r.correct).length, pct = Math.round((ok / total) * 100), missed = s.results.filter(r => !r.correct);
+    app.innerHTML = H.header() + `
+      <div class="qcard res">
+        <div class="qtag">Session Complete</div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><br><span>${ok} / ${total}</span></div></div></div>
+        <h2>${pct >= 80 ? 'Solid Board Exam Form!' : pct >= 50 ? 'Good Progress — Keep Drilling!' : 'Review the Solutions & Retry'}</h2>
+        <p class="sub" style="margin:0 auto">${esc(s.title)}</p>
+        <div class="row"><button class="btn ghost" onclick="goHome()">Back to Decks</button>${missed.length ? `<button class="btn acc" onclick="retryMissed()">Drill Missed (${missed.length})</button>` : ''}<button class="btn" onclick="restartSession()">Restart Set</button></div>
+        ${missed.length ? `<div class="miss"><h3 style="font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin-bottom:4px">Review Missed Items (${missed.length})</h3>${missed.map(m => `<div><div style="font-weight:700;margin-bottom:4px">#${m.q.id}. ${m.q.q}</div><div>${m.userText ? `Your input: <span style="color:var(--bad)">${esc(m.userText)}</span> &bull; ` : ''}Expected: <b>${m.answerLabel}</b></div></div>`).join('')}</div>` : `<p style="color:var(--good);font-weight:700;margin-top:12px">Flawless run!</p>`}
+      </div>`;
+    H.bindHeader(); renderMath(app);
+  }
+  function render() { if (state.view === 'home') return renderHome(); if (state.view === 'quiz') return renderQuiz(); if (state.view === 'flash') return renderFlash(); if (state.view === 'results') return renderResults(); }
+  window.goHome = () => { state.view = 'home'; state.session = null; render(); };
+  window.setMode = m => { state.mode = m; render(); };
+  window.switchActiveMode = switchActiveMode;
+  window.toggleShuffle = () => { state.shuffle = !state.shuffle; render(); };
+  window.toggleFlip = () => { if (state.session) { state.session.flipped = !state.session.flipped; render(); } };
+  window.pickOption = pickOption; window.submitBlank = submitBlank; window.rateFlash = rateFlash; window.nextItem = nextItem;
+  window.startDeck = deckId => { const d = DECKS.find(x => x.id === deckId); startSession(QUESTIONS.filter(q => q.deck === deckId), `${d.num}: ${d.title}`); };
+  window.startSmart = () => startSession(getDueQuestions(), 'Smart Review Queue');
+  window.startAll = () => startSession(QUESTIONS, 'Complete IH 02 Set (#1–65)');
+  window.retryMissed = () => startSession(state.session.results.filter(r => !r.correct).map(r => r.q), 'Missed Items Review');
+  window.restartSession = () => startSession(state.session.items.map(i => QUESTIONS.find(q => q.id === i.id)), state.session.title);
+  window.resetProgress = () => { if (confirm('Reset all mastery and streak data for IH 02?')) { QUESTIONS.forEach(q => H.Prog.setCard(cid(q.id), { l: null, n: null, t: null, i: null, r: null })); streak = 0; H.LS.set('ih2-streak-' + S.u, 0); H.toast('IH 02 progress reset'); render(); } };
+  document.addEventListener('keydown', e => {
+    if (state.view === 'quiz' && state.session && state.mode === 'mc') {
+      const k = e.key.toLowerCase(), map = { '1': 0, a: 0, '2': 1, b: 1, '3': 2, c: 2, '4': 3, d: 3 };
+      if (state.session.picked === null && k in map) pickOption(map[k]);
+      else if (state.session.picked !== null && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nextItem(); }
+    } else if (state.view === 'quiz' && state.session && state.mode === 'fib' && state.session.submitted && e.key === 'Enter') {
+      e.preventDefault(); nextItem();
+    } else if (state.view === 'flash' && state.session && e.key === ' ') {
+      e.preventDefault(); toggleFlip();
+    }
+  });
+  H.Prog.pull().then(changed => { if (changed && state.view === 'home') render(); });
+  render();
+})();
+</script>
+</body>
+</html>
