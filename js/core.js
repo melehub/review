@@ -57,6 +57,10 @@
     }
     const u = String(p.username || '').toLowerCase();
     if (LS.get('hub-local-token-' + u) !== p.token) return { ok: false, error: 'auth' };
+    if (action === 'section_unlock') {
+      if (!p.sectionPassword) return { ok: false, error: 'bad_section_pass' };
+      return { ok: true, sectionGrant: 'preview-grant-' + rnd() };
+    }
     if (action === 'progress_get') return { ok: true, data: LS.get('hub-local-doc-' + u, emptyDoc()) };
     if (action === 'progress_set') {
       LS.set('hub-local-doc-' + u, mergeDoc(LS.get('hub-local-doc-' + u, emptyDoc()), p.data || {})); return { ok: true };
@@ -106,7 +110,7 @@
   /* ---------- session ---------- */
   const session = () => LS.get(SKEY, null);
   function setSession(username, token) { LS.set(SKEY, { u: username, t: token }); }
-  function goHome() { location.replace('index.html'); }
+  function goHome() { location.replace(location.pathname.includes('/quizzes/') ? '../index.html' : 'index.html'); }
   function signOut() {
     const s = session();
     if (s) api('logout', { username: s.u, token: s.t });
@@ -230,8 +234,9 @@
   /* ---------- header ---------- */
   function header() {
     const s = session();
-    return `<header class="top"><a class="brand" href="index.html"><div class="logo">${esc((C.SITE_NAME || 'ME').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</div><b>${esc(C.SITE_NAME || 'Review Hub')}</b></a>
-      <div class="chips">${s ? `<span class="chip">👤 ${esc(s.u)}</span><button class="chip" id="signout">Sign out</button>` : ''}</div></header>`;
+    const prefix = location.pathname.includes('/quizzes/') ? '../' : '';
+    return `<header class="top"><a class="brand" href="${prefix}index.html"><div class="logo">${esc((C.SITE_NAME || 'ME').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</div><b>${esc(C.SITE_NAME || 'Review Hub')}</b></a>
+      <div class="chips">${s ? `<a class="chip" href="${prefix}ih-section.html" title="Inhouse Protected Sets">🔒 IH Sets</a><span class="chip">👤 ${esc(s.u)}</span><button class="chip" id="signout">Sign out</button>` : ''}</div></header>`;
   }
   function bindHeader() { const b = document.getElementById('signout'); if (b) b.onclick = signOut; }
   function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
