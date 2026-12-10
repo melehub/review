@@ -135,6 +135,8 @@ svg text.r{fill:var(--bad);font-weight:700}
 <body>
 <div class="wrap" id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
 <script>
 /* ---------- authoring helpers (used by the data files) ---------- */
 window.LIB=[];window.SVGS={};
@@ -159,11 +161,36 @@ try{const x=localStorage.getItem(KEY);if(x)S=Object.assign(S,JSON.parse(x))}catc
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const strip=h=>String(h).replace(/<[^>]+>/g,' ').replace(/&[a-z]+;/g,' ');
-const key=(ci,ti)=>LIB[ci].id+'.'+ti;
-const isRead=(ci,ti)=>!!S.read[key(ci,ti)];
+/* ---- progress: stored in the user's account (Hub.Store) when signed in, in this browser otherwise ----
+   Each lesson is one entry in the account document:  LIB-<chapter>-<title-slug> = {l:'M', u:time}
+   (no 'n' date, so formula stats and the class board ignore it). Slugs keep progress safe if lessons are re-ordered. */
+const hub=window.Hub||null, sess=hub&&hub.session();
+const slug=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24);
+const key=(ci,ti)=>'LIB-'+LIB[ci].id+'-'+slug(LIB[ci].topics[ti].t);
+const isRead=(ci,ti)=>sess?hub.Store.card(key(ci,ti)).l==='M':!!S.read[key(ci,ti)];
+function setRead(ci,ti,v){
+  const k=key(ci,ti);
+  if(sess)hub.Store.setCard(k,{l:v?'M':null});
+  else{S.read[k]=v;save()}
+}
 const chRead=ci=>LIB[ci].topics.filter((t,i)=>isRead(ci,i)).length;
 const total=LIB.reduce((a,c)=>a+c.topics.length,0);
-const doneAll=()=>Object.keys(S.read).filter(k=>S.read[k]).length;
+const doneAll=()=>LIB.reduce((a,c,ci)=>a+chRead(ci),0);
+if(hub)hub.LS.set('hub-lib-total',total);
+let keepScroll=false;const toTop=()=>{if(!keepScroll)window.scrollTo(0,0)};
+/* one-time moves: (1) old index-based browser keys -> slug keys, (2) browser marks -> account */
+(function(){
+  Object.keys(S.read).forEach(k=>{const m=k.match(/^([a-z]+)\.(\d+)$/);if(!m)return;
+    const ci=LIB.findIndex(c=>c.id===m[1]);if(ci>=0&&LIB[ci].topics[+m[2]]&&S.read[k])S.read[key(ci,+m[2])]=true;delete S.read[k]});
+  save();
+})();
+function migrateToAccount(){
+  if(!sess)return;
+  S.moved=S.moved||{};if(S.moved[sess.u])return;
+  LIB.forEach((c,ci)=>c.topics.forEach((t,ti)=>{const k=key(ci,ti);
+    if(S.read[k]&&!hub.Store.card(k).u)hub.Store.setCard(k,{l:'M'})}));
+  S.moved[sess.u]=1;save();
+}
 
 /* search index */
 const IDX=[];LIB.forEach((c,ci)=>c.topics.forEach((t,ti)=>{
@@ -191,7 +218,7 @@ function block(b){
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1900)}
 function top(){
   return `<header class="top"><a class="brand" href="#/"><div class="logo">ME</div><b>Machine Design Library</b></a>
-  <div class="chips"><div class="chip">📖 ${doneAll()} <small>of ${total} topics studied</small></div><a class="chip" href="index.html">← Review Hub</a></div></header>`;
+  <div class="chips"><div class="chip">📖 ${doneAll()} <small>of ${total} topics studied</small></div>${sess?'<span class="chip" id="syncStatus"></span>':'<a class="chip" href="index.html" title="Sign in on the hub to save your progress to your account">Sign in to sync</a>'}<a class="chip" href="index.html">← Review Hub</a></div></header>`;
 }
 /* ---------- views ---------- */
 function home(q){
@@ -227,7 +254,7 @@ function chapter(ci){
   app.innerHTML=top()+`<div class="crumb"><a href="#/">Library</a><span>›</span><span>${esc(c.n)}</span></div>
   <h1 class="hero" style="font-size:clamp(28px,5vw,40px)">${esc(c.n)}</h1><p class="sub" style="margin-bottom:20px">${esc(c.d)}</p>
   <div class="tlist">${c.topics.map((t,ti)=>`<a href="#/c/${c.id}/${ti}" class="${isRead(ci,ti)?'rd':''}"><div class="n">${isRead(ci,ti)?'✓':ti+1}</div><div><b>${esc(t.t)}</b><span>${esc(t.s||'')}</span></div></a>`).join('')}</div>`;
-  window.scrollTo(0,0);
+  toTop();
 }
 function topic(ci,ti){
   const c=LIB[ci],t=c.topics[ti],rd=isRead(ci,ti);
@@ -243,10 +270,10 @@ function topic(ci,ti){
   <a class="btn" ${next?`href="${next}"`:'disabled'}>Next →</a></div></article></div>`;
   document.getElementById('st').onclick=()=>document.getElementById('side').classList.toggle('open');
   document.getElementById('mark').onclick=()=>{
-    const k=key(ci,ti);S.read[k]=!S.read[k];save();
-    if(S.read[k]){toast('Nice — lesson marked as studied');if(next){setTimeout(()=>{location.hash=next},450);return}}
-    topic(ci,ti);window.scrollTo(0,0)};
-  window.scrollTo(0,0);
+    const nv=!isRead(ci,ti);setRead(ci,ti,nv);
+    if(nv){toast('Nice — lesson marked as studied');if(next){setTimeout(()=>{location.hash=next},450);return}}
+    topic(ci,ti);toTop()};
+  toTop();
 }
 function route(){
   const h=location.hash.replace(/^#\/?/,'').split('/');
@@ -258,8 +285,19 @@ function route(){
   }
   home();
 }
-window.addEventListener('hashchange',route);
-route();
+function render(){
+  route();
+  const el=document.getElementById('syncStatus');
+  if(el&&hub)el.textContent=hub.Prog.statusText(hub.Prog.status());
+}
+window.addEventListener('hashchange',render);
+if(sess){
+  hub.Prog.load();render();
+  hub.Prog.pull().then(ok=>{
+    if(!ok)return;migrateToAccount();
+    const y=window.scrollY;keepScroll=true;render();keepScroll=false;window.scrollTo(0,y);
+  });
+}else render();
 })();
 </script>
 </body>

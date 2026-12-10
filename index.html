@@ -65,8 +65,13 @@ function dash(){
   H.Prog.onStatus(()=>{});
   Promise.all([H.Prog.pull(),H.Shared.load()]).then(r=>{if(r[0]||r[1])render()});
 }
+function libProgress(){
+  const total=H.LS.get('hub-lib-total',76),d=H.Prog.doc().c||{};
+  const done=Object.keys(d).filter(k=>k.indexOf('LIB-')===0&&d[k].l==='M').length;
+  return{done,total,pct:total?Math.min(100,done/total*100):0};
+}
 function render(){
-  const s=H.session(),all=H.stats();
+  const s=H.session(),all=H.stats(),lib=libProgress();
   app.innerHTML=H.header()+`
   <div class="hero-row"><div><h1 class="hero">Hi, <em>${esc(s.u)}</em>.<br>What are we reviewing?</h1>
   <p class="sub">Pick a subject for its quizzes, terms and materials — or drill your formulas.</p>
@@ -78,7 +83,8 @@ function render(){
     <a class="card dark" href="formulas.html"><div class="num">FORMULAS</div><h3>Formula tracker &amp; memorizer</h3>
       <div class="bar" style="background:rgba(255,255,255,.18)"><i class="m" style="width:${all.pm}%"></i><i class="l" style="width:${all.pl}%"></i></div>
       <div class="meta"><span>${all.m} of ${all.n} memorized</span><span>Practice →</span></div></a>
-    <a class="card" href="library.html"><div class="num">LIBRARY</div><h3>Machine Design library</h3><p>Lessons on every topic in your Machine Design notes — materials to machine shop — with formulas, diagrams and memory tricks.</p><div class="meta"><span>11 chapters · 76 lessons</span><span>Study →</span></div></a>
+    <a class="card" href="library.html"><div class="num">LIBRARY</div><h3>Machine Design library</h3><p>Lessons on every topic in your Machine Design notes — materials to machine shop — with formulas, diagrams and memory tricks.</p>
+      <div class="bar"><i class="m" style="width:${lib.pct}%"></i></div><div class="meta"><span>${lib.done} of ${lib.total} lessons studied</span><span>Study →</span></div></a>
   </div>`;
   H.bindHeader();
   const el=document.getElementById('syncStatus');if(el)el.textContent=H.Prog.statusText(H.Prog.status());
