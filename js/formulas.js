@@ -7,22 +7,19 @@ const DB=window.FDB, T=DB.topics;
 const SUBJ_NAMES={MD:'Machine Design',PPE:'Power Plant Eng.',IPE:'Industrial Plant Eng.',Mathematics:'Mathematics',Thermodynamics:'Thermodynamics',Other:'Other'};
 const CODES=Object.keys(SUBJ_NAMES);
 const DAYS={again:1,hard:2,good:4,easy:10,know:30};
-const PACK={M:'MD',P:'PPE',I:'IPE'};
 const pad=n=>String(n).padStart(4,'0');
 const today=()=>H.today();
 function addDays(d,n){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);const p=x=>String(x).padStart(2,'0');return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())}
 
-/* ---------- images (lazy packs) ---------- */
-const imgs={}, loading={};
-window.FImg={put(o){Object.assign(imgs,o);hydrate()}};
-function need(i){const L=DB.pk[i];if(!L||imgs[i]||loading[L])return;loading[L]=1;const s=document.createElement('script');s.src='data/fimg-'+PACK[L]+'.js';s.onerror=()=>{delete loading[L]};document.head.appendChild(s)}
-function hydrate(){document.querySelectorAll('img.fi[data-i]').forEach(el=>{const i=el.dataset.i;if(imgs[i]){el.src='data:image/png;base64,'+imgs[i];el.removeAttribute('data-i')}else need(i)})}
+/* ---------- LaTeX rendering ---------- */
 function tex(){document.querySelectorAll('.tex[data-tex]').forEach(el=>{const t=el.dataset.tex;el.removeAttribute('data-tex');if(window.katex){try{katex.render(t,el,{throwOnError:true,displayMode:true});return}catch(e){}}el.textContent=t;el.classList.add('plain')})}
+const FT=window.FTEX||{};
 function body2(c){ // the "answer" side of a card
   if(c.custom)return `<div class="tex" data-tex="${esc(c.eq)}"></div>${c.vars?`<div class="vars">${esc(c.vars)}</div>`:''}${c.notes?`<div class="vars">${esc(c.notes)}</div>`:''}`;
-  return c.imgs.map(i=>{need(i);return `<div class="fiw"><img class="fi" data-i="${i}" alt="formula" style="width:${Math.round(DB.iw[i]*1.5)}px"></div>`}).join('')+(c.consts?`<div class="vars">${esc(c.consts)}</div>`:'');
+  const t=FT[c.id]||[];
+  return t.map(x=>`<div class="tex" data-tex="${esc(x)}"></div>`).join('')+(c.consts?`<div class="vars">${esc(c.consts)}</div>`:'');
 }
-const after=()=>{hydrate();tex()};
+const after=()=>{tex()};
 
 /* ---------- card model (fixed order: original tracker order, then shared formulas) ---------- */
 const BASE=DB.cards.map((r,k)=>{const subj=T[r[0]][0];return{id:subj+'-'+pad(r[4]),subj,tk:String(r[0]),tname:T[r[0]][1],name:r[1],imgs:r[2],consts:r[3],custom:false,ord:k}});
@@ -37,7 +34,7 @@ const pill=l=>`<span class="pill ${l}">${LN[l]}</span>`;
 
 /* ---------- state ---------- */
 const qs=new URLSearchParams(location.search);
-const st={tab:'today',subj:'all',topic:'all',flip:false,cur:null,q:null,total:0,done:0,lib:{q:'',subj:'all',topic:'all',lv:'all',n:40,open:null},edit:null};
+const st={practice:null,tally:{again:0,hard:0,good:0,easy:0},last:null,tab:'today',subj:'all',topic:'all',flip:false,cur:null,q:null,total:0,done:0,lib:{q:'',subj:'all',topic:'all',lv:'all',n:40,open:null},edit:null};
 const site=qs.get('site')||qs.get('subject');
 if(site&&/^(MESL|PIPE|MDSP)$/.test(site))st.subj='g:'+site;
 if(qs.get('topic')!==null&&T[+qs.get('topic')]){st.topic=qs.get('topic');st.subj=T[+st.topic][0]}
@@ -81,59 +78,98 @@ function topicOpts(subj,sel){return opts([['all','All topics'],...topicList(subj
 function go(){({today:tabToday,library,progress,add})[st.tab]();after()}
 
 /* ---------- today: flip cards ---------- */
+const RL=[['again','Again','r-again'],['hard','Hard','r-hard'],['good','Good','r-good'],['easy','Easy','r-easy']];
+function startQ(){
+  st.done=0;st.tally={again:0,hard:0,good:0,easy:0};st.last=null;
+  if(st.practice){const m={};all().forEach(c=>m[c.id]=c);st.q=st.practice.map(i=>m[i]).filter(Boolean)}
+  else{ensureNew();st.q=queue()}
+  st.total=st.q.length;
+}
 function tabToday(){
-  if(!st.q){ensureNew();st.q=queue();st.total=st.q.length;st.done=0}
-  const q=st.q;
-  let b=`<details class="panel focus"><summary>Focus &amp; daily settings</summary>
-    <div class="frow" style="margin-top:12px"><select class="input" id="fs">${subjOpts(st.subj)}</select><select class="input" id="ft">${topicOpts(st.subj,st.topic)}</select></div>
-    <div class="frow" style="margin-top:10px;align-items:center"><label class="chk">New formulas per day <input class="input mini" type="number" id="fn" min="0" max="200" value="${newPer()}"></label></div>
-    <p class="sub" style="font-size:13px;margin-top:8px">New formulas are always introduced in order, starting from the first one you haven’t studied.</p>
-    <div class="frow" style="margin-top:10px"><button class="btn ghost sm" id="more">+ 10 more new</button><button class="btn ghost sm" id="know">I already know everything in this focus</button></div></details>`;
+  if(!st.q)startQ();
+  const q=st.q,t=today(),s=H.stats();
+  const chip=(v,l)=>`<button class="chip fchip ${st.subj===v&&st.topic==='all'?'on':''}" data-sv="${v}">${l}</button>`;
+  let b=st.practice?`<div class="banner">Practice mode · ${st.total} formulas in order <button class="btn sm ghost" id="exitp">Exit</button></div>`:
+   `<div class="fchips">${chip('all','All')}${chip('g:MESL','MESL')}${chip('g:PIPE','PIPE')}${chip('g:MDSP','MDSP')}</div>
+    <div class="frow" style="margin-top:10px;align-items:center"><select class="input" id="ft" style="min-width:0">${topicOpts(st.subj,st.topic)}</select><button class="btn ghost sm" id="gear" title="Daily settings">⚙ Settings</button></div>
+    <div class="panel hidden" id="sett" style="margin-top:10px">
+      <div class="frow" style="align-items:center"><label class="chk">New formulas per day <input class="input mini" type="number" id="fn" min="0" max="200" value="${newPer()}"></label></div>
+      <p class="sub" style="font-size:13px;margin-top:8px">New formulas always come in order, starting from the first one you haven’t studied.</p>
+      <div class="frow" style="margin-top:10px"><button class="btn ghost sm" id="more">+ 10 more new</button><button class="btn ghost sm" id="know">I already know everything in this focus</button></div></div>`;
   if(!q.length){
-    b+=`<div class="empty"><h3 class="serif" style="font-size:22px">All caught up 🎉</h3><p class="sub" style="margin:8px auto 14px">${st.done?`You reviewed ${st.done} card${st.done===1?'':'s'}. `:''}Nothing is due in this focus.</p><button class="btn acc" id="more2">Study 10 more</button></div>`;
+    const tl=st.tally||{again:0,hard:0,good:0,easy:0},n=st.done;
+    const row=(k,l)=>`<div class="srow"><span>${l}</span><div class="bar"><i class="${k==='again'?'w':k==='hard'?'a':k==='good'?'f':'m'}" style="width:${n?tl[k]/n*100:0}%"></i></div><b>${tl[k]}</b></div>`;
+    b+=`<div class="done"><div class="big">${n?'🎉':'✅'}</div><h3 class="serif" style="font-size:24px">${n?'Session complete':'All caught up'}</h3>
+      <p class="sub" style="margin:6px auto 14px">${n?`You reviewed ${n} formula${n===1?'':'s'}.`:'Nothing is due in this focus right now.'}</p>
+      ${n?`<div class="srows">${RL.map(([k,l])=>row(k,l)).join('')}</div>`:''}
+      <div class="frow" style="justify-content:center;margin-top:14px">${st.last?'<button class="btn ghost" id="undo">↩ Undo last</button>':''}<button class="btn acc" id="more2">${st.practice?'Back to daily review':'Study 10 more'}</button><button class="btn ghost" id="toprog">See progress</button></div></div>`;
   }else{
     const c=q[0];st.cur=c;
     const pos=st.total-q.length+1;
-    b+=`<div class="prog"><span>Card ${Math.min(pos,st.total)} of ${st.total}</span><div class="pb"><i style="width:${(st.total-q.length)/st.total*100}%"></i></div></div>
-    <div class="fl ${st.flip?'on':''}" id="fl"><div class="in">
-      <div class="face"><div class="rtop"><span class="qtag">${esc(SUBJ_NAMES[c.subj]||c.subj)} · ${esc(c.tname)}</span>${pill(lvl(c.id))}</div><h2 class="rname">${esc(c.name)}</h2><div class="hint">Tap to flip</div></div>
-      <div class="face back"><div class="rtop"><span class="qtag">${esc(c.name)}</span></div>${body2(c)}<div class="hint">Tap to flip back</div></div></div></div>
-    <div class="rate ${st.flip?'':'dis'}">${[['again','Again'],['hard','Hard'],['good','Good'],['easy','Easy']].map(([k,l])=>`<button data-k="${k}" class="r-${k}" ${st.flip?'':'disabled'}><b>${l}</b><span>${DAYS[k]===1?'1 day':DAYS[k]+' days'}</span></button>`).join('')}</div>
-    <p class="kbd" style="text-align:center;margin-top:8px">Keys: <kbd>Space</kbd> flip · <kbd>1</kbd>–<kbd>4</kbd> rate</p>`;
+    b+=`<div class="prog"><span>${Math.min(pos,st.total)} / ${st.total}</span><div class="pb"><i style="width:${(st.total-q.length)/st.total*100}%"></i></div>${st.last?'<button class="undo" id="undo" title="Undo last rating">↩ Undo</button>':''}</div>
+    <div class="fl enter ${st.flip?'on':''}" id="fl"><div class="in">
+      <div class="face"><div class="rtop"><span class="qtag">${esc(SUBJ_NAMES[c.subj]||c.subj)} · ${esc(c.tname)}</span>${pill(lvl(c.id))}</div><h2 class="rname">${esc(c.name)}</h2><div class="hint">Try to recall it, then tap to flip</div></div>
+      <div class="face back"><div class="rtop"><span class="qtag">${esc(c.name)}</span></div>${body2(c)}<div class="hint">Tap the card to flip back</div></div></div></div>
+    <div class="actbar">${st.flip?`<div class="rate">${RL.map(([k,l,cl])=>`<button data-k="${k}" class="${cl}"><b>${l}</b><span>${DAYS[k]===1?'1 day':DAYS[k]+' days'}</span></button>`).join('')}</div>`:`<button class="flipbtn" id="flipbtn">Flip card <kbd>Space</kbd></button>`}</div>`;
   }
   shell(b);
   const $=id=>document.getElementById(id);
   const reset=()=>{st.q=null;st.cur=null;st.flip=false;go()};
-  $('fs').onchange=e=>{st.subj=e.target.value;st.topic='all';reset()};$('ft').onchange=e=>{st.topic=e.target.value;reset()};
-  $('fn').onchange=e=>{S.setSettings({n:Math.max(0,Math.min(200,+e.target.value||0))});reset()};
-  const more=()=>{const t=today(),pool=all().filter(inFocus).filter(c=>!S.card(c.id).n).slice(0,10);if(!pool.length)return H.toast('No new formulas left in this focus');pool.forEach(c=>S.setCard(c.id,{n:t,i:t,l:'W',r:0}));reset()};
-  $('more').onclick=more;const m2=$('more2');if(m2)m2.onclick=more;
-  $('know').onclick=()=>{const pool=all().filter(inFocus).filter(c=>!S.card(c.id).n);if(!pool.length)return H.toast('Nothing new left in this focus');if(!confirm(`Mark ${pool.length} unseen formulas as known? They come back in 30 days.`))return;const t=today();pool.forEach(c=>S.setCard(c.id,{l:'M',n:addDays(t,30),t,i:t,r:1}));H.toast(pool.length+' marked as known');reset()};
-  const fl=$('fl');if(fl)fl.onclick=e=>{if(e.target.classList.contains('fi'))return;flip()};
+  document.querySelectorAll('.fchip').forEach(x=>x.onclick=()=>{st.subj=x.dataset.sv;st.topic='all';reset()});
+  if($('ft'))$('ft').onchange=e=>{st.topic=e.target.value;reset()};
+  if($('gear'))$('gear').onclick=()=>$('sett').classList.toggle('hidden');
+  if($('fn'))$('fn').onchange=e=>{S.setSettings({n:Math.max(0,Math.min(200,+e.target.value||0))});reset()};
+  const more=()=>{if(st.practice){st.practice=null;return reset()}const t=today(),pool=all().filter(inFocus).filter(c=>!S.card(c.id).n).slice(0,10);if(!pool.length)return H.toast('No new formulas left in this focus');pool.forEach(c=>S.setCard(c.id,{n:t,i:t,l:'W',r:0}));reset()};
+  if($('more'))$('more').onclick=more;if($('more2'))$('more2').onclick=more;
+  if($('exitp'))$('exitp').onclick=()=>{st.practice=null;reset()};
+  if($('toprog'))$('toprog').onclick=()=>{st.tab='progress';go()};
+  if($('know'))$('know').onclick=()=>{const pool=all().filter(inFocus).filter(c=>!S.card(c.id).n);if(!pool.length)return H.toast('Nothing new left in this focus');if(!confirm(`Mark ${pool.length} unseen formulas as known? They come back in 30 days.`))return;const t=today();pool.forEach(c=>S.setCard(c.id,{l:'M',n:addDays(t,30),t,i:t,r:1}));H.toast(pool.length+' marked as known');reset()};
+  if($('undo'))$('undo').onclick=undo;
+  const fl=$('fl');if(fl)fl.onclick=e=>{flip()};
+  if($('flipbtn'))$('flipbtn').onclick=flip;
   document.querySelectorAll('.rate button').forEach(x=>x.onclick=()=>doRate(x.dataset.k));
+  // swipe: after flipping, drag left = Again, right = Good
+  if(fl){let x0=null,y0=0;fl.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+    fl.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=Math.abs(e.changedTouches[0].clientY-y0);x0=null;if(Math.abs(dx)>90&&dy<60){if(!st.flip)flip();else doRate(dx>0?'good':'again')}},{passive:true})}
 }
-function flip(){const fl=document.getElementById('fl');if(!fl)return;st.flip=!st.flip;fl.classList.toggle('on',st.flip);document.querySelectorAll('.rate button').forEach(x=>x.disabled=!st.flip);document.querySelector('.rate').classList.toggle('dis',!st.flip)}
-function doRate(k){if(!st.cur||!st.flip)return;rate(st.cur.id,k);st.q.shift();st.cur=null;st.flip=false;go();window.scrollTo({top:0})}
+function flip(){st.flip=!st.flip;const fl=document.getElementById('fl');if(!fl)return;fl.classList.remove('enter');
+  if(st.flip){fl.classList.add('on');document.querySelector('.actbar').innerHTML=`<div class="rate">${RL.map(([k,l,cl])=>`<button data-k="${k}" class="${cl}"><b>${l}</b><span>${DAYS[k]===1?'1 day':DAYS[k]+' days'}</span></button>`).join('')}</div>`;
+    document.querySelectorAll('.rate button').forEach(x=>x.onclick=()=>doRate(x.dataset.k))}
+  else{fl.classList.remove('on');document.querySelector('.actbar').innerHTML='<button class="flipbtn" id="flipbtn">Flip card <kbd>Space</kbd></button>';document.getElementById('flipbtn').onclick=flip}}
+function doRate(k){
+  if(!st.cur||!st.flip)return;
+  const c=st.cur,e=S.card(c.id);st.last={c,k,prev:{l:e.l||null,n:e.n||null,t:e.t||null,r:e.r||0}};
+  rate(c.id,k);st.tally[k]++;st.q.shift();st.cur=null;st.flip=false;
+  if(navigator.vibrate)try{navigator.vibrate(8)}catch(x){}
+  const fl=document.getElementById('fl');
+  if(fl){fl.classList.add(k==='again'||k==='hard'?'out-l':'out-r');setTimeout(()=>{go();window.scrollTo({top:0})},190)}else{go()}
+}
+function undo(){
+  const L=st.last;if(!L)return;S.setCard(L.c.id,{l:L.prev.l,n:L.prev.n,t:L.prev.t,r:L.prev.r});
+  st.q.unshift(L.c);st.done--;st.tally[L.k]--;st.last=null;st.cur=null;st.flip=false;go();
+}
 document.addEventListener('keydown',e=>{
   if(st.tab!=='today'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;
   if(e.key===' '){e.preventDefault();if(st.cur)flip()}
   else if(st.flip&&'1234'.includes(e.key)&&e.key.length===1)doRate(['again','hard','good','easy'][+e.key-1]);
+  else if((e.key==='u'||e.key==='z')&&st.last)undo();
 });
 
 /* ---------- library ---------- */
 function library(){
   const L=st.lib,q=L.q.trim().toLowerCase();
-  const list=all().filter(c=>(L.subj==='all'||(L.subj.startsWith('g:')?H.SITE[c.subj]===L.subj.slice(2):c.subj===L.subj))&&(L.topic==='all'||c.tk===String(L.topic))&&(L.lv==='all'||lvl(c.id)===L.lv)&&(!q||(c.name+' '+c.tname+' '+(c.consts||'')+' '+(c.eq||'')).toLowerCase().includes(q)));
+  const list=all().filter(c=>(L.subj==='all'||(L.subj.startsWith('g:')?H.SITE[c.subj]===L.subj.slice(2):c.subj===L.subj))&&(L.topic==='all'||c.tk===String(L.topic))&&(L.lv==='all'||lvl(c.id)===L.lv)&&(!q||(c.name+' '+c.tname+' '+(c.consts||'')+' '+(c.eq||'')+' '+((FT[c.id]||[]).join(' '))).toLowerCase().includes(q)));
   const shown=list.slice(0,L.n);
   shell(`<div class="tools"><input class="input search" id="lq" placeholder="Search formulas…" value="${esc(L.q)}"><select class="input" id="ls">${subjOpts(L.subj)}</select><select class="input" id="lt">${topicOpts(L.subj,L.topic)}</select>
     <select class="input" id="ll">${opts([['all','Any level'],['N','New'],['W','Weak'],['F','Familiar'],['M','Mastered']],L.lv)}</select></div>
-    <p class="sync" style="margin-bottom:10px">${list.length} formula${list.length===1?'':'s'}</p>
+    <div class="frow" style="justify-content:space-between;align-items:center;margin:4px 0 12px"><span class="sync">${list.length} formula${list.length===1?'':'s'}</span>${list.length?'<button class="btn sm acc" id="prac">▶ Practice these</button>':''}</div>
     <div class="list">${shown.map(lib1).join('')||'<div class="empty">Nothing matches.</div>'}</div>
     ${list.length>shown.length?`<div style="text-align:center;margin-top:16px"><button class="btn ghost" id="lmore">Show more (${list.length-shown.length})</button></div>`:''}`);
   const $=id=>document.getElementById(id);
   let tm;$('lq').oninput=e=>{L.q=e.target.value;clearTimeout(tm);tm=setTimeout(()=>{L.n=40;library();after();const i=$('lq');i.focus();i.setSelectionRange(L.q.length,L.q.length)},250)};
   $('ls').onchange=e=>{L.subj=e.target.value;L.topic='all';L.n=40;go()};$('lt').onchange=e=>{L.topic=e.target.value;L.n=40;go()};$('ll').onchange=e=>{L.lv=e.target.value;L.n=40;go()};
   const m=$('lmore');if(m)m.onclick=()=>{L.n+=40;go()};
+  const pr=$('prac');if(pr)pr.onclick=()=>{st.practice=list.map(c=>c.id);st.q=null;st.tab='today';go()};
   document.querySelectorAll('.fcard[data-id]').forEach(el=>{
     const id=el.dataset.id;
     el.querySelector('.fh').onclick=()=>{L.open=L.open===id?null:id;go()};
@@ -210,11 +246,6 @@ function add(){
   if(x){$('cn').onclick=()=>{st.edit=null;st.tab='library';go()};
     $('dl').onclick=async()=>{if(!confirm('Delete this formula for everyone?'))return;const r=await SH.del(id);if(!r.ok)return H.toast('Couldn’t delete');H.toast('Deleted');st.edit=null;st.q=null;st.tab='library';go()}}
 }
-
-/* lightbox */
-const lb=document.getElementById('lb');
-document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('fi')&&e.target.src){lb.querySelector('img').src=e.target.src;lb.classList.remove('hidden')}else if(lb.contains(e.target)||e.target===lb)lb.classList.add('hidden')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.add('hidden')});
 
 S.load();go();
 Promise.all([S.pull(),SH.load()]).then(([a,b])=>{if((a||b)&&!st.flip&&st.tab!=='add'&&!document.activeElement.matches('input,textarea,select')){st.q=null;st.cur=null;go()}});
