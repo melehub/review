@@ -236,7 +236,7 @@
     const s = session();
     const prefix = location.pathname.includes('/quizzes/') ? '../' : '';
     return `<header class="top"><a class="brand" href="${prefix}index.html"><div class="logo">${esc((C.SITE_NAME || 'ME').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</div><b>${esc(C.SITE_NAME || 'Review Hub')}</b></a>
-      <div class="chips">${s ? `<a class="chip" href="${prefix}ih-section.html" title="Inhouse Protected Sets">🔒 IH Sets</a><span class="chip">👤 ${esc(s.u)}</span><button class="chip" id="signout">Sign out</button>` : ''}</div></header>`;
+      <div class="chips">${s ? `<a class="chip" href="${prefix}ih-section.html" title="Inhouse Protected Sets">🔒</a><span class="chip">👤 ${esc(s.u)}</span><button class="chip" id="signout">Sign out</button>` : ''}</div></header>`;
   }
   function bindHeader() { const b = document.getElementById('signout'); if (b) b.onclick = signOut; }
   function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
