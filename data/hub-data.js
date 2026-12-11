@@ -70,6 +70,7 @@ window.HUB_DATA = {
       { title: 'Problem solving & mixed exams', items: [
         { title: 'PIPE Compiled Quiz (400+)', desc: '445 questions in 12 subjects — computations and terms mixed.', href: 'quizzes/pipe-compiled-quiz.html', type: 'quiz' },
         { title: 'Weekly Exam 05 — PIPE', desc: '83 items (17–100) from the weekly exam, with the answer key.', href: 'quizzes/pipe-weekly-exam-05.html', type: 'quiz' }
+         { title: 'Practice Problems', desc: '51-item practice problems', href: 'quizzes/pipeprobs.html', type: 'quiz' }
       ]},
        
       { title: 'Review materials & PDFs', items: [
