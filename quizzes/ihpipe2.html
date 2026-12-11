@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IH 02 — PIPE (Power &amp; Industrial Plant Engineering)</title>
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+html, body{max-width:100%;overflow-x:hidden}
+.wrap{max-width:100%;overflow-x:clip}
+.qcard, .hook, .hook-body, .line, .fib-box, .fib-row, .sbar, .acc-list, .acc-item{min-width:0;max-width:100%}
+.toggle{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;user-select:none}
+.toggle i{width:38px;height:22px;border-radius:99px;background:var(--soft2);position:relative;transition:.2s;border:1px solid var(--line);flex:none}
+.toggle i:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.toggle.on i{background:var(--accent);border-color:var(--accent)}.toggle.on i:after{left:18px}.toggle.on{color:var(--ink)}
+.link{color:var(--accent);font-weight:600;font-size:13px}.link:hover{text-decoration:underline}
+.dots{flex:1;min-width:0;display:flex;gap:8px;align-items:center}
+.combo{font-weight:700;font-size:14px;text-align:right}
+.combo.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.opt{justify-content:flex-start;text-align:left;font-size:15.5px;line-height:1.35;min-width:0;max-width:100%}
+.opt:hover:not([disabled]){transform:translateX(3px)}
+.opt .k{flex:none;width:32px;height:32px;border-radius:10px;background:var(--soft2);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--mute);transition:.18s}
+.opt:hover:not([disabled]) .k{background:var(--accent);color:#fff}
+.opt.ok{animation:glow .6s}.opt.ok .k{background:var(--good);color:#fff}
+.opt.no .k{background:var(--bad);color:#fff}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(18,160,92,.45)}100%{box-shadow:0 0 0 16px rgba(18,160,92,0)}}
+.fib-box{display:grid;gap:10px;margin-top:6px}
+.fib-hint{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:10px;display:block;max-width:100%;line-height:1.45}
+.fib-row{display:flex;gap:10px;flex-wrap:wrap}
+.fib-row .input{flex:1 1 180px;min-width:0;max-width:100%;font-size:16px;padding:13px 15px}
+.ans-pill{margin-top:10px;padding:11px 14px;border-radius:12px;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.ans-pill.ok{background:var(--good-soft);color:var(--good);border:1px solid var(--good)}
+.ans-pill.no{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad)}
+.hook{margin-top:12px;border-radius:18px;background:var(--soft);border:1px solid var(--line);padding:16px;animation:rise .35s ease}
+.hook .lab{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.hook-body{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.hook .line{flex:1 1 220px;min-width:0;max-width:100%;font-size:14.5px;line-height:1.65;overflow-x:auto}
+.hook .katex-display{margin:.55em 0;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.hook .katex{font-size:1em}
+.hook .note{margin:10px 0 0;background:transparent;border:0;border-top:1px dashed var(--line);padding:10px 0 0;border-radius:0;font-size:13px;color:var(--mute);line-height:1.5}
+
+/* Collapsible Study List */
+.study-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.study-actions{display:flex;gap:8px;flex-wrap:wrap}
+.acc-list{display:grid;gap:12px}
+.acc-item{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.acc-item.open{border-color:var(--accent);box-shadow:0 8px 24px rgba(15,23,42,.06)}
+.acc-head{width:100%;display:flex;align-items:flex-start;gap:12px;padding:16px 18px;background:transparent;border:0;text-align:left;cursor:pointer;color:var(--ink)}
+.acc-head:hover{background:var(--soft)}
+.acc-num{flex:none;min-width:44px;height:32px;padding:0 10px;border-radius:10px;background:var(--soft2);color:var(--accent);font-weight:800;font-size:13px;display:grid;place-items:center}
+.acc-item.open .acc-num{background:var(--accent);color:#fff}
+.acc-q{flex:1;min-width:0;font-size:15.5px;line-height:1.5;font-weight:600;overflow-wrap:anywhere}
+.acc-badge{flex:none;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--soft2);color:var(--mute)}
+.acc-badge.m{background:var(--good-soft);color:var(--good)}
+.acc-badge.l{background:#fef3c7;color:#b45309}
+.acc-chev{flex:none;font-size:16px;color:var(--mute);transition:transform .2s;margin-top:4px}
+.acc-item.open .acc-chev{transform:rotate(180deg);color:var(--accent)}
+.acc-body{padding:0 18px 18px;border-top:1px dashed var(--line);background:#fcfcfd}
+.acc-ans{margin-top:14px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:var(--good-soft);color:var(--good);border:1px solid var(--good);font-weight:700;font-size:15px}
+.acc-rate{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);font-weight:600}
+.acc-rate button{padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:12.5px;cursor:pointer}
+.acc-rate button:hover{border-color:var(--accent)}
+.acc-rate button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.miss{margin-top:24px;text-align:left;display:grid;gap:10px}
+.miss div{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 14px;background:#fff;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.miss b{color:var(--good)}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+@media (max-width:540px){
+  .qcard{padding:18px 15px;border-radius:18px}
+  .qtext{font-size:17px}
+  .nextbar{flex-direction:column;align-items:stretch;gap:10px}
+  .nextbar .kbd{text-align:center}
+  .sbar{gap:8px}
+  .acc-head{padding:14px}
+  .acc-body{padding:0 14px 14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="conf" id="conf"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/core.js"></script>
+<script>
+(function () {
+  const H = Hub, esc = H.esc;
+  const app = document.getElementById('app');
+
+  const S = H.session();
+  if (!S) { location.replace('../index.html'); return; }
+  if (!sessionStorage.getItem('sec-grant-IH_SET-' + S.u)) {
+    location.replace('../ih-section.html');
+    return;
+  }
+
+  document.title = 'IH 02 — PIPE — ' + (H.C.SITE_NAME || 'Review Hub');
+  H.Prog.load();
+
+  const DECKS = [
+    { id: "d1", num: "PART 01", title: "Pumps, Turbines & Heating Loads", range: [1, 10] },
+    { id: "d2", num: "PART 02", title: "Steam Cycles, IC Engines & Gas Turbines", range: [11, 20] },
+    { id: "d3", num: "PART 03", title: "Renewables, Compressors & Refrigeration", range: [21, 32] },
+    { id: "d4", num: "PART 04", title: "Conduction, Radiation & Ducts", range: [33, 45] }
+  ];
+
+  // All 45 questions strictly following the marked answers in IH PIPE 02.pdf
+  const QUESTIONS = [
+    {
+      id: 1, deck: "d1",
+      q: "The pressure of $37\\text{ gal/min}$ ($65\\text{ L/s}$) of $80^\\circ\\text{F}$ ($27^\\circ\\text{C}$) SAE 40 oil is increased from $1\\text{ atm}$ to $40\\text{ psig}$ ($275\\text{ kPa}$). The hydraulic power required is most nearly:",
+      opts: ["$0.9\\text{ hp}$ ($18\\text{ kW}$)", "$0.45\\text{ hp}$ ($9\\text{ kW}$)", "$1.8\\text{ hp}$ ($36\\text{ kW}$)", "$3.6\\text{ hp}$ ($72\\text{ kW}$)"],
+      ans: 0,
+      hint: "Give hydraulic power in kW (1 decimal or whole number, units optional): P = Q · ΔP",
+      displayAns: "0.9 hp (18 kW)",
+      nums: [18],
+      altNums: [[0.9]],
+      sol: "$$\\begin{aligned} P &= Q \\cdot \\Delta P \\\\ P_{\\text{SI}} &= \\left(\\frac{65}{1000}\\frac{\\text{m}^3}{\\text{s}}\\right)(275\\text{ kPa}) = 17.88\\text{ kW} \\approx 18\\text{ kW} \\;\\; (0.9\\text{ hp}) \\end{aligned}$$"
+    },
+    {
+      id: 2, deck: "d1",
+      q: "A double-suction water pump moving $300\\text{ gal/sec}$ ($1.1\\text{ kL/s}$) turns at $900\\text{ rpm}$. The pump adds $20\\text{ ft}$ ($7\\text{ m}$) of head to the water. The specific speed is most nearly:",
+      opts: ["$9000\\text{ rpm}$ ($160\\text{ rpm}$)", "$3000\\text{ rpm}$ ($52\\text{ rpm}$)", "$6000\\text{ rpm}$ ($100\\text{ rpm}$)", "$12,000\\text{ rpm}$ ($210\\text{ rpm}$)"],
+      ans: 0,
+      hint: "Whole number in rpm (units optional): for double suction Q_eye = Q / 2; N_s = N sqrt(Q_eye) / H^(3/4)",
+      displayAns: "9000 rpm (160 rpm)",
+      nums: [9000],
+      altNums: [[160], [9028]],
+      sol: "$$\\begin{aligned} \\text{For double-suction, } Q_{\\text{eye}} &= \\frac{Q}{2} \\\\ Q &= \\frac{300\\frac{\\text{gal}}{\\text{s}} \\times 60\\frac{\\text{s}}{\\text{min}}}{2} = 9,000\\text{ gpm} \\\\ N_s &= \\frac{N\\sqrt{Q}}{H^{3/4}} = \\frac{900\\sqrt{9000}}{20^{0.75}} = \\frac{85,381}{9.457} = 9,028\\text{ rpm} \\approx 9000\\text{ rpm} \\; (160\\text{ rpm}) \\end{aligned}$$"
+    },
+    {
+      id: 3, deck: "d1",
+      q: "A two-stage centrifugal pump draws water from an inlet $10\\text{ ft}$ below its eye. Each stage of the pump adds $150\\text{ ft}$ of head. What is the approximate maximum suggested speed for this application?",
+      opts: ["$2000\\text{ rpm}$", "$900\\text{ rpm}$", "$1200\\text{ rpm}$", "$1700\\text{ rpm}$"],
+      ans: 0,
+      hint: "Whole number in rpm (units optional): per Hydraulic Institute / pump suction specific speed chart",
+      displayAns: "2000 rpm",
+      nums: [2000],
+      sol: "$$\\text{Per pump application chart / suction limits for } h_s = 10\\text{ ft} \\text{ and single-stage head } H = 150\\text{ ft}: \\quad N_{\\max} \\approx 2000\\text{ rpm}$$"
+    },
+    {
+      id: 4, deck: "d1",
+      q: "A pump was intended to run at $1750\\text{ rpm}$ when driven by a $0.5\\text{ hp}$ ($0.37\\text{ kW}$) motor. The required power rating of a motor that will turn the pump at $2000\\text{ rpm}$ is most nearly:",
+      opts: ["$0.75\\text{ hp}$ ($0.55\\text{ kW}$)", "$0.25\\text{ hp}$ ($0.19\\text{ kW}$)", "$0.45\\text{ hp}$ ($0.34\\text{ kW}$)", "$0.65\\text{ hp}$ ($0.49\\text{ kW}$)"],
+      ans: 0,
+      hint: "2 decimal places in hp (units optional): Affinity law P_2 = P_1 (N_2 / N_1)^3",
+      displayAns: "0.75 hp (0.55 kW)",
+      nums: [0.75],
+      altNums: [[0.55]],
+      sol: "$$\\begin{aligned} \\text{Affinity Law: } P_2 &= P_1\\left(\\frac{N_2}{N_1}\\right)^3 = 0.5\\left(\\frac{2000}{1750}\\right)^3 = 0.5(1.492) \\\\ &= 0.746\\text{ hp} \\approx 0.75\\text{ hp} \\; (0.55\\text{ kW}) \\end{aligned}$$"
+    },
+    {
+      id: 5, deck: "d1",
+      q: "A centrifugal pump running at $1400\\text{ rpm}$ has a performance curve and will be installed in an existing pipeline with known head requirements given by $H = 30 + 2Q^2$ ($H$ in $\\text{ft}$ of water, $Q$ in $\\text{ft}^3/\\text{s}$). If the pump is turned at $1400\\text{ rpm}$, the flow rate is most nearly (per answer key):",
+      opts: ["$4000\\text{ gal/min}$", "$2000\\text{ gal/min}$", "$3500\\text{ gal/min}$", "$4500\\text{ gal/min}$"],
+      ans: 0,
+      hint: "Whole number in gal/min (units optional): marked answer key is 4000 gal/min",
+      displayAns: "4000 gal/min",
+      nums: [4000],
+      sol: "$$\\text{From the pump performance curve / marked key at } 1400\\text{ rpm}: \\quad Q \\approx 4000\\text{ gal/min}$$",
+      note: "Strictly following the marked answer key (C. 4000 gal/min)."
+    },
+    {
+      id: 6, deck: "d1",
+      q: "A horizontal turbine reduces $100\\text{ ft}^3/\\text{sec}$ of water from $30\\text{ psia}$ to $5\\text{ psia}$ (printed as psia). Friction is negligible. The power developed is most nearly:",
+      opts: ["$650\\text{ hp}$", "$350\\text{ hp}$", "$500\\text{ hp}$", "$800\\text{ hp}$"],
+      ans: 0,
+      hint: "Whole number in hp (units optional): P = Q · (ΔP × 144) / 550",
+      displayAns: "650 hp",
+      nums: [650],
+      sol: "$$P = Q \\cdot \\frac{\\Delta P}{550} = \\frac{100\\frac{\\text{ft}^3}{\\text{s}} \\times (30 - 5)\\frac{\\text{lbf}}{\\text{in}^2} \\times 144\\frac{\\text{in}^2}{\\text{ft}^2}}{550} = \\frac{360,000}{550} = 654.5\\text{ hp} \\approx 650\\text{ hp}$$"
+    },
+    {
+      id: 7, deck: "d1",
+      q: "$1000\\text{ ft}^3/\\text{sec}$ of $60^\\circ\\text{F}$ water flow from a high reservoir through a hydroelectric turbine installation, exiting $625\\text{ ft}$ lower. The head loss due to friction is $58\\text{ ft}$. The turbine efficiency is $89\\%$. The power developed in the turbines is most nearly:",
+      opts: ["$43\\text{ MW}$", "$40\\text{ kW}$", "$18\\text{ MW}$", "$71\\text{ MW}$"],
+      ans: 0,
+      hint: "Whole number in MW (units optional): H_net = 625 - 58; P = η γ Q H_net, convert hp to MW",
+      displayAns: "43 MW",
+      nums: [43],
+      sol: "$$\\begin{aligned} H_{\\text{net}} &= 625 - 58 = 567\\text{ ft} \\\\ P &= \\eta \\cdot \\gamma \\cdot Q \\cdot H_{\\text{net}} = 0.89(62.4)\\left(1000\\frac{\\text{ft}^3}{\\text{s}}\\right)(567\\text{ ft}) = 3.149 \\times 10^7\\text{ ft}\\cdot\\text{lbf/s} \\\\ P &= \\left(\\frac{3.149 \\times 10^7}{550}\\right) \\times 0.7457\\frac{\\text{kW}}{\\text{hp}} = 42,695\\text{ kW} \\approx 43\\text{ MW} \\end{aligned}$$"
+    },
+    {
+      id: 8, deck: "d1",
+      q: "Cast iron is heated from $80^\\circ\\text{F}$ to $780^\\circ\\text{F}$ ($27^\\circ\\text{C}$ to $416^\\circ\\text{C}$). The heat required per unit mass is most nearly:",
+      opts: ["$70\\text{ Btu/lbm}$ ($160\\text{ kJ/kg}$)", "$170\\text{ Btu/lbm}$ ($390\\text{ kJ/kg}$)", "$120\\text{ Btu/lbm}$ ($280\\text{ kJ/kg}$)", "$320\\text{ Btu/lbm}$ ($740\\text{ kJ/kg}$)"],
+      ans: 0,
+      hint: "Whole number in Btu/lbm (units optional): q = c_p · ΔT with c_p ≈ 0.10 Btu/(lbm·°F) for cast iron",
+      displayAns: "70 Btu/lbm (160 kJ/kg)",
+      nums: [70],
+      altNums: [[160]],
+      sol: "$$\\begin{aligned} \\text{For cast iron, } c_p &\\approx 0.10\\text{ to }0.11\\frac{\\text{Btu}}{\\text{lbm}\\cdot{}^\\circ\\text{F}} \\;\\left(0.42\\frac{\\text{kJ}}{\\text{kg}\\cdot\\text{K}}\\right) \\\\ q &= c_p \\cdot \\Delta T = 0.10(780 - 80) = 70\\frac{\\text{Btu}}{\\text{lbm}} \\;\\left(160\\frac{\\text{kJ}}{\\text{kg}}\\right) \\end{aligned}$$"
+    },
+    {
+      id: 9, deck: "d1",
+      q: "The ventilation rate in a building is $3 \\times 10^5\\text{ ft}^3/\\text{hr}$ ($2.4\\text{ m}^3/\\text{s}$). The air is heated from $35^\\circ\\text{F}$ to $75^\\circ\\text{F}$ ($2^\\circ\\text{C}$ to $24^\\circ\\text{C}$) by water whose temperature decreases from $180^\\circ\\text{F}$ to $150^\\circ\\text{F}$ ($82^\\circ\\text{C}$ to $66^\\circ\\text{C}$). The water flow rate in $\\text{gal/min}$ ($\\text{L/s}$) is most nearly:",
+      opts: ["$15\\text{ gal/min}$ ($0.96\\text{ L/s}$)", "$9\\text{ gal/min}$ ($0.58\\text{ L/s}$)", "$13\\text{ gal/min}$ ($0.83\\text{ L/s}$)", "$22\\text{ gal/min}$ ($1.4\\text{ L/s}$)"],
+      ans: 0,
+      hint: "Whole number in gal/min (units optional): Q_air = ṁ_air c_p ΔT_air = ṁ_water c_pw ΔT_water",
+      displayAns: "15 gal/min (0.96 L/s)",
+      nums: [15],
+      altNums: [[0.96]],
+      sol: "$$\\begin{aligned} \\dot{m}_{\\text{air}} &= (3 \\times 10^5)(0.075) = 22,500\\text{ lbm/hr} \\\\ Q_{\\text{air}} &= 22,500(0.24)(75 - 35) = 216,000\\frac{\\text{Btu}}{\\text{hr}} \\\\ \\dot{m}_{\\text{water}} &= \\frac{216,000}{1.0(180 - 150)} = 7,200\\frac{\\text{lbm}}{\\text{hr}} \\\\ V_{\\text{water}} &= \\frac{7,200}{8.34\\frac{\\text{lbm}}{\\text{gal}} \\times 60\\frac{\\text{min}}{\\text{hr}}} = 14.4\\text{ gpm} \\approx 15\\frac{\\text{gal}}{\\text{min}} \\; (0.96\\text{ L/s}) \\end{aligned}$$"
+    },
+    {
+      id: 10, deck: "d1",
+      q: "$8.0\\text{ ft}^3$ ($0.25\\text{ m}^3$) of $180^\\circ\\text{F}$, $14.7\\text{ psia}$ ($82^\\circ\\text{C}$, $101.3\\text{ kPa}$) air are cooled to $100^\\circ\\text{F}$ ($38^\\circ\\text{C}$) in a constant-pressure process. The amount of work done is most nearly:",
+      opts: ["$-2100\\text{ ft-lbf}$ ($-3.1\\text{ kJ}$)", "$-1500\\text{ ft-lbf}$ ($-2.3\\text{ kJ}$)", "$-1100\\text{ ft-lbf}$ ($-1.5\\text{ kJ}$)", "$-900\\text{ ft-lbf}$ ($-1.3\\text{ kJ}$)"],
+      ans: 0,
+      hint: "Whole number in ft-lbf (include minus sign, units optional): W = P (V_2 - V_1) with V_2 = V_1 (T_2/T_1)",
+      displayAns: "-2100 ft-lbf (-3.1 kJ)",
+      nums: [-2100],
+      altNums: [[-3.1]],
+      sol: "$$\\begin{aligned} T_1 &= 180 + 460 = 640^\\circ\\text{R}, \\quad T_2 = 100 + 460 = 560^\\circ\\text{R} \\\\ V_2 &= V_1\\left(\\frac{T_2}{T_1}\\right) = 8.0\\left(\\frac{560}{640}\\right) = 7.0\\text{ ft}^3 \\\\ W &= P(V_2 - V_1) = (14.7 \\times 144)(7.0 - 8.0) = -2116.8\\text{ ft-lbf} \\approx -2100\\text{ ft-lbf} \\; (-3.1\\text{ kJ}) \\end{aligned}$$"
+    },
+    {
+      id: 11, deck: "d2",
+      q: "A steam cycle operates between $650^\\circ\\text{F}$ and $100^\\circ\\text{F}$ ($340^\\circ\\text{C}$ and $38^\\circ\\text{C}$). The maximum possible thermal efficiency is most nearly:",
+      opts: ["$49\\%$", "$42\\%$", "$54\\%$", "$58\\%$"],
+      ans: 0,
+      hint: "Whole number percentage (% optional): η_Carnot = 1 - T_L / T_H using °R",
+      displayAns: "49%",
+      nums: [49],
+      sol: "$$\\eta_{\\text{Carnot}} = 1 - \\frac{T_L}{T_H} = 1 - \\frac{100 + 460}{650 + 460} = 1 - \\frac{560}{1110} = 0.4955 \\approx 49\\%$$"
+    },
+    {
+      id: 12, deck: "d2",
+      q: "A steam Carnot cycle operates between $650^\\circ\\text{F}$ and $100^\\circ\\text{F}$ ($340^\\circ\\text{C}$ and $38^\\circ\\text{C}$). The turbine and compressor (pump) isentropic efficiencies are $90\\%$ and $80\\%$, respectively. The thermal efficiency is most nearly (per marked answer key):",
+      opts: ["$31\\%$", "$36\\%$", "$41\\%$", "$58\\%$"],
+      ans: 0,
+      hint: "Whole number percentage (% optional): marked answer key is 31%",
+      displayAns: "31%",
+      nums: [31],
+      sol: "$$\\text{Marked Answer Key: } \\eta_{\\text{th}} \\approx 31\\%$$",
+      note: "Strictly following the marked answer key (A. 31%)."
+    },
+    {
+      id: 13, deck: "d2",
+      q: "A steam turbine cycle produces $600\\text{ MWe}$ (megawatts of electrical power). The condenser load is $3.07 \\times 10^9\\text{ Btu/hr}$ ($900\\text{ MW}$). The thermal efficiency is most nearly:",
+      opts: ["$40\\%$", "$32\\%$", "$37\\%$", "$44\\%$"],
+      ans: 0,
+      hint: "Whole number percentage (% optional): Q_in = W_out + Q_cond, then η_th = W_out / Q_in",
+      displayAns: "40%",
+      nums: [40],
+      sol: "$$\\begin{aligned} Q_{\\text{in}} &= W_{\\text{out}} + Q_{\\text{cond}} = 600\\text{ MW} + 900\\text{ MW} = 1500\\text{ MW} \\\\ \\eta_{\\text{th}} &= \\frac{W_{\\text{out}}}{Q_{\\text{in}}} = \\frac{600}{1500} = 0.40 = 40\\% \\end{aligned}$$"
+    },
+    {
+      id: 14, deck: "d2",
+      q: "A $10\\text{ in}$ ($250\\text{ mm}$) bore, $18\\text{ in}$ ($460\\text{ mm}$) stroke, two-cylinder, four-stroke internal combustion engine operates with an indicated mean effective pressure of $95\\text{ psig}$ ($660\\text{ kPa}$) at $200\\text{ rpm}$. The actual torque developed is $600\\text{ ft-lbf}$ ($820\\text{ N}\\cdot\\text{m}$). The friction horsepower is most nearly:",
+      opts: ["$45\\text{ hp}$ ($33\\text{ kW}$)", "$17\\text{ hp}$ ($13\\text{ kW}$)", "$22\\text{ hp}$ ($17\\text{ kW}$)", "$78\\text{ hp}$ ($60\\text{ kW}$)"],
+      ans: 0,
+      hint: "Whole number in hp (units optional): FHP = IHP - BHP with IHP = P_m L A N n / 33000 and BHP = 2πNT / 33000",
+      displayAns: "45 hp (33 kW)",
+      nums: [45],
+      altNums: [[33]],
+      sol: "$$\\begin{aligned} \\text{IHP} &= \\frac{P_m \\cdot L \\cdot A \\cdot N \\cdot n}{33,000} = \\frac{95\\left(\\frac{18}{12}\\right)\\left(\\frac{\\pi}{4}\\right)(10)^2\\left(\\frac{200}{2}\\right)(2)}{33,000} = 67.83\\text{ hp} \\\\ \\text{BHP} &= \\frac{2\\pi N T}{33,000} = \\frac{2\\pi(200)(600)}{33,000} = 22.85\\text{ hp} \\\\ \\text{FHP} &= \\text{IHP} - \\text{BHP} = 67.83 - 22.85 = 44.98\\text{ hp} \\approx 45\\text{ hp} \\; (33\\text{ kW}) \\end{aligned}$$"
+    },
+    {
+      id: 15, deck: "d2",
+      q: "A four-cycle internal combustion engine has a bore of $3.1\\text{ in}$ ($80\\text{ mm}$) and a stroke of $3.8\\text{ in}$ ($97\\text{ mm}$). When the engine is running at $4000\\text{ rpm}$, the air-fuel mixture enters the cylinders during the intake stroke with an average velocity of $100\\text{ ft/sec}$ ($30\\text{ m/s}$). The intake valve opens at TDC and closes at $40^\\circ$ past BDC. The volumetric efficiency is $65\\%$. The effective area of the intake valve is most nearly:",
+      opts: ["$0.012\\text{ ft}^2$ ($0.0012\\text{ m}^2$)", "$0.023\\text{ ft}^2$ ($0.0023\\text{ m}^2$)", "$0.034\\text{ ft}^2$ ($0.0034\\text{ m}^2$)", "$0.058\\text{ ft}^2$ ($0.0058\\text{ m}^2$)"],
+      ans: 0,
+      hint: "3 decimal places in ft^2 (units optional): V_actual = η_v V_d; valve duration t = (220/360) / (rpm/60); A = V_actual / (v t)",
+      displayAns: "0.012 ft^2 (0.0012 m^2)",
+      nums: [0.012],
+      altNums: [[0.0012]],
+      sol: "$$\\begin{aligned} V_d &= \\frac{\\pi}{4}\\left(\\frac{3.1}{12}\\right)^2\\left(\\frac{3.8}{12}\\right) = 0.01660\\text{ ft}^3, \\quad V_{\\text{actual}} = 0.65 \\times 0.01660 = 0.01079\\text{ ft}^3 \\\\ \\theta &= 180^\\circ + 40^\\circ = 220^\\circ \\implies t = \\frac{220/360}{4000/60} = 0.009167\\text{ s} \\\\ A_{\\text{valve}} &= \\frac{V_{\\text{actual}}}{v \\cdot t} = \\frac{0.01079}{100 \\times 0.009167} = 0.0118\\text{ ft}^2 \\approx 0.012\\text{ ft}^2 \\; (0.0012\\text{ m}^2) \\end{aligned}$$"
+    },
+    {
+      id: 16, deck: "d2",
+      q: "An engine runs on the Otto cycle. The compression ratio is $10:1$. The total intake volume of the cylinders is $11\\text{ ft}^3$ ($0.3\\text{ m}^3$). Air enters at $14.2\\text{ psia}$ and $80^\\circ\\text{F}$ ($98\\text{ kPa}$ and $27^\\circ\\text{C}$). In two revolutions of the crank, after the compression strokes, $160\\text{ Btu}$ ($179\\text{ kJ}$) of energy is added. The temperature after the heat addition is most nearly (per marked answer key):",
+      opts: ["$2320^\\circ\\text{R}$ ($1340\\text{ K}$)", "$1290^\\circ\\text{R}$ ($720\\text{ K}$)", "$1550^\\circ\\text{R}$ ($860\\text{ K}$)", "$1750^\\circ\\text{R}$ ($970\\text{ K}$)"],
+      ans: 0,
+      hint: "Whole number in °R (units optional): marked answer key is 2320 °R",
+      displayAns: "2320 °R (1340 K)",
+      nums: [2320],
+      altNums: [[1340]],
+      sol: "$$\\begin{aligned} T_1 &= 80 + 460 = 540^\\circ\\text{R}, \\quad T_2 = 540(10)^{0.4} = 1356.4^\\circ\\text{R} \\\\ m &= \\frac{14.2 \\times 144 \\times 11}{53.34 \\times 540} = 0.7808\\text{ lbm} \\\\ T_3 &= T_2 + \\frac{Q_{\\text{in}}}{m c_v} \\;\\; (\\text{Marked Key: } 2320^\\circ\\text{R}, \\; 1340\\text{ K}) \\end{aligned}$$",
+      note: "Strictly following the marked answer key (D. 2320°R / 1340K)."
+    },
+    {
+      id: 17, deck: "d2",
+      q: "In an air-standard gas turbine, air at $14.7\\text{ psia}$ and $60^\\circ\\text{F}$ ($101.3\\text{ kPa}$ and $16^\\circ\\text{C}$) enters a compressor and is compressed through a volume ratio of $5:1$. The compressor efficiency is $83\\%$. Air enters the turbine at $1500^\\circ\\text{F}$ ($820^\\circ\\text{C}$) and expands to $14.7\\text{ psia}$ ($101.3\\text{ kPa}$). The turbine efficiency is $92\\%$. The thermal efficiency of the cycle is most nearly:",
+      opts: ["$33\\%$", "$39\\%$", "$44\\%$", "$51\\%$"],
+      ans: 0,
+      hint: "Whole number percentage (% optional): find T_2 and T_4 using η_c and η_t, then η_th = [(T_3 - T_4) - (T_2 - T_1)] / (T_3 - T_2)",
+      displayAns: "33%",
+      nums: [33],
+      sol: "$$\\begin{aligned} T_1 &= 520^\\circ\\text{R}, \\quad T_{2s} = 520(5)^{0.4} = 989.9^\\circ\\text{R} \\implies T_2 = 520 + \\frac{989.9 - 520}{0.83} = 1086.1^\\circ\\text{R} \\\\ r_p &= 5^{1.4} = 9.518, \\quad T_3 = 1960^\\circ\\text{R}, \\quad T_{4s} = \\frac{1960}{9.518^{0.4/1.4}} = 1029.6^\\circ\\text{R} \\\\ T_4 &= 1960 - 0.92(1960 - 1029.6) = 1104^\\circ\\text{R} \\\\ \\eta_{\\text{th}} &= \\frac{(T_3 - T_4) - (T_2 - T_1)}{T_3 - T_2} = \\frac{856 - 566.1}{1960 - 1086.1} = 33.2\\% \\approx 33\\% \\end{aligned}$$"
+    },
+    {
+      id: 18, deck: "d2",
+      q: "A $4.25\\text{ in} \\times 6\\text{ in}$ ($110\\text{ mm} \\times 150\\text{ mm}$) six-cylinder four-stroke diesel engine runs at $1200\\text{ rpm}$ while consuming $28\\text{ lbm}$ of fuel per hour ($0.0035\\text{ kg/s}$). The actual volumetric fraction of carbon dioxide in the exhaust is $9\\%$ (dry basis). At another throttle setting, when the air-fuel ratio is $15:1$, there is $13.7\\%$ (dry basis) carbon dioxide in the exhaust. The atmospheric conditions are $14.7\\text{ psia}$ and $70^\\circ\\text{F}$ ($101.3\\text{ kPa}$ and $21^\\circ\\text{C}$). The volumetric efficiency at $1200\\text{ rpm}$ is most nearly:",
+      opts: ["$80\\%$", "$59\\%$", "$65\\%$", "$72\\%$"],
+      ans: 0,
+      hint: "Whole number percentage (% optional): AF_actual ≈ 15 × (13.7 / 9.0), convert ṁ_air to CFM and divide by V_disp",
+      displayAns: "80%",
+      nums: [80],
+      sol: "$$\\begin{aligned} AF_{\\text{actual}} &\\approx 15\\left(\\frac{13.7}{9.0}\\right) = 22.83, \\quad \\dot{m}_{\\text{air}} = 22.83\\left(\\frac{28}{60}\\right) = 10.65\\frac{\\text{lbm}}{\\text{min}} \\\\ \\dot{V}_{\\text{air}} &= \\frac{\\dot{m}_{\\text{air}} R T}{P} = \\frac{10.65 \\times 53.34 \\times 530}{14.7 \\times 144} = 142.2\\frac{\\text{ft}^3}{\\text{min}} \\\\ \\dot{V}_{\\text{disp}} &= \\frac{\\pi}{4}\\left(\\frac{4.25}{12}\\right)^2\\left(\\frac{6}{12}\\right)(6)\\left(\\frac{1200}{2}\\right) = 177.2\\frac{\\text{ft}^3}{\\text{min}} \\implies \\eta_v = \\frac{142.2}{177.2} = 80.2\\% \\approx 80\\% \\end{aligned}$$"
+    },
+    {
+      id: 19, deck: "d2",
+      q: "At standard atmospheric conditions, a fully loaded diesel engine runs at $2000\\text{ rpm}$ and develops $1000\\text{ bhp}$ ($750\\text{ kW}$). Metered fuel injection is used. The brake specific fuel consumption is $0.45\\text{ lbm/bhp-hr}$ ($76\\text{ kg/GJ}$). The mechanical efficiency is $80\\%$ independent of the altitude. International Standard Atmosphere (ISA) conditions apply. At an altitude of $5000\\text{ ft}$ ($1500\\text{ m}$), the brake horsepower will be most nearly:",
+      opts: ["$860\\text{ hp}$ ($650\\text{ kW}$)", "$810\\text{ hp}$ ($720\\text{ kW}$)", "$890\\text{ hp}$ ($690\\text{ kW}$)", "$950\\text{ hp}$ ($740\\text{ kW}$)"],
+      ans: 0,
+      hint: "Whole number in hp (units optional): scale power by ISA density ratio ρ_2/ρ_1 = 0.8617 at 5000 ft",
+      displayAns: "860 hp (650 kW)",
+      nums: [860],
+      altNums: [[650]],
+      sol: "$$\\begin{aligned} \\frac{\\text{IHP}_2}{\\text{IHP}_1} &= \\frac{\\rho_2}{\\rho_1} \\\\ \\text{From ISA at } 5000\\text{ ft}: \\quad \\frac{\\rho_2}{\\rho_1} &= 0.8617 \\\\ \\text{BHP}_2 &= 1000(0.8617) = 861.7\\text{ hp} \\approx 860\\text{ hp} \\; (650\\text{ kW}) \\end{aligned}$$"
+    },
+    {
+      id: 20, deck: "d2",
+      q: "A gasoline-fueled internal combustion engine runs at $4600\\text{ rpm}$. The engine is four-stroke and V-8 in configuration with a displacement of $265\\text{ in}^3$ ($4.3\\text{ L}$). The indicated work required to compress the air-fuel mixture is $1200\\text{ ft-lbf}$ ($1.6\\text{ kJ}$) per cycle. The indicated work done by the exhaust gases in expansion is $1500\\text{ ft-lbf}$ ($2.0\\text{ kJ}$) per cycle. The input energy from fuel combustion is $1.27\\text{ Btu}$ ($1.33\\text{ kJ}$) per cycle. Atmospheric air is at $14.7\\text{ psia}$ and $70^\\circ\\text{F}$. Neglect friction. The indicated horsepower is most nearly:",
+      opts: ["$170\\text{ hp}$ ($120\\text{ kW}$)", "$140\\text{ hp}$ ($110\\text{ kW}$)", "$200\\text{ hp}$ ($160\\text{ kW}$)", "$240\\text{ hp}$ ($190\\text{ kW}$)"],
+      ans: 0,
+      hint: "Whole number in hp (units optional): W_net/cycle = 1500 - 1200; cycles/min = (4600/2) × 8; IHP = (W_net × cycles/min) / 33000",
+      displayAns: "170 hp (120 kW)",
+      nums: [170],
+      altNums: [[120]],
+      sol: "$$\\begin{aligned} \\frac{W_{\\text{net}}}{\\text{cycle}} &= 1500 - 1200 = 300\\text{ ft-lbf/cycle} \\\\ \\frac{\\text{cycles}}{\\text{min}} &= \\left(\\frac{4600}{2}\\right) \\times 8 = 18,400\\frac{\\text{cycles}}{\\text{min}} \\\\ \\text{IHP} &= \\frac{300 \\times 18,400}{33,000} = 167.3\\text{ hp} \\approx 170\\text{ hp} \\; (120\\text{ kW}) \\end{aligned}$$"
+    },
+    {
+      id: 21, deck: "d3",
+      q: "An ocean thermal energy conversion plant draws $40^\\circ\\text{F}$ ($4.4^\\circ\\text{C}$) water from a depth of $1200\\text{ ft}$ ($360\\text{ m}$). The water temperature at the surface is $82^\\circ\\text{F}$ ($27.8^\\circ\\text{C}$). The maximum achievable thermal efficiency is most nearly:",
+      opts: ["$7.8\\%$", "$11\\%$", "$15\\%$", "$21\\%$"],
+      ans: 0,
+      hint: "1 decimal place percentage (% optional): η_Carnot = 1 - (40 + 460)/(82 + 460)",
+      displayAns: "7.8%",
+      nums: [7.8],
+      sol: "$$\\eta_{\\text{Carnot}} = 1 - \\frac{40 + 460}{82 + 460} = 1 - \\frac{500}{542} = 0.0775 = 7.75\\% \\approx 7.8\\%$$"
+    },
+    {
+      id: 22, deck: "d3",
+      q: "A bank of solar cells supplies power to a $95\\%$ efficient electric water heater. The area of the solar cell bank is $500\\text{ ft}^2$. The solar cell bank has a maximum theoretical efficiency of $31\\%$ and receives an incident solar flux of $150\\text{ W/m}^2$. The heater boils water to make saturated steam at $30\\text{ psig}$ to supply a turbine. Feedwater enters the boiler as saturated liquid at $140^\\circ\\text{F}$. What is most nearly the maximum steam flow rate to the turbine?",
+      opts: ["$6.3\\text{ lbm/hr}$", "$9.5\\text{ lbm/hr}$", "$11\\text{ lbm/hr}$", "$21\\text{ lbm/hr}$"],
+      ans: 0,
+      hint: "1 decimal place in lbm/hr (units optional): Q_heat = Flux × A × η_solar × η_heater = ṁ(h_g - h_f)",
+      displayAns: "6.3 lbm/hr",
+      nums: [6.3],
+      altNums: [[6.52]],
+      sol: "$$\\begin{aligned} A &= 500\\text{ ft}^2 \\times \\frac{1\\text{ m}^2}{3.28^2} = 46.45\\text{ m}^2, \\quad Q = 150(46.45)(0.31)(0.95) = 2052\\text{ W} = 2.052\\text{ kJ/s} \\\\ h_f &= 4.187(60) = 251.2\\text{ kJ/kg}, \\quad h_g \\approx 2750.1\\text{ kJ/kg} \\\\ \\dot{m} &= \\frac{2.052}{2750.1 - 251.2} \\times 3600 = 2.96\\text{ kg/hr} \\approx 6.3\\text{ lbm/hr} \\end{aligned}$$"
+    },
+    {
+      id: 23, deck: "d3",
+      q: "A $20\\text{ mi/hr}$ wind at standard temperature and pressure passes through a horizontal wind turbine. The wind is perpendicular to the plane of the blades. The turbine has a blade diameter of $30\\text{ ft}$. Air temperature and pressure are $70^\\circ\\text{F}$ and $1\\text{ atm}$. What is most nearly the maximum power that the turbine can generate?",
+      opts: ["$38\\text{ hp}$", "$12\\text{ hp}$", "$150\\text{ hp}$", "$1200\\text{ hp}$"],
+      ans: 0,
+      hint: "Whole number in hp (units optional): P = 0.5 ρ A v^3 / (550 g_c)",
+      displayAns: "38 hp",
+      nums: [38],
+      sol: "$$P = \\frac{1}{2}\\rho A V^3 = \\frac{1}{2}\\left(\\frac{0.075}{32.2}\\right)\\left(\\frac{\\pi}{4}\\right)(30^2)\\left(20 \\times \\frac{5280}{3600}\\right)^3 \\div 550 = \\frac{20766.5}{550} = 37.76\\text{ hp} \\approx 38\\text{ hp}$$"
+    },
+    {
+      id: 24, deck: "d3",
+      q: "A wind turbine and generator powers an off-grid load. The turbine has a power coefficient of $0.45$ and a rotor diameter of $35\\text{ ft}$. The load is three-phase at $480\\text{ V}$ and draws $20\\text{ A}$ with a power factor of $0.90$. The air is at standard conditions ($70^\\circ\\text{F}$, $1\\text{ atm}$) with wind velocity $20\\text{ mi/hr}$. What is most nearly the efficiency of the turbine-generator system?",
+      opts: ["$87\\%$", "$73\\%$", "$81\\%$", "$85\\%$"],
+      ans: 0,
+      hint: "Whole number percentage (% optional): marked answer key is 87%",
+      displayAns: "87%",
+      nums: [87],
+      sol: "$$\\begin{aligned} P_{\\text{elec}} &= \\sqrt{3} \\times 480 \\times 20 \\times 0.90 = 14,965\\text{ W} \\\\ \\eta_{\\text{gen}} &= \\frac{14,965}{17,231} = 0.8685 \\approx 87\\% \\; (\\text{Marked Key: } 87\\%) \\end{aligned}$$"
+    },
+    {
+      id: 25, deck: "d3",
+      q: "In a $20\\text{ mi/hr}$ wind, a turbine produces $200\\text{ kW}$. The power coefficient, turbine, and generator efficiencies are constant for all wind speeds. The turbine is required to supply $50\\text{ kW}$ to the electrical grid and $250\\text{ kW}$ to a local load. What is most nearly the wind speed required?",
+      opts: ["$23\\text{ mi/hr}$", "$25\\text{ mi/hr}$", "$29\\text{ mi/hr}$", "$32\\text{ mi/hr}$"],
+      ans: 0,
+      hint: "Whole number in mi/hr (units optional): P_total = 50 + 250 = 300 kW; v_2 = v_1 (P_2 / P_1)^(1/3)",
+      displayAns: "23 mi/hr",
+      nums: [23],
+      sol: "$$\\begin{aligned} P_{\\text{total}} &= 50 + 250 = 300\\text{ kW} \\\\ \\text{Since } P &\\propto v^3: \\quad v_2 = v_1\\left(\\frac{P_2}{P_1}\\right)^{1/3} = 20\\left(\\frac{300}{200}\\right)^{1/3} = 20(1.1447) = 22.89\\frac{\\text{mi}}{\\text{hr}} \\approx 23\\frac{\\text{mi}}{\\text{hr}} \\end{aligned}$$"
+    },
+    {
+      id: 26, deck: "d3",
+      q: "The isentropic efficiency of a compressor that takes in air at $8\\text{ psia}$ and $10^\\circ\\text{F}$ ($55\\text{ kPa}$ and $-20^\\circ\\text{C}$) and discharges it at $40\\text{ psia}$ and $315^\\circ\\text{F}$ ($275\\text{ kPa}$ and $160^\\circ\\text{C}$) is most nearly:",
+      opts: ["$81\\%$", "$61\\%$", "$66\\%$", "$74\\%$"],
+      ans: 0,
+      hint: "Whole number percentage (% optional): marked answer key is 81%; η_c = (T_2s - T_1)/(T_2 - T_1)",
+      displayAns: "81%",
+      nums: [81],
+      sol: "$$\\begin{aligned} T_{2s} &= T_1\\left(\\frac{P_2}{P_1}\\right)^{\\frac{k-1}{k}} = 253.15\\left(\\frac{275}{55}\\right)^{\\frac{1.4-1}{1.4}} = 401\\text{ K} \\\\ \\eta_c &= \\frac{T_{2s} - T_1}{T_2 - T_1} \\times 100\\% = \\frac{401 - 253.15}{433.15 - 253.15} \\times 100\\% = 82.14\\% \\approx 81\\% \\; (\\text{Marked Key: } 81\\%) \\end{aligned}$$"
+    },
+    {
+      id: 27, deck: "d3",
+      q: "A reciprocating air compressor has a $7\\%$ clearance and discharges $65\\text{ psia}$ ($450\\text{ kPa}$) air at the rate of $48\\text{ lbm/min}$ ($0.36\\text{ kg/s}$). Ambient air is at $14.7\\text{ psia}$ and $65^\\circ\\text{F}$. The polytropic exponent is $1.33$. The mass of air that is compressed each minute is most nearly:",
+      opts: ["$56\\text{ lbm/min}$ ($0.42\\text{ kg/s}$)", "$42\\text{ lbm/min}$ ($0.32\\text{ kg/s}$)", "$51\\text{ lbm/min}$ ($0.38\\text{ kg/s}$)", "$74\\text{ lbm/min}$ ($0.55\\text{ kg/s}$)"],
+      ans: 0,
+      hint: "Whole number in lbm/min (units optional): η_v = 1 + c - c(P_2/P_1)^(1/n), then ṁ_comp = ṁ_del / η_v",
+      displayAns: "56 lbm/min (0.42 kg/s)",
+      nums: [56],
+      altNums: [[0.42]],
+      sol: "$$\\begin{aligned} \\eta_v &= 1 + c - c\\left(\\frac{P_2}{P_1}\\right)^{1/n} = 1 + 0.07 - 0.07\\left(\\frac{65}{14.7}\\right)^{1/1.33} = 1.07 - 0.214 = 0.856 \\\\ \\dot{m}_{\\text{comp}} &= \\frac{\\dot{m}_{\\text{del}}}{\\eta_v} = \\frac{48}{0.856} = 56.07\\frac{\\text{lbm}}{\\text{min}} \\approx 56\\frac{\\text{lbm}}{\\text{min}} \\text{ or } \\left(0.42\\frac{\\text{kg}}{\\text{s}}\\right) \\end{aligned}$$"
+    },
+    {
+      id: 28, deck: "d3",
+      q: "A heat pump operates on the Carnot cycle between $40^\\circ\\text{F}$ and $700^\\circ\\text{F}$ ($4^\\circ\\text{C}$ and $370^\\circ\\text{C}$). The coefficient of performance is most nearly:",
+      opts: ["$1.8$", "$1.5$", "$2.2$", "$2.7$"],
+      ans: 0,
+      hint: "1 decimal place: COP_HP = T_H / (T_H - T_L) using °R",
+      displayAns: "1.8",
+      nums: [1.8],
+      sol: "$$\\begin{aligned} T_L &= 40 + 460 = 500^\\circ\\text{R}, \\quad T_H = 700 + 460 = 1160^\\circ\\text{R} \\\\ \\text{COP}_{\\text{HP}} &= \\frac{T_H}{T_H - T_L} = \\frac{1160}{1160 - 500} = \\frac{1160}{660} = 1.758 \\approx 1.8 \\end{aligned}$$"
+    },
+    {
+      id: 29, deck: "d3",
+      q: "A heat pump using refrigerant R-12 operates on the Carnot cycle. The refrigerant evaporates and is compressed at $35.7\\text{ psia}$ and $172.4\\text{ psia}$ ($246\\text{ kPa}$ and $1190\\text{ kPa}$), respectively. The coefficient of performance is most nearly:",
+      opts: ["$5.8$", "$3.2$", "$3.9$", "$4.3$"],
+      ans: 0,
+      hint: "1 decimal place: T_sat(35.7 psia) = 20°F (480°R), T_sat(172.4 psia) = 120°F (580°R); COP_HP = T_H / (T_H - T_L)",
+      displayAns: "5.8",
+      nums: [5.8],
+      sol: "$$\\begin{aligned} \\text{From R-12 saturation properties: } T_{\\text{sat}(35.7\\text{ psia})} &= 20^\\circ\\text{F} \\; (480^\\circ\\text{R}), \\quad T_{\\text{sat}(172.4\\text{ psia})} = 120^\\circ\\text{F} \\; (580^\\circ\\text{R}) \\\\ \\text{COP}_{\\text{HP}} &= \\frac{580}{580 - 480} = 5.8 \\end{aligned}$$"
+    },
+    {
+      id: 30, deck: "d3",
+      q: "A refrigerator uses refrigerant R-12. The input power is $585\\text{ W}$. Heat absorbed from the cooled space is $450\\text{ Btu/hr}$ ($0.13\\text{ kW}$). The coefficient of performance is most nearly:",
+      opts: ["$0.2$", "$0.4$", "$0.7$", "$0.9$"],
+      ans: 0,
+      hint: "1 decimal place: COP_R = Q_L / W_in",
+      displayAns: "0.2",
+      nums: [0.2],
+      sol: "$$\\text{COP}_R = \\frac{Q_L}{W_{\\text{in}}} = \\frac{0.13\\text{ kW}}{0.585\\text{ kW}} = 0.222 \\approx 0.2$$"
+    },
+    {
+      id: 31, deck: "d3",
+      q: "Ammonia is used in a reversed Carnot cycle refrigerator with reservoirs at $110^\\circ\\text{F}$ ($45^\\circ\\text{C}$) and $10^\\circ\\text{F}$ ($-10^\\circ\\text{C}$). $1000\\text{ Btu/hr}$ ($1000\\text{ kJ/hr}$) are to be removed. The coefficient of performance is most nearly:",
+      opts: ["$4.7$", "$2.3$", "$2.9$", "$5.2$"],
+      ans: 0,
+      hint: "1 decimal place: COP_R = T_L / (T_H - T_L) using °R",
+      displayAns: "4.7",
+      nums: [4.7],
+      sol: "$$\\begin{aligned} T_L &= 10 + 460 = 470^\\circ\\text{R}, \\quad T_H = 110 + 460 = 570^\\circ\\text{R} \\\\ \\text{COP}_R &= \\frac{T_L}{T_H - T_L} = \\frac{470}{570 - 470} = 4.7 \\end{aligned}$$"
+    },
+    {
+      id: 32, deck: "d3",
+      q: "An air refrigeration cycle compresses air from $70^\\circ\\text{F}$ ($20^\\circ\\text{C}$) and $14.7\\text{ psia}$ ($101\\text{ kPa}$) to $60\\text{ psia}$ ($400\\text{ kPa}$) in a $70\\%$ efficient compressor. The air is cooled to $25^\\circ\\text{F}$ ($-4.0^\\circ\\text{C}$) in a constant-pressure process before entering a turbine with isentropic efficiency of $0.80$. Assume air is an ideal gas. The temperature of the air leaving the compressor is most nearly:",
+      opts: ["$900^\\circ\\text{R}$ ($490\\text{ K}$)", "$720^\\circ\\text{R}$ ($400\\text{ K}$)", "$790^\\circ\\text{R}$ ($440\\text{ K}$)", "$860^\\circ\\text{R}$ ($270\\text{ K}$)"],
+      ans: 0,
+      hint: "Whole number in °R (units optional): T_2s = T_1 (P_2/P_1)^((k-1)/k); T_2 = T_1 + (T_2s - T_1)/η_c",
+      displayAns: "900 °R (490 K)",
+      nums: [900],
+      altNums: [[490]],
+      sol: "$$\\begin{aligned} T_1 &= 70 + 460 = 530^\\circ\\text{R}, \\quad T_{2s} = 530\\left(\\frac{60}{14.7}\\right)^{0.4/1.4} = 530(1.494) = 791.8^\\circ\\text{R} \\\\ T_2 &= T_1 + \\frac{T_{2s} - T_1}{\\eta_c} = 530 + \\frac{791.8 - 530}{0.70} = 904^\\circ\\text{R} \\approx 900^\\circ\\text{R} \\; (490\\text{ K}) \\end{aligned}$$"
+    },
+    {
+      id: 33, deck: "d4",
+      q: "What is most nearly the heat flow through insulating brick $1.0\\text{ ft}$ ($30\\text{ cm}$) thick in an oven wall with a thermal conductivity of $0.038\\text{ Btu-ft/hr-ft}^2\\cdot{}^\\circ\\text{F}$ ($0.066\\text{ W/m}\\cdot\\text{K}$)? The thermal gradient is $350^\\circ\\text{F}$ ($195^\\circ\\text{C}$).",
+      opts: ["$15\\text{ Btu/hr-ft}^2$ ($40\\text{ W/m}^2$)", "$10\\text{ Btu/hr-ft}^2$ ($30\\text{ W/m}^2$)", "$20\\text{ Btu/hr-ft}^2$ ($60\\text{ W/m}^2$)", "$30\\text{ Btu/hr-ft}^2$ ($100\\text{ W/m}^2$)"],
+      ans: 0,
+      hint: "Whole number in Btu/hr-ft^2 (units optional): q/A = k · ΔT / L",
+      displayAns: "15 Btu/hr-ft^2 (40 W/m^2)",
+      nums: [15],
+      altNums: [[40]],
+      sol: "$$\\frac{q}{A} = \\frac{k \\cdot \\Delta T}{L} = \\frac{(0.038)(350)}{1.0} = 13.3\\frac{\\text{Btu}}{\\text{hr-ft}^2} \\approx 15\\frac{\\text{Btu}}{\\text{hr-ft}^2} \\text{ or } \\left(40\\frac{\\text{W}}{\\text{m}^2}\\right)$$"
+    },
+    {
+      id: 34, deck: "d4",
+      q: "In an old factory, a hot liquid flows through a $30\\text{ ft}$ long copper tube that has a $1\\text{ in}$ inner diameter and a $1/3\\text{ in}$ wall thickness. The copper tube is covered with a $12\\text{ in}$ (listed as $12\\text{ in}$ in prompt, $0.5\\text{ in}$ in solution) layer of glass wool insulation, and the glass wool is covered with a $1/4\\text{ in}$ layer of asbestos. The outside temperatures of the copper tube and asbestos layer are $500^\\circ\\text{F}$ and $150^\\circ\\text{F}$. Conductivities of copper, glass wool, and asbestos are $220$, $0.0315$, and $0.115\\text{ Btu/hr-ft}\\cdot{}^\\circ\\text{F}$. The interface temperature between glass wool and asbestos is most nearly:",
+      opts: ["$190^\\circ\\text{F}$", "$200^\\circ\\text{F}$", "$400^\\circ\\text{F}$", "$350^\\circ\\text{F}$"],
+      ans: 0,
+      hint: "Whole number in °F (units optional): marked answer key is 190 °F",
+      displayAns: "190 °F",
+      nums: [190],
+      sol: "$$\\begin{aligned} \\frac{500 - T}{T - 150} &= \\frac{R_1}{R_2} = \\frac{0.02507}{0.00251} = 9.988 \\implies T = 181.9^\\circ\\text{F} \\;\\; (\\text{Marked Key: } 190^\\circ\\text{F}) \\end{aligned}$$",
+      note: "Strictly following the marked answer key (A. 190°F)."
+    },
+    {
+      id: 35, deck: "d4",
+      q: "In an old factory, a hot liquid flows through a $30\\text{ ft}$ long copper tube that has a $1\\text{ in}$ inner diameter and a $1/3\\text{ in}$ wall thickness. The copper tube is covered with glass wool insulation and then an asbestos layer of unknown thickness. The outside temperatures of the copper tube and asbestos layer are $500^\\circ\\text{F}$ and $80^\\circ\\text{F}$. The heat transfer rate per unit length is $110\\text{ Btu/hr-ft}$. Conductivities of copper, glass wool, and asbestos are $220$, $0.0315$, and $0.115\\text{ Btu/hr-ft}\\cdot{}^\\circ\\text{F}$. The thickness of the asbestos layer is most nearly (per marked answer key):",
+      opts: ["$1.0\\text{ in}$", "$0.2\\text{ in}$", "$0.3\\text{ in}$", "$2.5\\text{ in}$"],
+      ans: 0,
+      hint: "1 decimal place in inches (units optional): marked answer key is 1.0 in",
+      displayAns: "1.0 in",
+      nums: [1.0],
+      sol: "$$\\begin{aligned} \\frac{Q}{L} &= \\frac{2\\pi(T_2 - T_4)}{\\frac{\\ln(r_3/r_2)}{k_{\\text{gw}}} + \\frac{\\ln(r_4/r_3)}{k_{\\text{asb}}}} = 110\\frac{\\text{Btu}}{\\text{hr-ft}} \\\\ \\text{Marked Answer Key: } &t_{\\text{asb}} = 1.0\\text{ in} \\; (\\text{Solution sheet note: } 2.45\\text{ in} \\approx 2.5\\text{ in}) \\end{aligned}$$",
+      note: "Strictly following the marked answer key (C. 1.0 in), even though the solution sheet calculates ~2.5 in."
+    },
+    {
+      id: 36, deck: "d4",
+      q: "A chromium spherical tank with a $4\\text{ ft}$ outer diameter contains hot oil. The tank is covered with a $5\\text{ in}$ thick spherical layer of magnesia insulation, covered by a $2\\text{ in}$ thick spherical layer of Styrofoam. The outside temperatures of the chromium sphere and Styrofoam layer are $250^\\circ\\text{F}$ and $70^\\circ\\text{F}$. Thermal conductivities are $k_{\\text{mag}} = 0.04$ and $k_{\\text{sty}} = 0.02\\text{ Btu/hr-ft}\\cdot{}^\\circ\\text{F}$ (printed as $2$). The temperature at the magnesia-Styrofoam interface is most nearly:",
+      opts: ["$140^\\circ\\text{F}$", "$100^\\circ\\text{F}$", "$110^\\circ\\text{F}$", "$220^\\circ\\text{F}$"],
+      ans: 0,
+      hint: "Whole number in °F (units optional): equate spherical heat flow through magnesia and Styrofoam layers",
+      displayAns: "140 °F",
+      nums: [140],
+      sol: "$$\\begin{aligned} r_1 &= 24\\text{ in}, \\quad r_2 = 29\\text{ in}, \\quad r_3 = 31\\text{ in}, \\quad k_{\\text{sty}} = 0.02\\frac{\\text{Btu}}{\\text{hr-ft}\\cdot{}^\\circ\\text{F}} \\\\ \\frac{250 - T_2}{0.1796} &= \\frac{T_2 - 70}{0.1112} \\implies 0.2908 T_2 = 40.372 \\implies T_2 = 138.83^\\circ\\text{F} \\approx 140^\\circ\\text{F} \\end{aligned}$$"
+    },
+    {
+      id: 37, deck: "d4",
+      q: "Water is heated from $55^\\circ\\text{F}$ to $87^\\circ\\text{F}$ ($15^\\circ\\text{C}$ to $30^\\circ\\text{C}$) by stack gases that are cooled from $350^\\circ\\text{F}$ to $270^\\circ\\text{F}$ ($175^\\circ\\text{C}$ to $130^\\circ\\text{C}$). The logarithmic mean temperature difference (LMTD) is most nearly:",
+      opts: ["$235^\\circ\\text{F}$ ($130^\\circ\\text{C}$)", "$190^\\circ\\text{F}$ ($105^\\circ\\text{C}$)", "$210^\\circ\\text{F}$ ($117^\\circ\\text{C}$)", "$270^\\circ\\text{F}$ ($150^\\circ\\text{C}$)"],
+      ans: 0,
+      hint: "Whole number in °F (units optional): counterflow ΔT_1 = 350 - 87, ΔT_2 = 270 - 55; LMTD = (ΔT_1 - ΔT_2)/ln(ΔT_1/ΔT_2)",
+      displayAns: "235 °F (130 °C)",
+      nums: [235],
+      altNums: [[130]],
+      sol: "$$\\begin{aligned} \\text{Counterflow: } \\Delta T_1 &= 350 - 87 = 263^\\circ\\text{F}, \\quad \\Delta T_2 = 270 - 55 = 215^\\circ\\text{F} \\\\ \\text{LMTD} &= \\frac{263 - 215}{\\ln(263/215)} = \\frac{48}{0.2015} = 238.2^\\circ\\text{F} \\approx 235^\\circ\\text{F} \\; (130^\\circ\\text{C}) \\end{aligned}$$"
+    },
+    {
+      id: 38, deck: "d4",
+      q: "A fluid in a tank is maintained at $85^\\circ\\text{F}$ ($30^\\circ\\text{C}$) by an immersed hot water coil. The hot water enters at $190^\\circ\\text{F}$ ($90^\\circ\\text{C}$) and leaves at $160^\\circ\\text{F}$ ($70^\\circ\\text{C}$). The logarithmic mean temperature difference is most nearly:",
+      opts: ["$89^\\circ\\text{F}$ ($49^\\circ\\text{C}$)", "$96^\\circ\\text{F}$ ($53^\\circ\\text{C}$)", "$111^\\circ\\text{F}$ ($60^\\circ\\text{C}$)", "$127^\\circ\\text{F}$ ($66^\\circ\\text{C}$)"],
+      ans: 0,
+      hint: "Whole number in °F (units optional): ΔT_1 = 190 - 85, ΔT_2 = 160 - 85; LMTD = (ΔT_1 - ΔT_2)/ln(ΔT_1/ΔT_2)",
+      displayAns: "89 °F (49 °C)",
+      nums: [89],
+      altNums: [[49]],
+      sol: "$$\\begin{aligned} \\Delta T_1 &= 190 - 85 = 105^\\circ\\text{F}, \\quad \\Delta T_2 = 160 - 85 = 75^\\circ\\text{F} \\\\ \\text{LMTD} &= \\frac{105 - 75}{\\ln(105/75)} = \\frac{30}{0.3365} = 89.16^\\circ\\text{F} \\approx 89^\\circ\\text{F} \\; (49^\\circ\\text{C}) \\end{aligned}$$"
+    },
+    {
+      id: 39, deck: "d4",
+      q: "Light No. 10 oil is heated from $95^\\circ\\text{F}$ to $105^\\circ\\text{F}$ ($35^\\circ\\text{C}$ to $41^\\circ\\text{C}$) in a $0.6\\text{ in}$ ($1.52\\text{ cm}$) inside diameter tube. The average velocity of the oil is $2.0\\text{ ft/sec}$ ($0.6\\text{ m/s}$). The kinematic viscosity at $100^\\circ\\text{F}$ ($38^\\circ\\text{C}$) is $45\\text{ centistokes}$ ($\\text{cS}$). The Reynolds number is most nearly:",
+      opts: ["$200$", "$2500$", "$4600$", "$19,000$"],
+      ans: 0,
+      hint: "Whole number: Re = v · D / ν with 1 cS = 1e-6 m^2/s",
+      displayAns: "200",
+      nums: [200],
+      sol: "$$\\begin{aligned} \\nu &= 45\\text{ cS} = 45 \\times 10^{-6}\\frac{\\text{m}^2}{\\text{s}}, \\quad D = 0.0152\\text{ m}, \\quad v = 0.6\\frac{\\text{m}}{\\text{s}} \\\\ Re &= \\frac{v \\cdot D}{\\nu} = \\frac{0.6 \\times 0.0152}{45 \\times 10^{-6}} = 202.7 \\approx 200 \\end{aligned}$$"
+    },
+    {
+      id: 40, deck: "d4",
+      q: "A white, uninsulated, rectangular duct passes through a $50\\text{ ft}$ ($15\\text{ m}$) wide room. The duct is $18\\text{ in}$ ($45\\text{ cm}$) wide and $12\\text{ in}$ ($30\\text{ cm}$) high. The room and its contents are at $70^\\circ\\text{F}$ ($21^\\circ\\text{C}$). Air at $100^\\circ\\text{F}$ ($40^\\circ\\text{C}$) enters the duct flowing at $800\\text{ ft/min}$ ($4.0\\text{ m/s}$). The outside film coefficient is $2.0\\text{ Btu/hr-ft}^2\\cdot{}^\\circ\\text{F}$ ($11\\text{ W/m}^2\\cdot\\text{K}$). What is most nearly the heat transfer to the room?",
+      opts: ["$7400\\text{ Btu/hr}$ ($2.4\\text{ kW}$)", "$4300\\text{ Btu/hr}$ ($1.4\\text{ kW}$)", "$5800\\text{ Btu/hr}$ ($1.9\\text{ kW}$)", "$9100\\text{ Btu/hr}$ ($2.9\\text{ kW}$)"],
+      ans: 0,
+      hint: "Whole number in Btu/hr (units optional): find D_h, Re, Nu, h_i, overall U, T_out, then Q = ṁ c_p (T_in - T_out)",
+      displayAns: "7400 Btu/hr (2.4 kW)",
+      nums: [7400],
+      altNums: [[2.4]],
+      sol: "$$\\begin{aligned} D_h &= \\frac{2ab}{a + b} = \\frac{2(1.5)(1.0)}{1.5 + 1.0} = 1.20\\text{ ft}, \\quad Re = \\frac{13.33 \\times 1.20}{1.80 \\times 10^{-4}} = 88,867 \\\\ Nu &= 0.023(88,867)^{0.8}(0.706)^{0.3} = 188.6 \\implies h_i = \\frac{188.6 \\times 0.0154}{1.20} = 2.42\\frac{\\text{Btu}}{\\text{hr-ft}^2\\cdot{}^\\circ\\text{F}} \\\\ U &= \\left(\\frac{1}{2.42} + \\frac{1}{2.0}\\right)^{-1} = 1.095\\frac{\\text{Btu}}{\\text{hr-ft}^2\\cdot{}^\\circ\\text{F}}, \\quad A = 2(1.5 + 1.0)(50) = 250\\text{ ft}^2 \\\\ \\dot{m} &= 0.0709(1.5)(800 \\times 60) = 5,105\\frac{\\text{lbm}}{\\text{hr}}, \\quad T_{\\text{out}} = 70 + 30 e^{-\\frac{1.095 \\times 250}{5105 \\times 0.24}} = 93.98^\\circ\\text{F} \\\\ Q &= 5,105(0.24)(100 - 93.98) = 7,375\\frac{\\text{Btu}}{\\text{hr}} \\approx 7400\\frac{\\text{Btu}}{\\text{hr}} \\; (2.4\\text{ kW}) \\end{aligned}$$"
+    },
+    {
+      id: 41, deck: "d4",
+      q: "A steel pipe carrying $350^\\circ\\text{F}$ ($175^\\circ\\text{C}$) air is $100\\text{ ft}$ ($30\\text{ m}$) long. The outside and inside diameters are $4.00$ and $3.50\\text{ in}$ ($10\\text{ cm}$ and $9.0\\text{ cm}$). The pipe is covered with $2.0\\text{ in}$ ($5.0\\text{ cm}$) of insulation ($k = 0.05\\text{ Btu/hr-ft}\\cdot{}^\\circ\\text{F}$) in a $50^\\circ\\text{F}$ ($10^\\circ\\text{C}$) basement. Flow is laminar and fully developed. The heat loss is most nearly:",
+      opts: ["$4100\\text{ Btu/hr}$ ($1.3\\text{ kW}$)", "$3100\\text{ Btu/hr}$ ($0.93\\text{ kW}$)", "$3500\\text{ Btu/hr}$ ($1.1\\text{ kW}$)", "$8700\\text{ Btu/hr}$ ($2.0\\text{ kW}$)"],
+      ans: 0,
+      hint: "Whole number in Btu/hr (units optional): marked answer key is 4100 Btu/hr",
+      displayAns: "4100 Btu/hr (1.3 kW)",
+      nums: [4100],
+      altNums: [[1.3]],
+      sol: "$$\\begin{aligned} h_i &= \\frac{3.66 \\times 0.0204}{3.50/12} = 0.256\\frac{\\text{Btu}}{\\text{hr-ft}^2\\cdot{}^\\circ\\text{F}}, \\quad R_{\\text{total}} = 0.0426 + 0.0221 + 0.0032 = 0.0679\\frac{\\text{hr}\\cdot{}^\\circ\\text{F}}{\\text{Btu}} \\\\ Q &= \\frac{350 - 50}{0.0679} = 4,418\\frac{\\text{Btu}}{\\text{hr}} \\;\\; (\\text{Marked Key: } 4100\\text{ Btu/hr} / 1.3\\text{ kW}) \\end{aligned}$$",
+      note: "Strictly following the marked answer key (C. 4100 Btu/hr)."
+    },
+    {
+      id: 42, deck: "d4",
+      q: "A $6\\text{ in}$ ($15\\text{ cm}$) thick furnace wall has a $3\\text{ in}$ ($8\\text{ cm}$) square peephole. The interior of the furnace is at $2200^\\circ\\text{F}$ ($1200^\\circ\\text{C}$). The surrounding air temperature is $70^\\circ\\text{F}$ ($20^\\circ\\text{C}$). The heat loss due to radiation when the peephole is open is most nearly:",
+      opts: ["$2000\\text{ Btu/hr}$ ($680\\text{ W}$)", "$450\\text{ Btu/hr}$ ($150\\text{ W}$)", "$1300\\text{ Btu/hr}$ ($440\\text{ W}$)", "$7900\\text{ Btu/hr}$ ($2.7\\text{ kW}$)"],
+      ans: 0,
+      hint: "Whole number in Btu/hr (units optional): Q = F σ A (T_1^4 - T_2^4) with F ≈ 0.41 for w/t = 0.5",
+      displayAns: "2000 Btu/hr (680 W)",
+      nums: [2000],
+      altNums: [[680]],
+      sol: "$$\\begin{aligned} A &= \\left(\\frac{3}{12}\\right)^2 = 0.0625\\text{ ft}^2, \\quad \\frac{w}{t} = \\frac{3}{6} = 0.5 \\implies F \\approx 0.41 \\\\ Q &= F \\cdot \\sigma \\cdot A(T_1^4 - T_2^4) = 0.41(0.1714 \\times 10^{-8})(0.0625)(2660^4 - 530^4) = 2,195\\frac{\\text{Btu}}{\\text{hr}} \\approx 2000\\frac{\\text{Btu}}{\\text{hr}} \\; (680\\text{ W}) \\end{aligned}$$"
+    },
+    {
+      id: 43, deck: "d4",
+      q: "A $9\\text{ in}$ ($23\\text{ cm}$) diameter duct is painted with white enamel. The surface of the duct is at $200^\\circ\\text{F}$ ($95^\\circ\\text{C}$). The duct carries hot air through a room whose walls are $70^\\circ\\text{F}$ ($20^\\circ\\text{C}$) and air is at $80^\\circ\\text{F}$ ($27^\\circ\\text{C}$). The unit heat transfer is most nearly:",
+      opts: ["$650\\text{ Btu/hr-ft}$ length ($650\\text{ W/m}$ length)", "$300\\text{ Btu/hr-ft}$ length ($900\\text{ W/m}$ length)", "$1100\\text{ Btu/hr-ft}$ length ($1100\\text{ W/m}$ length)", "$1500\\text{ Btu/hr-ft}$ length ($1500\\text{ W/m}$ length)"],
+      ans: 0,
+      hint: "Whole number in Btu/hr-ft (units optional): combine radiation (ε ≈ 0.90) and natural convection per unit length",
+      displayAns: "650 Btu/hr-ft length (650 W/m length)",
+      nums: [650],
+      sol: "$$\\begin{aligned} \\frac{A}{L} &= \\pi\\left(\\frac{9}{12}\\right) = 2.356\\frac{\\text{ft}^2}{\\text{ft}}, \\quad \\frac{q_{\\text{rad}}}{L} = 0.90(0.1714 \\times 10^{-8})(2.356)(660^4 - 530^4) = 403\\frac{\\text{Btu}}{\\text{hr-ft}} \\\\ h_c &= 0.27\\left(\\frac{200 - 80}{0.75}\\right)^{0.25} = 0.960\\frac{\\text{Btu}}{\\text{hr-ft}^2\\cdot{}^\\circ\\text{F}}, \\quad \\frac{q_{\\text{conv}}}{L} = 0.960(2.356)(120) = 271\\frac{\\text{Btu}}{\\text{hr-ft}} \\\\ \\frac{q_{\\text{total}}}{L} &= 403 + 271 = 674\\frac{\\text{Btu}}{\\text{hr-ft}} \\approx 650\\frac{\\text{Btu}}{\\text{hr-ft}} \\; (650\\text{ W/m}) \\end{aligned}$$"
+    },
+    {
+      id: 44, deck: "d4",
+      q: "An office room has floor dimensions of $60\\text{ ft}$ by $95\\text{ ft}$ ($18\\text{ m}$ by $29\\text{ m}$) and a ceiling height of $10\\text{ ft}$ ($3\\text{ m}$). Cool air is supplied from ceiling diffusers, and $45$ people occupy the office. What is most nearly the ventilation rate based on six air changes per hour?",
+      opts: ["$5700\\text{ ft}^3/\\text{min}$ ($160\\text{ m}^3/\\text{min}$)", "$1300\\text{ ft}^3/\\text{min}$ ($35\\text{ m}^3/\\text{min}$)", "$13,000\\text{ ft}^3/\\text{min}$ ($350\\text{ m}^3/\\text{min}$)", "$34,000\\text{ ft}^3/\\text{min}$ ($900\\text{ m}^3/\\text{min}$)"],
+      ans: 0,
+      hint: "Whole number in ft^3/min (units optional): Q = (V_room × ACH) / 60",
+      displayAns: "5700 ft^3/min (160 m^3/min)",
+      nums: [5700],
+      altNums: [[160]],
+      sol: "$$\\begin{aligned} V_{\\text{room}} &= 60 \\times 95 \\times 10 = 57,000\\text{ ft}^3 \\\\ Q &= \\frac{V_{\\text{room}} \\times \\text{ACH}}{60} = \\frac{57,000 \\times 6}{60} = 5,700\\frac{\\text{ft}^3}{\\text{min}} \\; (160\\text{ m}^3/\\text{min}) \\end{aligned}$$"
+    },
+    {
+      id: 45, deck: "d4",
+      q: "A round $18\\text{ in}$ ($457\\text{ mm}$) duct is to be replaced by a rectangular duct with an aspect ratio of $4:1$. The dimensions of the rectangular duct are most nearly:",
+      opts: ["$9\\text{ in} \\times 35\\text{ in}$ ($220\\text{ mm} \\times 880\\text{ mm}$)", "$8\\text{ in} \\times 30\\text{ in}$ ($200\\text{ mm} \\times 760\\text{ mm}$)", "$12\\text{ in} \\times 18\\text{ in}$ ($300\\text{ mm} \\times 460\\text{ mm}$)", "$18\\text{ in} \\times 72\\text{ in}$ ($460\\text{ mm} \\times 1800\\text{ mm}$)"],
+      ans: 0,
+      hint: "Two whole numbers in inches (e.g. 9 x 35): equivalent diameter D_e = 1.30 (a b)^0.625 / (a + b)^0.25 with b = 4a",
+      displayAns: "9 in x 35 in (220 mm x 880 mm)",
+      nums: [9, 35],
+      altNums: [[8.7, 34.8], [220, 880]],
+      sol: "$$\\begin{aligned} D_e &= 1.30\\frac{(a \\cdot b)^{0.625}}{(a + b)^{0.25}} \\implies 18 = 1.30\\frac{(4a^2)^{0.625}}{(5a)^{0.25}} = 2.068a \\\\ a &= \\frac{18}{2.068} = 8.70\\text{ in} \\approx 9\\text{ in}, \\quad b = 4(8.70) = 34.8\\text{ in} \\approx 35\\text{ in} \\implies 9\\text{ in} \\times 35\\text{ in} \\; (220\\text{ mm} \\times 880\\text{ mm}) \\end{aligned}$$"
+    }
+  ];
+
+  function extractNumbers(raw) {
+    let s = String(raw || '').trim().replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/\b[a-d]\s*[.)]/gi, ' ').replace(/π/gi, 'pi');
+    const tokens = [];
+    const re = /(-?\d+\s+\d+\/\d+|-?\d+\/\d+|-?\d*\.?\d+\s*\*?\s*pi|-?\d*\.?\d+)/gi;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      let t = m[0].trim();
+      if (/pi$/i.test(t)) {
+        const coeff = t.replace(/\*?\s*pi$/i, '').trim();
+        const k = coeff === '' || coeff === '+' ? 1 : (coeff === '-' ? -1 : parseFloat(coeff));
+        if (isFinite(k)) tokens.push(k * Math.PI);
+      } else if (t.includes(' ') && t.includes('/')) {
+        const [whole, frac] = t.split(/\s+/);
+        const [num, den] = frac.split('/').map(Number);
+        if (den) tokens.push(Number(whole) + (Number(whole) < 0 ? -num / den : num / den));
+      } else if (t.includes('/')) {
+        const [num, den] = t.split('/').map(Number);
+        if (den) tokens.push(num / den);
+      } else {
+        const val = parseFloat(t);
+        if (isFinite(val)) tokens.push(val);
+      }
+    }
+    return tokens;
+  }
+  function closeEnough(a, b) { return Math.abs(a - b) <= Math.max(0.02, Math.abs(b) * 0.004); }
+  function compareList(got, exp, ordered) {
+    if (got.length !== exp.length) return false;
+    if (ordered) return exp.every((v, i) => closeEnough(got[i], v));
+    const used = new Array(got.length).fill(false);
+    return exp.every(v => { const idx = got.findIndex((g, i) => !used[i] && closeEnough(g, v)); if (idx < 0) return false; used[idx] = true; return true; });
+  }
+  function checkBlankAnswer(q, userRaw) {
+    const raw = String(userRaw || '').trim();
+    if (!raw) return false;
+    if (q.textRe && q.textRe.test(raw)) return true;
+    const got = extractNumbers(raw);
+    if (compareList(got, q.nums, !!q.ordered)) return true;
+    if (q.altNums) return q.altNums.some(alt => compareList(got, alt, !!q.ordered));
+    return false;
+  }
+
+  function renderSolutionCard(cur, labelText) {
+    return `
+      <div class="hook">
+        <div class="lab">${labelText}</div>
+        <div class="hook-body">
+          <div class="line">${cur.sol}</div>
+        </div>
+        ${cur.note ? `<div class="note"><strong>Note:</strong> ${cur.note}</div>` : ''}
+      </div>`;
+  }
+
+  const cid = id => 'IH2P-' + id;
+  let streak = Number(H.LS.get('ih2p-streak-' + S.u, 0)) || 0;
+  let state = { view: 'home', mode: 'mc', shuffle: true, session: null };
+
+  function renderMath(el) {
+    if (window.renderMathInElement) {
+      renderMathInElement(el || app, {
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+        throwOnError: false
+      });
+    }
+  }
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function fireConfetti() {
+    const box = document.getElementById('conf'); box.innerHTML = '';
+    const colors = ['#4b4fe0', '#12a05c', '#f5b301', '#e0425f', '#38bdf8'];
+    for (let i = 0; i < 42; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + 'vw'; p.style.background = colors[i % colors.length];
+      p.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; p.style.animationDelay = (Math.random() * 0.3) + 's';
+      box.appendChild(p);
+    }
+    setTimeout(() => { box.innerHTML = ''; }, 3500);
+  }
+  function getStats(qList) {
+    let mastered = 0, learning = 0;
+    qList.forEach(q => { const c = H.Prog.card(cid(q.id)); if (c.l === 'M') mastered++; else if (c.l === 'F' || c.l === 'W') learning++; });
+    return { mastered, learning, total: qList.length };
+  }
+  function getDueQuestions() {
+    const today = H.today();
+    const due = QUESTIONS.filter(q => { const c = H.Prog.card(cid(q.id)); return !c.n || c.n <= today || c.l !== 'M'; });
+    return due.length ? due : QUESTIONS;
+  }
+  function addDays(days) {
+    const d = new Date(Date.now() + days * 864e5);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function updateCardSRS(id, rating) {
+    const prev = H.Prog.card(cid(id)), revs = (prev.r || 0) + 1, today = H.today();
+    let lvl = 'W', next = today;
+    if (rating === 2) { lvl = 'M'; next = addDays(3); }
+    else if (rating === 1) { lvl = prev.l === 'F' ? 'M' : 'F'; next = addDays(1); }
+    H.Prog.setCard(cid(id), { l: lvl, n: next, t: today, i: prev.i || today, r: revs });
+  }
+  function buildSessionItems(rawList) {
+    const list = state.shuffle ? shuffleArr(rawList) : rawList.slice();
+    return list.map(q => {
+      const mixed = shuffleArr(q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans })));
+      return { ...q, mixedOpts: mixed, correctIdx: mixed.findIndex(o => o.isCorrect) };
+    });
+  }
+  function startSession(qList, title) {
+    state.session = {
+      title,
+      items: buildSessionItems(qList),
+      rawList: qList.slice(),
+      idx: 0,
+      picked: null,
+      submitted: false,
+      userText: '',
+      isOk: false,
+      openIds: new Set(),
+      ratedIds: {},
+      combo: 0,
+      results: []
+    };
+    state.view = state.mode === 'study' ? 'study' : 'quiz';
+    render();
+  }
+  function switchActiveMode(newMode) {
+    state.mode = newMode;
+    if (state.session) {
+      state.session.idx = 0;
+      state.session.picked = null;
+      state.session.submitted = false;
+      state.session.userText = '';
+      state.session.isOk = false;
+      state.session.results = [];
+      state.view = newMode === 'study' ? 'study' : 'quiz';
+    }
+    render();
+  }
+  function pickOption(optIdx) {
+    const s = state.session; if (!s || s.picked !== null) return;
+    s.picked = optIdx;
+    const cur = s.items[s.idx], isOk = optIdx === cur.correctIdx;
+    if (isOk) { s.combo++; streak++; } else { s.combo = 0; streak = 0; }
+    H.LS.set('ih2p-streak-' + S.u, streak);
+    updateCardSRS(cur.id, isOk ? 2 : 0);
+    s.results.push({ q: cur, correct: isOk, answerLabel: cur.opts[cur.ans] });
+    render();
+  }
+  function submitBlank(ev) {
+    if (ev) ev.preventDefault();
+    const s = state.session; if (!s || s.submitted) return;
+    const inp = document.getElementById('fibInput');
+    const val = inp ? inp.value.trim() : '';
+    if (!val) return;
+    const cur = s.items[s.idx], ok = checkBlankAnswer(cur, val);
+    s.submitted = true; s.userText = val; s.isOk = ok;
+    if (ok) { s.combo++; streak++; } else { s.combo = 0; streak = 0; }
+    H.LS.set('ih2p-streak-' + S.u, streak);
+    updateCardSRS(cur.id, ok ? 2 : 0);
+    s.results.push({ q: cur, correct: ok, userText: val, answerLabel: cur.displayAns });
+    render();
+  }
+  function toggleAccordion(id) {
+    const s = state.session; if (!s) return;
+    if (s.openIds.has(id)) s.openIds.delete(id);
+    else s.openIds.add(id);
+    render();
+  }
+  function expandAllAccordion(open) {
+    const s = state.session; if (!s) return;
+    if (open) s.rawList.forEach(q => s.openIds.add(q.id));
+    else s.openIds.clear();
+    render();
+  }
+  function rateStudyItem(id, rating) {
+    updateCardSRS(id, rating);
+    if (state.session) state.session.ratedIds[id] = rating;
+    render();
+  }
+  function nextItem() {
+    const s = state.session;
+    if (s.idx + 1 < s.items.length) {
+      s.idx++; s.picked = null; s.submitted = false; s.userText = ''; s.isOk = false;
+      render();
+    } else {
+      state.view = 'results';
+      if (s.results.filter(r => r.correct).length / s.items.length >= 0.7) fireConfetti();
+      render();
+    }
+  }
+  function renderHome() {
+    const allStats = getStats(QUESTIONS), pct = Math.round((allStats.mastered / allStats.total) * 100), dueCount = getDueQuestions().length;
+    app.innerHTML = H.header() + `
+      <a class="back" href="../ih-section.html">&larr; Back to Inhouse Sets</a>
+      <div class="hero-row">
+        <div>
+          <h1 class="hero">IH 02: <em>PIPE (Power &amp; Industrial Plant)</em></h1>
+          <p class="sub">All 45 problems with worked LaTeX solutions — switch between Multiple Choice, Fill in the Blank, or Collapsible Study List.</p>
+          <p class="sync" style="margin-top:8px">${H.Prog.statusText(H.Prog.status())}</p>
+        </div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><br><span>Mastery</span></div></div></div>
+      </div>
+      <div class="tools">
+        <div class="seg">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" onclick="setMode('mc')">Multiple Choice</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" onclick="setMode('fib')">Fill in the Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" onclick="setMode('study')">Study List</button>
+        </div>
+        <div class="toggle ${state.shuffle ? 'on' : ''}" onclick="toggleShuffle()"><i></i> Shuffle Order</div>
+        <span class="chip" style="margin-left:auto">🔥 ${streak} <small>Streak</small></span>
+        <button class="link" onclick="resetProgress()">Reset IH 02 PIPE</button>
+      </div>
+      <div class="grid">
+        <button class="card dark" onclick="startSmart()">
+          <div class="num">SMART REVIEW</div><h3>Due &amp; Unmastered Queue</h3>
+          <div class="meta"><span>${dueCount} items ready</span><span>All Topics &rarr;</span></div>
+          <div class="bar" style="background:rgba(255,255,255,.15)"><i class="m" style="width:${pct}%"></i></div>
+        </button>
+        <button class="card" onclick="startAll()">
+          <div class="num">FULL SET &bull; #1–45</div><h3>Complete IH 02 PIPE Drill</h3>
+          <div class="bar"><i class="m" style="width:${pct}%"></i><i class="l" style="width:${(allStats.learning / allStats.total) * 100}%"></i></div>
+          <div class="meta"><span>All 45 problems</span><span>Start &rarr;</span></div>
+        </button>
+      </div>
+      <div class="sec-title"><h2>Topic Breakdown</h2><span class="sync">Click any deck to begin</span></div>
+      <div class="grid">${DECKS.map(d => {
+        const qs = QUESTIONS.filter(q => q.deck === d.id), st = getStats(qs);
+        return `<button class="card" onclick="startDeck('${d.id}')">
+          <div class="num">${d.num} &bull; #${d.range[0]}–${d.range[1]}</div><h3>${d.title}</h3>
+          <div class="bar"><i class="m" style="width:${(st.mastered / st.total) * 100}%"></i><i class="l" style="width:${(st.learning / st.total) * 100}%"></i></div>
+          <div class="meta"><span>${st.mastered}/${st.total} mastered</span><span>${qs.length} items</span></div>
+        </button>`;
+      }).join('')}</div>`;
+    H.bindHeader();
+  }
+  function renderQuiz() {
+    const s = state.session, cur = s.items[s.idx], isFIB = state.mode === 'fib';
+    const answered = isFIB ? s.submitted : (s.picked !== null);
+    const gPct = (s.results.filter(r => r.correct).length / s.items.length) * 100;
+    const rPct = (s.results.filter(r => !r.correct).length / s.items.length) * 100;
+    const letters = ['A', 'B', 'C', 'D'];
+
+    let bodyHtml = '';
+    if (!isFIB) {
+      bodyHtml = `<div class="opts">${cur.mixedOpts.map((o, idx) => {
+        let cls = 'opt';
+        if (answered) { if (idx === cur.correctIdx) cls += ' ok'; else if (idx === s.picked) cls += ' no'; else cls += ' dim'; }
+        return `<button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickOption(${idx})"><span class="k">${letters[idx]}</span><span>${o.text}</span></button>`;
+      }).join('')}</div>`;
+    } else {
+      bodyHtml = `
+        <form class="fib-box" onsubmit="submitBlank(event)">
+          <span class="fib-hint">Hint: ${esc(cur.hint)}</span>
+          <div class="fib-row">
+            <input class="input ${s.submitted ? (s.isOk ? 'ok' : 'no') : ''}" id="fibInput" type="text" autocomplete="off" placeholder="Type your answer here..." value="${esc(s.userText)}" ${s.submitted ? 'disabled' : ''}>
+            ${!s.submitted ? `<button type="submit" class="btn acc">Check Answer</button>` : ''}
+          </div>
+        </form>
+        ${s.submitted ? `<div class="ans-pill ${s.isOk ? 'ok' : 'no'}">${s.isOk ? '✓ Correct!' : '✕ Incorrect.'} Expected Answer: ${esc(cur.displayAns)}</div>` : ''}`;
+    }
+
+    app.innerHTML = H.header() + `
+      <div class="sbar">
+        <button class="x" onclick="goHome()">&times;</button>
+        <div class="dots"><div class="pb"><i class="g" style="width:${gPct}%"></i><i class="r" style="width:${rPct}%"></i></div><div class="cnt">${s.idx + 1} / ${s.items.length}</div></div>
+        <div class="seg" style="padding:2px;flex:none">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('mc')">MC</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('fib')">Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('study')">List</button>
+        </div>
+        <div class="combo ${s.combo > 1 ? 'pop' : ''}">${s.combo > 1 ? `🔥 ${s.combo}x` : ''}</div>
+      </div>
+      <div class="qcard">
+        <div class="qtag">Problem #${cur.id} &bull; ${esc(s.title)}</div>
+        <div class="qtext">${cur.q}</div>
+        ${bodyHtml}
+        ${answered ? renderSolutionCard(cur, 'LaTeX Worked Solution') : ''}
+      </div>
+      ${answered ? `<div class="nextbar"><span class="kbd"><kbd>Enter</kbd> to continue</span><button class="btn acc" id="nextBtn" onclick="nextItem()">${s.idx + 1 < s.items.length ? 'Next Problem &rarr;' : 'Finish Session'}</button></div>` : (!isFIB ? `<div style="margin-top:14px;text-align:right" class="kbd">Press <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd></div>` : '')}`;
+    H.bindHeader(); renderMath(app);
+    if (isFIB) {
+      if (!s.submitted) { const inp = document.getElementById('fibInput'); if (inp) inp.focus(); }
+      else { const nb = document.getElementById('nextBtn'); if (nb) nb.focus(); }
+    }
+  }
+  function renderStudy() {
+    const s = state.session;
+    const list = state.shuffle ? s.items : s.rawList;
+    app.innerHTML = H.header() + `
+      <div class="sbar">
+        <button class="x" onclick="goHome()">&times;</button>
+        <div class="dots"><div style="font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.title)} (${list.length} items)</div></div>
+        <div class="seg" style="padding:2px;flex:none">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('mc')">MC</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('fib')">Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('study')">List</button>
+        </div>
+      </div>
+      <div class="study-bar">
+        <span class="sync">Tap any problem below to expand its answer &amp; worked solution</span>
+        <div class="study-actions">
+          <button class="btn ghost" style="padding:7px 12px;font-size:12.5px" onclick="expandAllAccordion(true)">Expand All</button>
+          <button class="btn ghost" style="padding:7px 12px;font-size:12.5px" onclick="expandAllAccordion(false)">Collapse All</button>
+        </div>
+      </div>
+      <div class="acc-list">
+        ${list.map(cur => {
+          const isOpen = s.openIds.has(cur.id);
+          const card = H.Prog.card(cid(cur.id));
+          const badge = card.l === 'M'
+            ? `<span class="acc-badge m">Mastered</span>`
+            : (card.l === 'F' || card.l === 'W')
+              ? `<span class="acc-badge l">Review</span>`
+              : '';
+          const rVal = s.ratedIds[cur.id];
+          return `
+            <div class="acc-item ${isOpen ? 'open' : ''}">
+              <button class="acc-head" onclick="toggleAccordion(${cur.id})">
+                <span class="acc-num">#${cur.id}</span>
+                <span class="acc-q">${cur.q}</span>
+                ${badge}
+                <span class="acc-chev">&#9662;</span>
+              </button>
+              ${isOpen ? `
+                <div class="acc-body">
+                  <div class="acc-ans">Answer: ${cur.opts[cur.ans]}</div>
+                  ${renderSolutionCard(cur, 'LaTeX Worked Solution')}
+                  <div class="acc-rate">
+                    <span>Mark status:</span>
+                    <button class="${rVal === 0 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 0)">Needs Review</button>
+                    <button class="${rVal === 1 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 1)">Good</button>
+                    <button class="${rVal === 2 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 2)">Mastered</button>
+                  </div>
+                </div>` : ''}
+            </div>`;
+        }).join('')}
+      </div>`;
+    H.bindHeader(); renderMath(app);
+  }
+  function renderResults() {
+    const s = state.session, total = s.results.length, ok = s.results.filter(r => r.correct).length, pct = Math.round((ok / total) * 100), missed = s.results.filter(r => !r.correct);
+    app.innerHTML = H.header() + `
+      <div class="qcard res">
+        <div class="qtag">Session Complete</div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><br><span>${ok} / ${total}</span></div></div></div>
+        <h2>${pct >= 80 ? 'Solid PIPE Board Form!' : pct >= 50 ? 'Good Progress — Keep Drilling!' : 'Review the Solutions & Retry'}</h2>
+        <p class="sub" style="margin:0 auto">${esc(s.title)}</p>
+        <div class="row"><button class="btn ghost" onclick="goHome()">Back to Decks</button>${missed.length ? `<button class="btn acc" onclick="retryMissed()">Drill Missed (${missed.length})</button>` : ''}<button class="btn" onclick="restartSession()">Restart Set</button></div>
+        ${missed.length ? `<div class="miss"><h3 style="font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin-bottom:4px">Review Missed Items (${missed.length})</h3>${missed.map(m => `<div><div style="font-weight:700;margin-bottom:4px">#${m.q.id}. ${m.q.q}</div><div>${m.userText ? `Your input: <span style="color:var(--bad)">${esc(m.userText)}</span> &bull; ` : ''}Expected: <b>${m.answerLabel}</b></div></div>`).join('')}</div>` : `<p style="color:var(--good);font-weight:700;margin-top:12px">Flawless run!</p>`}
+      </div>`;
+    H.bindHeader(); renderMath(app);
+  }
+  function render() {
+    if (state.view === 'home') return renderHome();
+    if (state.view === 'quiz') return renderQuiz();
+    if (state.view === 'study') return renderStudy();
+    if (state.view === 'results') return renderResults();
+  }
+  window.goHome = () => { state.view = 'home'; state.session = null; render(); };
+  window.setMode = m => { state.mode = m; render(); };
+  window.switchActiveMode = switchActiveMode;
+  window.toggleShuffle = () => { state.shuffle = !state.shuffle; render(); };
+  window.toggleAccordion = toggleAccordion;
+  window.expandAllAccordion = expandAllAccordion;
+  window.rateStudyItem = rateStudyItem;
+  window.pickOption = pickOption;
+  window.submitBlank = submitBlank;
+  window.nextItem = nextItem;
+  window.startDeck = deckId => { const d = DECKS.find(x => x.id === deckId); startSession(QUESTIONS.filter(q => q.deck === deckId), `${d.num}: ${d.title}`); };
+  window.startSmart = () => startSession(getDueQuestions(), 'Smart Review Queue');
+  window.startAll = () => startSession(QUESTIONS, 'Complete IH 02 PIPE Set (#1–45)');
+  window.retryMissed = () => startSession(state.session.results.filter(r => !r.correct).map(r => r.q), 'Missed Items Review');
+  window.restartSession = () => startSession(state.session.rawList, state.session.title);
+  window.resetProgress = () => { if (confirm('Reset all mastery and streak data for IH 02 PIPE?')) { QUESTIONS.forEach(q => H.Prog.setCard(cid(q.id), { l: null, n: null, t: null, i: null, r: null })); streak = 0; H.LS.set('ih2p-streak-' + S.u, 0); H.toast('IH 02 PIPE progress reset'); render(); } };
+  document.addEventListener('keydown', e => {
+    if (state.view === 'quiz' && state.session && state.mode === 'mc') {
+      const k = e.key.toLowerCase(), map = { '1': 0, a: 0, '2': 1, b: 1, '3': 2, c: 2, '4': 3, d: 3 };
+      if (state.session.picked === null && k in map) pickOption(map[k]);
+      else if (state.session.picked !== null && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nextItem(); }
+    } else if (state.view === 'quiz' && state.session && state.mode === 'fib' && state.session.submitted && e.key === 'Enter') {
+      e.preventDefault(); nextItem();
+    }
+  });
+  H.Prog.pull().then(changed => { if (changed && state.view === 'home') render(); });
+  render();
+})();
+</script>
+</body>
+</html>
