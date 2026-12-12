@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDSP 03 — Ibong Tiririt</title>
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+html,body{max-width:100%;overflow-x:hidden}
+.wrap{max-width:100%;overflow-x:clip}
+.qcard,.hook,.line,.fib-box,.fib-row,.sbar,.acc-list,.acc-item{min-width:0;max-width:100%}
+.toggle{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;user-select:none}
+.toggle i{width:38px;height:22px;border-radius:99px;background:var(--soft2);position:relative;transition:.2s;border:1px solid var(--line);flex:none}
+.toggle i:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.toggle.on i{background:var(--accent);border-color:var(--accent)}.toggle.on i:after{left:18px}.toggle.on{color:var(--ink)}
+.link{color:var(--accent);font-weight:600;font-size:13px}
+.dots{flex:1;min-width:0;display:flex;gap:8px;align-items:center}
+.combo{font-weight:700;font-size:14px;text-align:right}
+.opt{justify-content:flex-start;text-align:left;font-size:15.5px;line-height:1.35;min-width:0;max-width:100%}
+.opt .k{flex:none;width:32px;height:32px;border-radius:10px;background:var(--soft2);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--mute)}
+.opt.ok .k{background:var(--good);color:#fff}.opt.no .k{background:var(--bad);color:#fff}
+.fib-box{display:grid;gap:10px;margin-top:6px}
+.fib-hint{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:10px;display:block}
+.fib-row{display:flex;gap:10px;flex-wrap:wrap}
+.fib-row .input{flex:1 1 180px;min-width:0;font-size:16px;padding:13px 15px}
+.ans-pill{margin-top:10px;padding:11px 14px;border-radius:12px;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.ans-pill.ok{background:var(--good-soft);color:var(--good);border:1px solid var(--good)}
+.ans-pill.no{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad)}
+.hook{margin-top:12px;border-radius:18px;background:var(--soft);border:1px solid var(--line);padding:16px}
+.hook .lab{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.hook .line{font-size:14.5px;line-height:1.65;overflow-x:auto}
+.hook .katex-display{margin:.55em 0;max-width:100%;overflow-x:auto;overflow-y:hidden}
+.study-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.study-actions{display:flex;gap:8px;flex-wrap:wrap}
+.acc-list{display:grid;gap:12px}
+.acc-item{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.acc-item.open{border-color:var(--accent)}
+.acc-head{width:100%;display:flex;align-items:flex-start;gap:12px;padding:16px 18px;background:transparent;border:0;text-align:left;cursor:pointer;color:var(--ink)}
+.acc-num{flex:none;min-width:44px;height:32px;padding:0 10px;border-radius:10px;background:var(--soft2);color:var(--accent);font-weight:800;font-size:13px;display:grid;place-items:center}
+.acc-item.open .acc-num{background:var(--accent);color:#fff}
+.acc-q{flex:1;min-width:0;font-size:15.5px;line-height:1.5;font-weight:600;overflow-wrap:anywhere}
+.acc-badge{flex:none;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--soft2);color:var(--mute)}
+.acc-badge.m{background:var(--good-soft);color:var(--good)}.acc-badge.l{background:#fef3c7;color:#b45309}
+.acc-body{padding:0 18px 18px;border-top:1px dashed var(--line);background:#fcfcfd}
+.acc-ans{margin-top:14px;display:inline-flex;padding:8px 14px;border-radius:12px;background:var(--good-soft);color:var(--good);border:1px solid var(--good);font-weight:700}
+.acc-rate{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);font-weight:600}
+.acc-rate button{padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:12.5px;cursor:pointer}
+.acc-rate button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.miss{margin-top:24px;text-align:left;display:grid;gap:10px}
+.miss div{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 14px;background:#fff;font-size:14.5px;overflow-wrap:anywhere}
+.miss b{color:var(--good)}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="conf" id="conf"></div>
+<script src="../js/config.js"></script>
+<script src="../js/core.js"></script>
+<script>
+(function () {
+  const H = Hub, esc = H.esc, app = document.getElementById('app');
+  const S = H.session();
+  if (!S) { location.replace('../index.html'); return; }
+  document.title = 'MDSP 03 — ' + (H.C.SITE_NAME || 'Review Hub');
+  H.Prog.load();
+
+  const DECKS = [
+    { id: "d1", num: "PART 01", title: "Solved Problems #1–12", range: [1, 12] }
+    // add more decks here, e.g. { id:"d2", num:"PART 02", title:"...", range:[13,26] }
+  ];
+
+  // Q(id, deck, question, options[], answerIndex, solutionLatex)
+  const Q = (id, deck, q, opts, ans, sol) => ({ id, deck, q, opts, ans, sol });
+  const QUESTIONS = [
+    Q(1, "d1", "$900\\text{ kg}$ of load is to be raised using a double threaded ACME screw driven by a motor at $400\\text{ rpm}$. The load is raised at $10\\text{ m/min}$. The screw has a pitch diameter of $36\\text{ mm}$; coefficient of friction on threads is $0.15$. The friction torque on the thrust bearing is $20\\%$ of the total input. Determine the lead angle.",
+      ["$12.465^\\circ$", "$14.265^\\circ$", "$15.462^\\circ$", "$16.452^\\circ$"], 0,
+      "$$\\begin{aligned} L &= \\frac{V}{n} = \\frac{10}{400} = 0.025\\text{ m} = 25\\text{ mm} \\\\ \\lambda &= \\tan^{-1}\\left(\\frac{L}{\\pi D_m}\\right) = \\tan^{-1}\\left(\\frac{25}{36\\pi}\\right) = 12.465^\\circ \\end{aligned}$$"),
+    Q(2, "d1", "A $500\\text{ mm}$ brake drum has a simple brake that absorbs a torque of $250\\text{ N-m}$. The coefficient of friction and contact angle are $0.2$ and $180^\\circ$, and the brake arm length is twice the drum diameter. Determine the minimum braking force applied at the free end of the brake arm.",
+      ["$721.5\\text{ N}$", "$752.1\\text{ N}$", "$275.1\\text{ N}$", "$572.1\\text{ N}$"], 3,
+      "$$\\begin{aligned} \\frac{F_1}{F_2} &= e^{f\\theta} = e^{0.2\\pi} = 1.874, \\quad F_1 - F_2 = \\frac{2T}{D} = \\frac{2(250)}{0.5} = 1000\\text{ N} \\\\ F_2 &= \\frac{1000}{1.874 - 1} = 1144.2\\text{ N}, \\quad a = D,\\; L = 2D \\\\ F_{b,\\min} &= F_2\\frac{a}{L} = \\frac{1144.2}{2} = 572.1\\text{ N} \\end{aligned}$$"),
+    Q(3, "d1", "In a simply-supported shaft of $2\\text{-ft}$ span and $2\\text{-in.}$ diameter, the allowable flexural stress is $6{,}000\\text{ psi}$. Determine the maximum permissible concentrated bending load that may be carried.",
+      ["$854.7\\text{ lb}$", "$485.7\\text{ lb}$", "$587.4\\text{ lb}$", "$785.4\\text{ lb}$"], 3,
+      "$$\\begin{aligned} M_{\\max} &= \\frac{FL}{4}\\;(\\text{load at midspan}), \\quad \\sigma = \\frac{Mc}{I} = \\frac{32M}{\\pi D^3} \\\\ 6000 &= \\frac{32\\,F(24)/4}{\\pi (2)^3} \\implies F = 785.4\\text{ lb} \\end{aligned}$$"),
+    Q(4, "d1", "A tensile load of $8\\text{ tons}$ is transmitted to a rectangular bar of AISI C1020 steel ($S_u = 65{,}000\\text{ psi}$). The width is $1.5$ times the thickness. Find the bar dimensions if the factor of utilization is $0.25$ based on the ultimate strength.",
+      ["$0.5'' \\times 0.75''$", "$1'' \\times 1.5''$", "$1.5'' \\times 2.25''$", "$0.81'' \\times 1.22''$"], 3,
+      "$$\\begin{aligned} N &= \\frac{1}{0.25} = 4 = \\frac{S_u A}{F} = \\frac{65000(1.5b^2)}{8(2000)} \\\\ b^2 &= 0.6564 \\implies b = 0.81'', \\quad h = 1.5b = 1.22'' \\end{aligned}$$"),
+    Q(5, "d1", "A connecting rod is formed from low carbon steel sheet $3/8\\text{ in.}$ thick lined with aluminum $1/8\\text{ in.}$ thick. $E_{st} = 30\\times10^6\\text{ psi}$, $E_{al} = 10.3\\times10^6\\text{ psi}$. If the aluminum has a tensile stress of $10{,}000\\text{ psi}$, what is the corresponding stress of the steel sheet?",
+      ["$12{,}961\\text{ psi}$", "$96{,}122\\text{ psi}$", "$29{,}126\\text{ psi}$", "$26{,}191\\text{ psi}$"], 2,
+      "$$\\epsilon_{al} = \\epsilon_{st} \\implies \\frac{\\sigma_{al}}{E_{al}} = \\frac{\\sigma_{st}}{E_{st}} \\implies \\sigma_{st} = \\frac{30}{10.3}(10{,}000) = 29{,}126\\text{ psi}$$"),
+    Q(6, "d1", "A $1.5\\text{ m}$ long, $9\\text{ cm}$ square bar is held firmly at one end and supports a load of $2000\\text{ kg}$ at the other end. Steel yield strength is $500\\text{ MPa}$. What factor of safety is used if the stress concentration factor is $1.3$?",
+      ["$2.34$", "$3.45$", "$2.67$", "$1.59$"], 3,
+      "$$\\begin{aligned} M &= FL = 2000(9.81)(1.5) = 29{,}430\\text{ N·m} = 29.43\\times10^6\\text{ N·mm} \\\\ I &= \\frac{a^4}{12} = 5{,}467{,}500\\text{ mm}^4, \\quad c = 45\\text{ mm} \\\\ N &= \\frac{S_y I}{K_t M c} = \\frac{500(5{,}467{,}500)}{1.3(29.43\\times10^6)(45)} = 1.59 \\end{aligned}$$"),
+    Q(7, "d1", "A $222.449\\text{ kN}$ tensile load is applied to a round bar of SAE 1025 steel. Using a factor of safety of $4$ and a stress concentration factor of $1.45$, what is the required outside diameter in mm if $D_i/D_o = 0.75$? Yield strength is $276\\text{ MPa}$.",
+      ["$283.34$", "$116.64$", "$98.76$", "$156.54$"], 1,
+      "$$\\begin{aligned} N &= \\frac{S_y}{\\sigma} = \\frac{S_y\\,\\pi(D_o^2 - D_i^2)}{4K_tF} = \\frac{S_y\\,\\pi D_o^2(1 - 0.75^2)}{4K_tF} \\\\ D_o &= \\sqrt{\\frac{4(1.45)(222{,}449)(4)}{\\pi(276)(0.4375)}} = 116.64\\text{ mm} \\end{aligned}$$"),
+    Q(8, "d1", "An abrupt brake lock makes a car skid when traveling at $96.6\\text{ kph}$. It takes $2$ seconds to slow the car to $48.3\\text{ kph}$. How far in meters will it have traveled before the car comes to a stop?",
+      ["$53.64$", "$276$", "$137$", "$876$"], 0,
+      "$$\\begin{aligned} V_i &= 26.83\\text{ m/s}, \\quad V_f = 13.42\\text{ m/s}, \\quad a = \\frac{13.42 - 26.83}{2} = -6.71\\text{ m/s}^2 \\\\ s &= \\frac{0 - V_i^2}{2a} = \\frac{-(26.83)^2}{2(-6.71)} = 53.64\\text{ m} \\end{aligned}$$"),
+    Q(9, "d1", "What is the weight of $2$ steel plates sized $\\frac{3}{4}'' \\times 3'' \\times 20\\text{ ft}$?",
+      ["$1836\\text{ lb}$", "$3667\\text{ lb}$", "$1698\\text{ lb}$", "$1848\\text{ lb}$"], 1,
+      "$$W = \\gamma V = 0.283\\frac{\\text{lb}}{\\text{in}^3}(0.75)(3)(12\\times20)(2) = 3667.68\\text{ lb} \\approx 3667\\text{ lb}$$"),
+    Q(10, "d1", "Determine the load required, in kN, to be applied to a $25\\text{ mm}$ round steel bar $2.5\\text{ m}$ long ($E = 207\\text{ GPa}$) to stretch the bar $1.3\\text{ mm}$.",
+      ["$52.84$", "$60$", "$53.048$", "$42.562$"], 0,
+      "$$F = \\frac{\\delta A E}{L} = \\frac{1.3\\left[\\frac{\\pi}{4}(25)^2\\right](207{,}000)}{2500} = 52{,}837.66\\text{ N} = 52.84\\text{ kN}$$"),
+    Q(11, "d1", "A bus is traveling at $90\\text{ kph}$ when the brakes are applied. If it travels $60\\text{ m}$ before coming to a stop, what is its acceleration in $\\text{m/s}^2$?",
+      ["$-7.08$", "$6.36$", "$-5.21$", "$5.76$"], 2,
+      "$$V_1 = 90\\text{ kph} = 25\\text{ m/s}, \\quad a = \\frac{V_2^2 - V_1^2}{2S} = \\frac{0 - 25^2}{2(60)} = -5.21\\text{ m/s}^2$$"),
+    Q(12, "d1", "Find the torsional deflection, in degrees per foot length, of a steel shaft $1.75\\text{ in.}$ in diameter transmitting $40\\text{ Hp}$ at $1800\\text{ rpm}$. $G = 12\\times10^6\\text{ psi}$.",
+      ["$0.0871$", "$0.00871$", "$0.871$", "$0.000871$"], 0,
+      "$$\\begin{aligned} T &= \\frac{63000\\,Hp}{n} = \\frac{63000(40)}{1800} = 1400\\text{ in·lb} \\\\ \\frac{\\theta}{L} &= \\frac{32T}{\\pi D^4 G} = \\frac{32(1400)}{\\pi(1.75)^4(12\\times10^6)} = 1.27\\times10^{-4}\\frac{\\text{rad}}{\\text{in}} \\\\ &\\Rightarrow 12(1.27\\times10^{-4})\\frac{180}{\\pi} = 0.0871^\\circ/\\text{ft} \\end{aligned}$$")
+  ];
+
+  // Blank-mode data is derived from the correct choice (number(s) inside it)
+  QUESTIONS.forEach(q => {
+    const c = q.opts[q.ans];
+    q.displayAns = c;
+    q.nums = null; q.hint = 'Type the numerical answer (units optional)';
+  });
+
+  function extractNumbers(raw) {
+    let s = String(raw || '').trim().replace(/\\text\{[^}]*\}/g, ' ').replace(/[$\\{}]/g, ' ').replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/−/g, '-').replace(/π/gi, 'pi');
+    const out = [], re = /(-?\d+\s+\d+\/\d+|-?\d+\/\d+|-?\d*\.?\d+(?:e[+-]?\d+)?)/gi; let m;
+    while ((m = re.exec(s)) !== null) {
+      let t = m[0].trim();
+      if (t.includes(' ') && t.includes('/')) { const [w, f] = t.split(/\s+/), [n, d] = f.split('/').map(Number); if (d) out.push(Number(w) + n / d); }
+      else if (t.includes('/')) { const [n, d] = t.split('/').map(Number); if (d) out.push(n / d); }
+      else { const v = parseFloat(t); if (isFinite(v)) out.push(v); }
+    }
+    return out;
+  }
+  const closeEnough = (a, b) => Math.abs(a - b) <= Math.max(0.0005, Math.abs(b) * 0.004);
+  function checkBlank(q, raw) {
+    const got = extractNumbers(raw), exp = q.nums || (q.nums = extractNumbers(q.opts[q.ans]).slice(0, 2));
+    if (!raw.trim() || got.length !== exp.length) return false;
+    return exp.every((v, i) => closeEnough(got[i], v));
+  }
+  const solCard = (cur, lab) => `<div class="hook"><div class="lab">${lab}</div><div class="line">${cur.sol}</div></div>`;
+
+  const cid = id => 'MD03-' + id;
+  let streak = Number(H.LS.get('md03-streak-' + S.u, 0)) || 0;
+  let state = { view: 'home', mode: 'mc', shuffle: true, session: null };
+
+  function renderMath(el) {
+    if (window.renderMathInElement) renderMathInElement(el || app, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false });
+  }
+  const shuffleArr = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function fireConfetti() {
+    const box = document.getElementById('conf'); box.innerHTML = '';
+    const cols = ['#4b4fe0', '#12a05c', '#f5b301', '#e0425f', '#38bdf8'];
+    for (let i = 0; i < 42; i++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + 'vw'; p.style.background = cols[i % 5]; p.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; box.appendChild(p); }
+    setTimeout(() => box.innerHTML = '', 3500);
+  }
+  function getStats(list) { let m = 0, l = 0; list.forEach(q => { const c = H.Prog.card(cid(q.id)); if (c.l === 'M') m++; else if (c.l === 'F' || c.l === 'W') l++; }); return { mastered: m, learning: l, total: list.length }; }
+  function getDue() { const t = H.today(), d = QUESTIONS.filter(q => { const c = H.Prog.card(cid(q.id)); return !c.n || c.n <= t || c.l !== 'M'; }); return d.length ? d : QUESTIONS; }
+  function addDays(n) { const d = new Date(Date.now() + n * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function updateSRS(id, rating) {
+    const p = H.Prog.card(cid(id)), today = H.today(); let l = 'W', n = today;
+    if (rating === 2) { l = 'M'; n = addDays(3); } else if (rating === 1) { l = p.l === 'F' ? 'M' : 'F'; n = addDays(1); }
+    H.Prog.setCard(cid(id), { l, n, t: today, i: p.i || today, r: (p.r || 0) + 1 });
+  }
+  function startSession(list, title) {
+    const arr = state.shuffle ? shuffleArr(list) : list.slice();
+    const items = arr.map(q => { const mixed = shuffleArr(q.opts.map((text, i) => ({ text, isCorrect: i === q.ans }))); return { ...q, mixedOpts: mixed, correctIdx: mixed.findIndex(o => o.isCorrect) }; });
+    state.session = { title, items, rawList: list.slice(), idx: 0, picked: null, submitted: false, userText: '', isOk: false, openIds: new Set(), ratedIds: {}, combo: 0, results: [] };
+    state.view = state.mode === 'study' ? 'study' : 'quiz'; render();
+  }
+  function switchActiveMode(m) {
+    state.mode = m; const s = state.session;
+    if (s) { Object.assign(s, { idx: 0, picked: null, submitted: false, userText: '', isOk: false, results: [] }); state.view = m === 'study' ? 'study' : 'quiz'; }
+    render();
+  }
+  function record(cur, ok, extra) {
+    const s = state.session; if (ok) { s.combo++; streak++; } else { s.combo = 0; streak = 0; }
+    H.LS.set('md03-streak-' + S.u, streak); updateSRS(cur.id, ok ? 2 : 0);
+    s.results.push(Object.assign({ q: cur, correct: ok }, extra)); render();
+  }
+  function pickOption(i) { const s = state.session; if (!s || s.picked !== null) return; s.picked = i; const cur = s.items[s.idx]; record(cur, i === cur.correctIdx, { answerLabel: cur.opts[cur.ans] }); }
+  function submitBlank(ev) {
+    if (ev) ev.preventDefault(); const s = state.session; if (!s || s.submitted) return;
+    const inp = document.getElementById('fibInput'), val = inp ? inp.value.trim() : ''; if (!val) return;
+    const cur = s.items[s.idx], ok = checkBlank(cur, val); s.submitted = true; s.userText = val; s.isOk = ok;
+    record(cur, ok, { userText: val, answerLabel: cur.displayAns });
+  }
+  function nextItem() {
+    const s = state.session;
+    if (s.idx + 1 < s.items.length) { Object.assign(s, { idx: s.idx + 1, picked: null, submitted: false, userText: '', isOk: false }); }
+    else { state.view = 'results'; if (s.results.filter(r => r.correct).length / s.items.length >= 0.7) fireConfetti(); }
+    render();
+  }
+  const modeSeg = (small) => `<div class="seg" ${small ? 'style="padding:2px;flex:none"' : ''}>${[['mc', small ? 'MC' : 'Multiple Choice'], ['fib', small ? 'Blank' : 'Fill in the Blank'], ['study', small ? 'List' : 'Study List']].map(([k, t]) => `<button class="${state.mode === k ? 'on' : ''}" ${small ? 'style="padding:5px 9px;font-size:12px"' : ''} onclick="${small ? 'switchActiveMode' : 'setMode'}('${k}')">${t}</button>`).join('')}</div>`;
+
+  function renderHome() {
+    const st = getStats(QUESTIONS), pct = Math.round(st.mastered / st.total * 100), due = getDue().length;
+    app.innerHTML = H.header() + `
+      <a class="back" href="../index.html">&larr; Back</a>
+      <div class="hero-row"><div>
+        <h1 class="hero">MDSP 03: <em>Ibong Tiririt</em></h1>
+        <p class="sub">Machine Design &amp; Shop Practice — answers follow the PDF key, with worked LaTeX solutions. Multiple Choice, Fill in the Blank, or Study List.</p>
+        <p class="sync" style="margin-top:8px">${H.Prog.statusText(H.Prog.status())}</p></div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><br><span>Mastery</span></div></div></div></div>
+      <div class="tools">${modeSeg(false)}
+        <div class="toggle ${state.shuffle ? 'on' : ''}" onclick="toggleShuffle()"><i></i> Shuffle Order</div>
+        <span class="chip" style="margin-left:auto">🔥 ${streak} <small>Streak</small></span>
+        <button class="link" onclick="resetProgress()">Reset MDSP 03</button></div>
+      <div class="grid">
+        <button class="card dark" onclick="startSmart()"><div class="num">SMART REVIEW</div><h3>Due &amp; Unmastered Queue</h3>
+          <div class="meta"><span>${due} items ready</span><span>All Topics &rarr;</span></div>
+          <div class="bar" style="background:rgba(255,255,255,.15)"><i class="m" style="width:${pct}%"></i></div></button>
+        <button class="card" onclick="startAll()"><div class="num">FULL SET &bull; ${QUESTIONS.length} items</div><h3>Complete MDSP 03 Drill</h3>
+          <div class="bar"><i class="m" style="width:${pct}%"></i><i class="l" style="width:${st.learning / st.total * 100}%"></i></div>
+          <div class="meta"><span>All ${QUESTIONS.length} problems</span><span>Start &rarr;</span></div></button>
+      </div>
+      <div class="sec-title"><h2>Topic Breakdown</h2><span class="sync">Click any deck to begin</span></div>
+      <div class="grid">${DECKS.map(d => { const qs = QUESTIONS.filter(q => q.deck === d.id), s = getStats(qs);
+        return `<button class="card" onclick="startDeck('${d.id}')"><div class="num">${d.num} &bull; #${d.range[0]}–${d.range[1]}</div><h3>${d.title}</h3>
+          <div class="bar"><i class="m" style="width:${s.mastered / s.total * 100}%"></i><i class="l" style="width:${s.learning / s.total * 100}%"></i></div>
+          <div class="meta"><span>${s.mastered}/${s.total} mastered</span><span>${qs.length} items</span></div></button>`; }).join('')}</div>`;
+    H.bindHeader();
+  }
+  function renderQuiz() {
+    const s = state.session, cur = s.items[s.idx], fib = state.mode === 'fib', answered = fib ? s.submitted : s.picked !== null;
+    const g = s.results.filter(r => r.correct).length / s.items.length * 100, r = s.results.filter(x => !x.correct).length / s.items.length * 100, L = ['A', 'B', 'C', 'D'];
+    const body = !fib ? `<div class="opts">${cur.mixedOpts.map((o, i) => { let c = 'opt'; if (answered) c += i === cur.correctIdx ? ' ok' : i === s.picked ? ' no' : ' dim';
+        return `<button class="${c}" ${answered ? 'disabled' : ''} onclick="pickOption(${i})"><span class="k">${L[i]}</span><span>${o.text}</span></button>`; }).join('')}</div>`
+      : `<form class="fib-box" onsubmit="submitBlank(event)"><span class="fib-hint">Hint: ${esc(cur.hint)}</span>
+          <div class="fib-row"><input class="input ${s.submitted ? (s.isOk ? 'ok' : 'no') : ''}" id="fibInput" type="text" autocomplete="off" placeholder="Type your answer here..." value="${esc(s.userText)}" ${s.submitted ? 'disabled' : ''}>
+          ${!s.submitted ? '<button type="submit" class="btn acc">Check Answer</button>' : ''}</div></form>
+        ${s.submitted ? `<div class="ans-pill ${s.isOk ? 'ok' : 'no'}">${s.isOk ? '✓ Correct!' : '✕ Incorrect.'} Expected Answer: ${cur.displayAns}</div>` : ''}`;
+    app.innerHTML = H.header() + `
+      <div class="sbar"><button class="x" onclick="goHome()">&times;</button>
+        <div class="dots"><div class="pb"><i class="g" style="width:${g}%"></i><i class="r" style="width:${r}%"></i></div><div class="cnt">${s.idx + 1} / ${s.items.length}</div></div>
+        ${modeSeg(true)}<div class="combo">${s.combo > 1 ? '🔥 ' + s.combo + 'x' : ''}</div></div>
+      <div class="qcard"><div class="qtag">Problem #${cur.id} &bull; ${esc(s.title)}</div><div class="qtext">${cur.q}</div>${body}${answered ? solCard(cur, 'LaTeX Worked Solution') : ''}</div>
+      ${answered ? `<div class="nextbar"><span class="kbd"><kbd>Enter</kbd> to continue</span><button class="btn acc" id="nextBtn" onclick="nextItem()">${s.idx + 1 < s.items.length ? 'Next Problem &rarr;' : 'Finish Session'}</button></div>` : (!fib ? '<div style="margin-top:14px;text-align:right" class="kbd">Press <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd></div>' : '')}`;
+    H.bindHeader(); renderMath(app);
+    const f = fib && document.getElementById(s.submitted ? 'nextBtn' : 'fibInput'); if (f) f.focus();
+  }
+  function renderStudy() {
+    const s = state.session, list = state.shuffle ? s.items : s.rawList;
+    app.innerHTML = H.header() + `
+      <div class="sbar"><button class="x" onclick="goHome()">&times;</button>
+        <div class="dots"><div style="font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.title)} (${list.length} items)</div></div>${modeSeg(true)}</div>
+      <div class="study-bar"><span class="sync">Tap any problem to expand its answer &amp; worked solution</span>
+        <div class="study-actions"><button class="btn ghost" style="padding:7px 12px;font-size:12.5px" onclick="expandAll(true)">Expand All</button>
+        <button class="btn ghost" style="padding:7px 12px;font-size:12.5px" onclick="expandAll(false)">Collapse All</button></div></div>
+      <div class="acc-list">${list.map(cur => { const open = s.openIds.has(cur.id), c = H.Prog.card(cid(cur.id)), rv = s.ratedIds[cur.id];
+        const badge = c.l === 'M' ? '<span class="acc-badge m">Mastered</span>' : (c.l === 'F' || c.l === 'W') ? '<span class="acc-badge l">Review</span>' : '';
+        return `<div class="acc-item ${open ? 'open' : ''}"><button class="acc-head" onclick="toggleAcc(${cur.id})"><span class="acc-num">#${cur.id}</span><span class="acc-q">${cur.q}</span>${badge}<span>&#9662;</span></button>
+          ${open ? `<div class="acc-body"><div class="acc-ans">Answer: ${cur.opts[cur.ans]}</div>${solCard(cur, 'LaTeX Worked Solution')}
+            <div class="acc-rate"><span>Mark status:</span>${['Needs Review', 'Good', 'Mastered'].map((t, i) => `<button class="${rv === i ? 'on' : ''}" onclick="rateStudy(${cur.id},${i})">${t}</button>`).join('')}</div></div>` : ''}</div>`; }).join('')}</div>`;
+    H.bindHeader(); renderMath(app);
+  }
+  function renderResults() {
+    const s = state.session, total = s.results.length, ok = s.results.filter(r => r.correct).length, pct = Math.round(ok / total * 100), missed = s.results.filter(r => !r.correct);
+    app.innerHTML = H.header() + `
+      <div class="qcard res"><div class="qtag">Session Complete</div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><br><span>${ok} / ${total}</span></div></div></div>
+        <h2>${pct >= 80 ? 'Solid MDSP Board Form!' : pct >= 50 ? 'Good Progress — Keep Drilling!' : 'Review the Solutions & Retry'}</h2>
+        <p class="sub" style="margin:0 auto">${esc(s.title)}</p>
+        <div class="row"><button class="btn ghost" onclick="goHome()">Back to Decks</button>${missed.length ? `<button class="btn acc" onclick="retryMissed()">Drill Missed (${missed.length})</button>` : ''}<button class="btn" onclick="restartSession()">Restart Set</button></div>
+        ${missed.length ? `<div class="miss">${missed.map(m => `<div><div style="font-weight:700;margin-bottom:4px">#${m.q.id}. ${m.q.q}</div><div>${m.userText ? `Your input: <span style="color:var(--bad)">${esc(m.userText)}</span> &bull; ` : ''}Expected: <b>${m.answerLabel}</b></div></div>`).join('')}</div>` : '<p style="color:var(--good);font-weight:700;margin-top:12px">Flawless run!</p>'}</div>`;
+    H.bindHeader(); renderMath(app);
+  }
+  function render() { ({ home: renderHome, quiz: renderQuiz, study: renderStudy, results: renderResults })[state.view](); }
+  Object.assign(window, {
+    goHome: () => { state.view = 'home'; state.session = null; render(); },
+    setMode: m => { state.mode = m; render(); }, switchActiveMode, pickOption, submitBlank, nextItem,
+    toggleShuffle: () => { state.shuffle = !state.shuffle; render(); },
+    toggleAcc: id => { const o = state.session.openIds; o.has(id) ? o.delete(id) : o.add(id); render(); },
+    expandAll: open => { const s = state.session; open ? s.rawList.forEach(q => s.openIds.add(q.id)) : s.openIds.clear(); render(); },
+    rateStudy: (id, r) => { updateSRS(id, r); state.session.ratedIds[id] = r; render(); },
+    startDeck: id => { const d = DECKS.find(x => x.id === id); startSession(QUESTIONS.filter(q => q.deck === id), d.num + ': ' + d.title); },
+    startSmart: () => startSession(getDue(), 'Smart Review Queue'),
+    startAll: () => startSession(QUESTIONS, 'Complete MDSP 03 Set'),
+    retryMissed: () => startSession(state.session.results.filter(r => !r.correct).map(r => r.q), 'Missed Items Review'),
+    restartSession: () => startSession(state.session.rawList, state.session.title),
+    resetProgress: () => { if (confirm('Reset all mastery and streak data for MDSP 03?')) { QUESTIONS.forEach(q => H.Prog.setCard(cid(q.id), { l: null, n: null, t: null, i: null, r: null })); streak = 0; H.LS.set('md03-streak-' + S.u, 0); H.toast('MDSP 03 progress reset'); render(); } }
+  });
+  document.addEventListener('keydown', e => {
+    const s = state.session; if (state.view !== 'quiz' || !s) return;
+    if (state.mode === 'mc') { const k = e.key.toLowerCase(), map = { '1': 0, a: 0, '2': 1, b: 1, '3': 2, c: 2, '4': 3, d: 3 };
+      if (s.picked === null && k in map) pickOption(map[k]); else if (s.picked !== null && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nextItem(); } }
+    else if (state.mode === 'fib' && s.submitted && e.key === 'Enter') { e.preventDefault(); nextItem(); }
+  });
+  H.Prog.pull().then(ch => { if (ch && state.view === 'home') render(); });
+  render();
+})();
+</script>
+</body>
+</html>
