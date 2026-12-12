@@ -106,7 +106,8 @@ window.HUB_DATA = {
          { title: 'Machine Design Final Refresher', desc: '502 questions: concept quizzes by refresher, plus one combined problem-solving quiz with worked solutions.', href: 'quizzes/finalrefresher.html', type: 'quiz' }
       ]},
       { title: 'Problem solving', items: [
-         { title: 'Machine Design Final Refresher', desc: '502 questions: concept quizzes by refresher, plus one combined problem-solving quiz with worked solutions.', href: 'quizzes/finalrefresher.html', type: 'quiz' }
+         { title: 'Machine Design Final Refresher', desc: '502 questions: concept quizzes by refresher, plus one combined problem-solving quiz with worked solutions.', href: 'quizzes/finalrefresher.html', type: 'quiz' },
+         { title: 'Ibong Tiririt 03', desc: 'Mix Problems from Ibong Tiririt MDSP 03.', href: 'quizzes/mdsp03.html', type: 'quiz' }
       ] },
       { title: 'Review materials & PDFs', items: [] }
     ]
