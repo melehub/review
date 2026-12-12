@@ -181,7 +181,7 @@
       if (imported && imported.s) { doc.s = Object.assign({}, imported.s, { u: now }); dirty.s = 1; }
       version++; persist(); queuePush(true);
     },
-    resetAll() { const now = Date.now(); Object.keys(doc.c).forEach(id => { if (id.indexOf('LIB-') === 0) return; /* keep Library progress */ doc.c[id] = { u: now }; dirty.c[id] = 1; }); Object.keys(doc.x).forEach(id => { doc.x[id] = { d: 1, u: now }; dirty.x[id] = 1; }); version++; persist(); queuePush(true); },
+    resetAll() { const now = Date.now(); Object.keys(doc.c).forEach(id => { if (id.indexOf('LIB') === 0) return; /* keep Library progress (LIB- and LIBP-) */ doc.c[id] = { u: now }; dirty.c[id] = 1; }); Object.keys(doc.x).forEach(id => { doc.x[id] = { d: 1, u: now }; dirty.x[id] = 1; }); version++; persist(); queuePush(true); },
     flush: pushNow,
     onStatus(fn) { listeners.push(fn); },
     status: () => status, statusText
