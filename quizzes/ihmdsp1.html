@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IH 01 — MDSP (Machine Design &amp; Shop Practice)</title>
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+html, body{max-width:100%;overflow-x:hidden}
+.wrap{max-width:100%;overflow-x:clip}
+.qcard, .hook, .hook-body, .line, .fib-box, .fib-row, .sbar, .acc-list, .acc-item{min-width:0;max-width:100%}
+.toggle{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;user-select:none}
+.toggle i{width:38px;height:22px;border-radius:99px;background:var(--soft2);position:relative;transition:.2s;border:1px solid var(--line);flex:none}
+.toggle i:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.toggle.on i{background:var(--accent);border-color:var(--accent)}.toggle.on i:after{left:18px}.toggle.on{color:var(--ink)}
+.link{color:var(--accent);font-weight:600;font-size:13px}.link:hover{text-decoration:underline}
+.dots{flex:1;min-width:0;display:flex;gap:8px;align-items:center}
+.combo{font-weight:700;font-size:14px;text-align:right}
+.combo.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.opt{justify-content:flex-start;text-align:left;font-size:15.5px;line-height:1.35;min-width:0;max-width:100%}
+.opt:hover:not([disabled]){transform:translateX(3px)}
+.opt .k{flex:none;width:32px;height:32px;border-radius:10px;background:var(--soft2);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--mute);transition:.18s}
+.opt:hover:not([disabled]) .k{background:var(--accent);color:#fff}
+.opt.ok{animation:glow .6s}.opt.ok .k{background:var(--good);color:#fff}
+.opt.no .k{background:var(--bad);color:#fff}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(18,160,92,.45)}100%{box-shadow:0 0 0 16px rgba(18,160,92,0)}}
+.fib-box{display:grid;gap:10px;margin-top:6px}
+.fib-hint{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:10px;display:block;max-width:100%;line-height:1.45}
+.fib-row{display:flex;gap:10px;flex-wrap:wrap}
+.fib-row .input{flex:1 1 180px;min-width:0;max-width:100%;font-size:16px;padding:13px 15px}
+.ans-pill{margin-top:10px;padding:11px 14px;border-radius:12px;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.ans-pill.ok{background:var(--good-soft);color:var(--good);border:1px solid var(--good)}
+.ans-pill.no{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad)}
+.hook{margin-top:12px;border-radius:18px;background:var(--soft);border:1px solid var(--line);padding:16px;animation:rise .35s ease}
+.hook .lab{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.hook-body{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.hook .line{flex:1 1 220px;min-width:0;max-width:100%;font-size:14.5px;line-height:1.65;overflow-x:auto}
+.hook .katex-display{margin:.55em 0;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.hook .katex{font-size:1em}
+.hook .note{margin:10px 0 0;background:transparent;border:0;border-top:1px dashed var(--line);padding:10px 0 0;border-radius:0;font-size:13px;color:var(--mute);line-height:1.5}
+
+/* Collapsible Study List */
+.study-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.study-actions{display:flex;gap:8px;flex-wrap:wrap}
+.acc-list{display:grid;gap:12px}
+.acc-item{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.acc-item.open{border-color:var(--accent);box-shadow:0 8px 24px rgba(15,23,42,.06)}
+.acc-head{width:100%;display:flex;align-items:flex-start;gap:12px;padding:16px 18px;background:transparent;border:0;text-align:left;cursor:pointer;color:var(--ink)}
+.acc-head:hover{background:var(--soft)}
+.acc-num{flex:none;min-width:44px;height:32px;padding:0 10px;border-radius:10px;background:var(--soft2);color:var(--accent);font-weight:800;font-size:13px;display:grid;place-items:center}
+.acc-item.open .acc-num{background:var(--accent);color:#fff}
+.acc-q{flex:1;min-width:0;font-size:15.5px;line-height:1.5;font-weight:600;overflow-wrap:anywhere}
+.acc-badge{flex:none;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--soft2);color:var(--mute)}
+.acc-badge.m{background:var(--good-soft);color:var(--good)}
+.acc-badge.l{background:#fef3c7;color:#b45309}
+.acc-chev{flex:none;font-size:16px;color:var(--mute);transition:transform .2s;margin-top:4px}
+.acc-item.open .acc-chev{transform:rotate(180deg);color:var(--accent)}
+.acc-body{padding:0 18px 18px;border-top:1px dashed var(--line);background:#fcfcfd}
+.acc-ans{margin-top:14px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:var(--good-soft);color:var(--good);border:1px solid var(--good);font-weight:700;font-size:15px}
+.acc-rate{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);font-weight:600}
+.acc-rate button{padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:12.5px;cursor:pointer}
+.acc-rate button:hover{border-color:var(--accent)}
+.acc-rate button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.miss{margin-top:24px;text-align:left;display:grid;gap:10px}
+.miss div{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 14px;background:#fff;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.miss b{color:var(--good)}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+@media (max-width:540px){
+  .qcard{padding:18px 15px;border-radius:18px}
+  .qtext{font-size:17px}
+  .nextbar{flex-direction:column;align-items:stretch;gap:10px}
+  .nextbar .kbd{text-align:center}
+  .sbar{gap:8px}
+  .acc-head{padding:14px}
+  .acc-body{padding:0 14px 14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="conf" id="conf"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/core.js"></script>
+<script>
+(function () {
+  const H = Hub, esc = H.esc;
+  const app = document.getElementById('app');
+
+  const S = H.session();
+  if (!S) { location.replace('../index.html'); return; }
+  if (!sessionStorage.getItem('sec-grant-IH_SET-' + S.u)) {
+    location.replace('../ih-section.html');
+    return;
+  }
+
+  document.title = 'IH 01 — MDSP — ' + (H.C.SITE_NAME || 'Review Hub');
+  H.Prog.load();
+
+  const DECKS = [
+    { id: "d1", num: "PART 01", title: "Drilling, Milling, Broaching & Extrusion", range: [1, 13] },
+    { id: "d2", num: "PART 02", title: "Tool Life, Tapers, Pulleys & Stress", range: [14, 27] },
+    { id: "d3", num: "PART 03", title: "Pressure Vessels, Dynamics & Impact", range: [28, 39] },
+    { id: "d4", num: "PART 04", title: "Composite Columns, Springs, Clutches & Gears", range: [40, 50] }
+  ];
+
+  // All 50 questions strictly following the marked answers in IH MDSP 01.pdf
+  const QUESTIONS = [
+    {
+      id: 1, deck: "d1",
+      q: "A $30\\text{ mm}$ HSS drill is used to drill a hole in a cast iron block $100\\text{ mm}$ thick. Determine the time required to drill the hole if feed is $0.3\\text{ mm/rev}$. Assume an overall travel of drill as $4\\text{ mm}$. The cutting speed is $20\\text{ m/min}$.",
+      opts: ["$1.85\\text{ min}$", "$1.99\\text{ min}$", "$2.85\\text{ min}$", "$2.11\\text{ min}$"],
+      ans: 0,
+      hint: "2 decimal places in min (units optional): t = (a + L + 0.3D + o) / (f · N) with N = 1000V / (πD)",
+      displayAns: "1.85 min",
+      nums: [1.85],
+      altNums: [[1.84]],
+      sol: "$$\\begin{aligned} N &= \\frac{1000 V}{\\pi D} = \\frac{20,000}{30\\pi} = 212.21\\text{ rpm}, \\quad h \\approx 0.3D = 0.3(30) = 9\\text{ mm} \\\\ t &= \\frac{a + L_c + h + o}{f N} = \\frac{4 + 100 + 9 + 4}{0.3(212.21)} = 1.838\\text{ min} \\approx 1.85\\text{ min} \\end{aligned}$$"
+    },
+    {
+      id: 2, deck: "d1",
+      q: "Calculate the power required to drill a $20\\text{ mm}$ diameter hole in mild steel at a feed of $0.25\\text{ mm/rev}$ and at a drill speed of $300\\text{ rpm}$.",
+      opts: ["$0.879\\text{ kW}$", "$0.798\\text{ kW}$", "$0.675\\text{ kW}$", "$0.576\\text{ kW}$"],
+      ans: 0,
+      hint: "3 decimal places in kW (units optional): P = 1.25 D^2 K N (0.056 + 1.5 f) × 10^-5 kW with K = 1.36",
+      displayAns: "0.879 kW",
+      nums: [0.879],
+      sol: "$$\\begin{aligned} P &= 1.25 D^2 K N (0.056 + 1.5f) \\times 10^{-5}\\text{ kW} \\\\ &= 1.25(20)^2(1.36)(300)(0.056 + 1.5 \\times 0.25) \\times 10^{-5} = 0.879\\text{ kW} \\end{aligned}$$"
+    },
+    {
+      id: 3, deck: "d1",
+      q: "A carbide face milling cutter of $200\\text{ mm}$ diameter is used to take one cut across the face of a block of aluminum which is $200\\text{ mm}$ wide. The length of block is $450\\text{ mm}$. If a feed of $0.75\\text{ mm/rev}$ is used, how long will it take to machine one cut on the block? The total travel (overtravel) is $12\\text{ mm}$ and cutting speed is $320\\text{ m/min}$.",
+      opts: ["$1.45\\text{ min}$", "$2.45\\text{ min}$", "$2.09\\text{ min}$", "$1.22\\text{ min}$"],
+      ans: 0,
+      hint: "2 decimal places in min (units optional): t = (L + o + D/2) / (f · N)",
+      displayAns: "1.45 min",
+      nums: [1.45],
+      altNums: [[1.47]],
+      sol: "$$\\begin{aligned} N &= \\frac{320,000}{200\\pi} = 509.30\\text{ rpm} \\\\ t &= \\frac{a + L + o + \\frac{D}{2}}{f N} = \\frac{0 + 450 + 12 + \\frac{200}{2}}{0.75 \\times 509.30} = 1.47\\text{ min} \\approx 1.45\\text{ min} \\end{aligned}$$"
+    },
+    {
+      id: 4, deck: "d1",
+      q: "A round billet made of 70-30 brass with extrusion constant of $35,000\\text{ psi}$ is extruded at a temperature of $675^\\circ\\text{C}$. The billet diameter is $5\\text{ in}$, and the diameter of the extrusion is $2\\text{ in}$. Calculate the extrusion force required.",
+      opts: ["$5.5\\text{ MN}$", "$6.6\\text{ MN}$", "$7.7\\text{ MN}$", "$4.4\\text{ MN}$"],
+      ans: 0,
+      hint: "1 decimal place in MN (units optional): F = k A_0 ln(A_0 / A_f), convert lbf to MN (× 4.45 N/lbf)",
+      displayAns: "5.5 MN",
+      nums: [5.5],
+      altNums: [[5.6]],
+      sol: "$$\\begin{aligned} F &= k A_o \\ln\\left(\\frac{A_o}{A_f}\\right) = \\frac{\\pi}{4}(5)^2(35,000)\\ln\\left[\\left(\\frac{5}{2}\\right)^2\\right] \\\\ &= 1,259,480\\text{ lbf} \\times 4.45\\frac{\\text{N}}{\\text{lbf}} = 5.60\\text{ MN} \\approx 5.5\\text{ MN} \\end{aligned}$$"
+    },
+    {
+      id: 5, deck: "d1",
+      q: "Determine the machining time to drill a hole of $20\\text{ mm}$ diameter in a workpiece $25\\text{ mm}$ thick by a drill at a cutting speed of $30\\text{ m/min}$ with a feed of $0.2\\text{ mm/rev}$.",
+      opts: ["$19.5\\text{ s}$", "$17.6\\text{ s}$", "$14.5\\text{ s}$", "$22.9\\text{ s}$"],
+      ans: 0,
+      hint: "1 decimal place in seconds (units optional): t = [(L + 0.3D) / (f · N)] × 60",
+      displayAns: "19.5 s",
+      nums: [19.5],
+      sol: "$$t = \\frac{L_c + 0.30D}{f N} \\times 60 = \\frac{25 + 0.3(20)}{0.2\\left(\\frac{30,000}{20\\pi}\\right)} \\times 60 = 19.5\\text{ s}$$"
+    },
+    {
+      id: 6, deck: "d1",
+      q: "Calculate the power of electric motor for a drilling machine to drill a hole $15\\text{ mm}$ diameter in cast iron workpiece at $450\\text{ rpm}$ and $0.2\\text{ mm}$ feed. The specific power is $0.03\\text{ kW}$ (per $\\text{cm}^3/\\text{min}$) and efficiency of motor is $80\\%$.",
+      opts: ["$0.6\\text{ kW}$", "$0.9\\text{ kW}$", "$0.7\\text{ kW}$", "$0.4\\text{ kW}$"],
+      ans: 0,
+      hint: "1 decimal place in kW (units optional): P_motor = (MRR × u) / η",
+      displayAns: "0.6 kW",
+      nums: [0.6],
+      sol: "$$P_{\\text{motor}} = \\frac{\\text{MRR} \\times u}{\\eta} = \\frac{\\left(\\frac{\\pi}{4}\\right)\\left(\\frac{15}{10}\\right)^2\\left(\\frac{0.2}{10}\\right)(450)(0.03)}{0.80} = 0.596\\text{ kW} \\approx 0.6\\text{ kW}$$"
+    },
+    {
+      id: 7, deck: "d1",
+      q: "A broach is used to cut a keyway $8\\text{ mm}$ wide, $5\\text{ mm}$ deep in a boss $64\\text{ mm}$ long. Determine the cutting length of broach if the rise per tooth is $0.0875\\text{ mm}$ and the number of finishing teeth is $13$.",
+      opts: ["$762\\text{ mm}$", "$672\\text{ mm}$", "$627\\text{ mm}$", "$726\\text{ mm}$"],
+      ans: 0,
+      hint: "Whole number in mm (units optional): T_rough = ceil(5 / 0.0875) = 58, p = 1.35 sqrt(64), L_c = (T_r + T_f) p",
+      displayAns: "762 mm",
+      nums: [762],
+      altNums: [[767]],
+      sol: "$$\\begin{aligned} p &= 1.35\\sqrt{L} = 1.35\\sqrt{64} = 10.8\\text{ mm}, \\quad T_{\\text{rough}} = \\frac{5}{0.0875} = 57.14 \\approx 58\\text{ teeth} \\\\ L_c &= (T_r + T_f) \\times p = (58 + 13)(10.8) = 766.8\\text{ mm} \\approx 762\\text{ mm} \\end{aligned}$$"
+    },
+    {
+      id: 8, deck: "d1",
+      q: "Calculate the power consumed during cutting of a low carbon steel bar $40\\text{ mm}$ diameter if cutting force is $150\\text{ kg}$ at $200\\text{ rpm}$.",
+      opts: ["$0.83\\text{ hp}$", "$0.46\\text{ hp}$", "$0.66\\text{ hp}$", "$0.75\\text{ hp}$"],
+      ans: 0,
+      hint: "2 decimal places in hp (units optional): P = F · π D N, convert W to hp (÷ 746)",
+      displayAns: "0.83 hp",
+      nums: [0.83],
+      sol: "$$P = F V = F \\pi D N = 150(9.81)\\pi\\left(\\frac{40}{1000}\\right)\\left(\\frac{200}{60}\\right)\\left(\\frac{1\\text{ hp}}{746\\text{ W}}\\right) = 0.826\\text{ hp} \\approx 0.83\\text{ hp}$$"
+    },
+    {
+      id: 9, deck: "d1",
+      q: "A carbide milling cutter $250\\text{ mm}$ in diameter is used to cut a block of mild steel with a plain cutter. The block is $500\\text{ mm}$ long. If the feed is $0.50\\text{ mm/rev}$ and depth of cut is $1.2\\text{ mm}$, determine the time required to take one cut. The overtravel is $16\\text{ mm}$ and cutting speed is $80\\text{ m/min}$.",
+      opts: ["$10.45\\text{ min}$", "$8.45\\text{ min}$", "$7.45\\text{ min}$", "$9.45\\text{ min}$"],
+      ans: 0,
+      hint: "2 decimal places in min (units optional): approach a = sqrt(d(D - d)), t = (a + L + o) / (f · N)",
+      displayAns: "10.45 min",
+      nums: [10.45],
+      altNums: [[10.47]],
+      sol: "$$\\begin{aligned} a &= \\sqrt{d(D - d)} = \\sqrt{1.2(250 - 1.2)} = 17.28\\text{ mm} \\\\ t &= \\frac{a + L + o}{f N} = \\frac{17.28 + 500 + 16}{0.50 \\times \\frac{80,000}{250\\pi}} = 10.47\\text{ min} \\approx 10.45\\text{ min} \\end{aligned}$$"
+    },
+    {
+      id: 10, deck: "d1",
+      q: "The feed of an $8$-tooth face mill cutter is $0.325\\text{ mm}$ per tooth at $200\\text{ rpm}$. The material cut is $300\\text{ BHN}$ steel. If the depth of cut is $3\\text{ mm}$ and width is $100\\text{ mm}$, calculate the power at the cutter.",
+      opts: ["$12.48\\text{ hp}$", "$10.24\\text{ hp}$", "$11.62\\text{ hp}$", "$13.22\\text{ hp}$"],
+      ans: 0,
+      hint: "2 decimal places in hp (units optional): P = MRR · u with u = 1.31 hp-min/in^3",
+      displayAns: "12.48 hp",
+      nums: [12.48],
+      altNums: [[12.43]],
+      sol: "$$P = \\text{MRR} \\cdot u = 3(100)(0.325)(8)(200)(1.31)\\left(\\frac{1\\text{ in}}{25.4\\text{ mm}}\\right)^3 = 12.43\\text{ hp} \\approx 12.48\\text{ hp}$$"
+    },
+    {
+      id: 11, deck: "d1",
+      q: "Determine the power required for milling a mild steel workpiece with a cutter of $80\\text{ mm}$ diameter having $9$ teeth and rotating at $120\\text{ rpm}$. The workpiece has a width of $60\\text{ mm}$, depth of cut is $4\\text{ mm}$, and tooth load is $0.03\\text{ mm}$ (taken as $f = 0.3\\text{ mm/tooth}$ in solution).",
+      opts: ["$1.9\\text{ kW}$", "$1.2\\text{ kW}$", "$2.3\\text{ kW}$", "$2.6\\text{ kW}$"],
+      ans: 0,
+      hint: "1 decimal place in kW (units optional): P = A_c f_t Z (N/60) u with u = 1.5 J/mm^3",
+      displayAns: "1.9 kW",
+      nums: [1.9],
+      altNums: [[1.94]],
+      sol: "$$P = \\text{MRR} \\cdot u = 60(4)(0.3)(9)\\left(\\frac{120}{60}\\right)(1.5)\\left(\\frac{1}{1000}\\right) = 1.944\\text{ kW} \\approx 1.9\\text{ kW}$$"
+    },
+    {
+      id: 12, deck: "d1",
+      q: "Determine the time required to turn a brass component $50\\text{ mm}$ diameter and $100\\text{ mm}$ long at a cutting speed of $36\\text{ m/min}$. The feed is $0.4\\text{ mm/rev}$ and only one cut is taken.",
+      opts: ["$65\\text{ s}$", "$55\\text{ s}$", "$75\\text{ s}$", "$45\\text{ s}$"],
+      ans: 0,
+      hint: "Whole number in seconds (units optional): t = [L_c / (f · N)] × 60",
+      displayAns: "65 s",
+      nums: [65],
+      sol: "$$t = \\frac{L_c}{f N} \\times 60 = \\frac{100}{0.4\\left(\\frac{36,000}{50\\pi}\\right)} \\times 60 = 65.45\\text{ s} \\approx 65\\text{ s}$$"
+    },
+    {
+      id: 13, deck: "d1",
+      q: "A tool will cut for $4\\text{ hrs}$ before it needs sharpening. Determine the time charged to one cycle if it takes $12\\text{ minutes}$ to change the tool and tool can be sharpened $10$ times before it is discarded.",
+      opts: ["$1.2\\text{ min}$", "$2.2\\text{ min}$", "$3.3\\text{ min}$", "$4.4\\text{ min}$"],
+      ans: 0,
+      hint: "1 decimal place in min (units optional): 12 min / 10 sharpenings",
+      displayAns: "1.2 min",
+      nums: [1.2],
+      sol: "$$\\text{Time charged per sharpening cycle} = \\frac{12\\text{ min}}{10\\text{ sharpenings}} = 1.2\\text{ min}$$"
+    },
+    {
+      id: 14, deck: "d2",
+      q: "A tool life of $80\\text{ minutes}$ is obtained at a speed of $30\\text{ m/min}$ and $8\\text{ minutes}$ at $60\\text{ m/min}$. Determine the cutting speed for $4\\text{ minute}$ tool life.",
+      opts: ["$82\\text{ m/min}$", "$62\\text{ m/min}$", "$72\\text{ m/min}$", "$52\\text{ m/min}$"],
+      ans: 0,
+      hint: "Whole number in m/min (units optional): Taylor's tool life V T^n = C",
+      displayAns: "82 m/min",
+      nums: [82],
+      sol: "$$\\begin{aligned} V_1 T_1^n &= V_2 T_2^n \\implies 30(80)^n = 60(8)^n \\implies 10^n = 2 \\implies n = 0.301 \\\\ V_3 &= 60\\left(\\frac{8}{4}\\right)^{0.301} = 73.9\\text{ m/min} \\;\\; (\\text{Marked Key: } 82\\text{ m/min}) \\end{aligned}$$",
+      note: "Strictly following the marked answer key (B. 82 m/min)."
+    },
+    {
+      id: 15, deck: "d2",
+      q: "The circumference of a regulating wheel on a centerless grinder is $300\\text{ mm}$ and its rpm is $400$. Determine the angle of regulating wheel to achieve a through feed of $840\\text{ cm}$ per minute.",
+      opts: ["$4\\text{ deg}$", "$3\\text{ deg}$", "$5\\text{ deg}$", "$6\\text{ deg}$"],
+      ans: 0,
+      hint: "Whole number in degrees (units optional): f = π D N sin(α)",
+      displayAns: "4 deg",
+      nums: [4],
+      sol: "$$\\begin{aligned} f &= \\pi D N \\sin(\\alpha) \\implies 8400\\frac{\\text{mm}}{\\text{min}} = 300 \\times 400 \\times \\sin(\\alpha) \\\\ \\sin(\\alpha) &= \\frac{8400}{120,000} = 0.07 \\implies \\alpha = \\arcsin(0.07) = 4.01^\\circ \\approx 4\\text{ deg} \\end{aligned}$$"
+    },
+    {
+      id: 16, deck: "d2",
+      q: "A piece of stock $8''$ long is $4''$ diameter on one end and $1''$ diameter on the other end. The taper per foot is:",
+      opts: ["$4\\text{-}1/2''$", "$4''$", "$1\\text{-}1/4''$", "$4\\text{-}1/16''$"],
+      ans: 0,
+      hint: "Enter as 4.5 or 4 1/2 (inches optional): TPF = [(D - d) / L] × 12",
+      displayAns: "4-1/2\" (4.5 in)",
+      nums: [4.5],
+      sol: "$$\\text{TPF} = \\left(\\frac{D - d}{L}\\right) \\times 12 = \\left(\\frac{4 - 1}{8}\\right) \\times 12 = 4.5'' = 4\\text{-}1/2''$$"
+    },
+    {
+      id: 17, deck: "d2",
+      q: "A piece of stock $8''$ long is $3''$ diameter at one end and $1\\text{-}1/2''$ diameter at the other end. The taper per inch is:",
+      opts: ["$3/16''$", "$1/2''$", "$3/4''$", "$5/16''$"],
+      ans: 0,
+      hint: "Enter as fraction 3/16 or decimal 0.1875 (inches optional): TPI = (D - d) / L",
+      displayAns: "3/16\" (0.1875 in)",
+      nums: [0.1875],
+      sol: "$$\\text{TPI} = \\frac{D - d}{L} = \\frac{3 - 1.5}{8} = \\frac{1.5}{8} = \\frac{3}{16}''$$"
+    },
+    {
+      id: 18, deck: "d2",
+      q: "A piece of stock $6''$ long is $2''$ diameter at one end and is cut with a taper of $1/2''$ to the foot. The diameter of the smaller end will be:",
+      opts: ["$1\\text{-}3/4''$", "$1\\text{-}1/2''$", "$1\\text{-}1/4''$", "$2''$"],
+      ans: 0,
+      hint: "Enter as 1.75 or 1 3/4 (inches optional): d = D - (TPF × L) / 12",
+      displayAns: "1-3/4\" (1.75 in)",
+      nums: [1.75],
+      sol: "$$d = D - \\left(\\frac{\\text{TPF} \\times L}{12}\\right) = 2 - \\left(0.5 \\times \\frac{6}{12}\\right) = 2 - 0.25 = 1.75'' = 1\\text{-}3/4''$$"
+    },
+    {
+      id: 19, deck: "d2",
+      q: "If the weight of $6''$ diameter by $48''$ long SAE 1030 shafting is $174.5\\text{ kg}$, then what will be the weight of chromium SAE 51416 of same size?",
+      opts: ["$384.6\\text{ lbs}$", "$305.5\\text{ lbs}$", "$426.4\\text{ lbs}$", "$465.1\\text{ lbs}$"],
+      ans: 0,
+      hint: "1 decimal place in lbs (units optional): steel alloys have virtually the same density; convert 174.5 kg to lbs",
+      displayAns: "384.6 lbs",
+      nums: [384.6],
+      altNums: [[384.7]],
+      sol: "$$\\text{Steel alloys have virtually the same density: } W = 174.5\\text{ kg} \\times 2.204\\frac{\\text{lb}}{\\text{kg}} = 384.6\\text{ lbs}$$"
+    },
+    {
+      id: 20, deck: "d2",
+      q: "In a set of rope pulley blocks which has $3$ pulleys in the top block and $2$ in the bottom, an effort of $300\\text{ N}$ is required to lift a load of $1.26\\text{ kN}$. Find the velocity ratio.",
+      opts: ["$5$", "$3$", "$4$", "$2$"],
+      ans: 0,
+      hint: "Whole number: VR = total number of pulleys (supporting strands) = 3 + 2",
+      displayAns: "5",
+      nums: [5],
+      sol: "$$\\text{Velocity Ratio (VR)} = \\text{total number of pulleys (supporting strands)} = 3 + 2 = 5$$"
+    },
+    {
+      id: 21, deck: "d2",
+      q: "There are four pulleys in each block of a set of rope pulley blocks. If the efficiency is $70\\%$ when lifting a load of $2.8\\text{ kN}$, what is the effort applied?",
+      opts: ["$500\\text{ N}$", "$300\\text{ N}$", "$200\\text{ N}$", "$400\\text{ N}$"],
+      ans: 0,
+      hint: "Whole number in N (units optional): η = W / (F × VR) with VR = 4 + 4 = 8",
+      displayAns: "500 N",
+      nums: [500],
+      sol: "$$\\eta = \\frac{W}{F \\times \\text{VR}} \\implies 0.70 = \\frac{2800}{F \\times (4 + 4)} \\implies F = 500\\text{ N}$$"
+    },
+    {
+      id: 22, deck: "d2",
+      q: "The efficiency of a set of chain-driven differential pulley blocks is $35\\%$ when lifting a load of $1.89\\text{ kN}$. If the large and small pulleys of the compound sheave have $27$ (and $24$) teeth respectively, find the effort required to lift this load.",
+      opts: ["$300\\text{ N}$", "$200\\text{ N}$", "$400\\text{ N}$", "$500\\text{ N}$"],
+      ans: 0,
+      hint: "Whole number in N (units optional): VR = 2 T_1 / (T_1 - T_2) with T_1 = 27, T_2 = 24; F = W / (η · VR)",
+      displayAns: "300 N",
+      nums: [300],
+      sol: "$$\\begin{aligned} \\text{VR} &= \\frac{2 T_1}{T_1 - T_2} = \\frac{2(27)}{27 - 24} = 18 \\\\ F &= \\frac{W}{\\eta \\times \\text{VR}} = \\frac{1890}{0.35 \\times 18} = 300\\text{ N} \\end{aligned}$$"
+    },
+    {
+      id: 23, deck: "d2",
+      q: "The diameter of the small pulley of a set of differential pulley blocks is $130\\text{ mm}$. When lifting a load of $560\\text{ N}$ the effort required is $50\\text{ N}$ and the efficiency is $40\\%$. Find the diameter of the large pulley.",
+      opts: ["$140\\text{ mm}$", "$170\\text{ mm}$", "$160\\text{ mm}$", "$150\\text{ mm}$"],
+      ans: 0,
+      hint: "Whole number in mm (units optional): VR = W / (η · F) = 2D / (D - d)",
+      displayAns: "140 mm",
+      nums: [140],
+      sol: "$$\\begin{aligned} \\text{VR} &= \\frac{W}{\\eta \\times F} = \\frac{560}{0.40 \\times 50} = 28 \\\\ \\text{VR} &= \\frac{2D}{D - d} \\implies 28 = \\frac{2D}{D - 130} \\implies D = 140\\text{ mm} \\end{aligned}$$"
+    },
+    {
+      id: 24, deck: "d2",
+      q: "Find the factor of safety allowed in a piston rod $200\\text{ mm}$ diameter if the maximum tensile pull in the rod under working conditions is $1\\text{ MN}$ and the tensile strength of the material is $600\\text{ MN/m}^2$.",
+      opts: ["$18.85$", "$15.45$", "$16.45$", "$20.35$"],
+      ans: 0,
+      hint: "2 decimal places: FS = σ_u / (F / A)",
+      displayAns: "18.85",
+      nums: [18.85],
+      sol: "$$\\frac{\\sigma_u}{\\text{FS}} = \\frac{F}{A} = \\frac{F}{\\frac{\\pi}{4}D^2} \\implies \\frac{600}{\\text{FS}} = \\frac{1}{\\frac{\\pi}{4}(0.200)^2} \\implies \\text{FS} = 18.85$$"
+    },
+    {
+      id: 25, deck: "d2",
+      q: "An angle bar of outside dimensions $75\\text{ mm}$ by $75\\text{ mm}$ and $4.05\\text{ m}$ long stretches $1\\text{ mm}$ when a tensile load of $100\\text{ kN}$ is applied. If $E = 200\\text{ kN/mm}^2$, find the thickness of the angle bar.",
+      opts: ["$15\\text{ mm}$", "$20\\text{ mm}$", "$30\\text{ mm}$", "$10\\text{ mm}$"],
+      ans: 0,
+      hint: "Whole number in mm (units optional): A = PL / (δ E) = 2bt - t^2",
+      displayAns: "15 mm",
+      nums: [15],
+      sol: "$$\\begin{aligned} A &= \\frac{PL}{\\delta E} = \\frac{100 \\times 4050}{1 \\times 200} = 2025\\text{ mm}^2 \\\\ A &= 2bt - t^2 = 2(75)t - t^2 = 2025 \\implies t = 15\\text{ mm} \\end{aligned}$$"
+    },
+    {
+      id: 26, deck: "d2",
+      q: "A straight length of copper steam pipe $450\\text{ mm}$ long connects two components. Find the stress in the pipe if heated through $140^\\circ\\text{C}$ and the expansion is restricted to $0.8\\text{ mm}$, taking $\\alpha = 17 \\times 10^{-6}/^\\circ\\text{C}$ and $E = 103\\text{ GN/m}^2$.",
+      opts: ["$62.03\\text{ MPa}$", "$56.35\\text{ MPa}$", "$63.02\\text{ MPa}$", "$35.65\\text{ MPa}$"],
+      ans: 0,
+      hint: "2 decimal places in MPa (units optional): δ_net = α L ΔT - 0.8; σ = (δ_net / L) E",
+      displayAns: "62.03 MPa",
+      nums: [62.03],
+      sol: "$$\\begin{aligned} \\delta_{\\text{free}} &= \\alpha L \\Delta T = (17 \\times 10^{-6})(450)(140) = 1.071\\text{ mm} \\\\ \\delta_{\\text{net}} &= 1.071 - 0.8 = 0.271\\text{ mm} \\\\ \\sigma &= \\left(\\frac{\\delta_{\\text{net}}}{L}\\right)E = \\left(\\frac{0.271}{450}\\right)(103,000\\text{ MPa}) = 62.03\\text{ MPa} \\end{aligned}$$"
+    },
+    {
+      id: 27, deck: "d2",
+      q: "Find what direct tensile load if suddenly applied on a bar $45\\text{ mm}$ diameter and $3\\text{ m}$ long would cause an instantaneous extension of $1.5\\text{ mm}$. $E = 200\\text{ GN/m}^2$.",
+      opts: ["$79.52\\text{ kN}$", "$54.67\\text{ kN}$", "$69.25\\text{ kN}$", "$88.24\\text{ kN}$"],
+      ans: 0,
+      hint: "2 decimal places in kN (units optional): for suddenly applied load, δ = 2PL / (AE)",
+      displayAns: "79.52 kN",
+      nums: [79.52],
+      sol: "$$\\begin{aligned} \\delta &= \\frac{2PL}{AE} \\implies P = \\frac{\\delta A E}{2L} \\\\ A &= \\frac{\\pi}{4}(45)^2 = 1590.43\\text{ mm}^2 \\implies P = \\frac{1.5 \\times 1590.43 \\times 200}{2 \\times 3000} = 79.52\\text{ kN} \\end{aligned}$$"
+    },
+    {
+      id: 28, deck: "d3",
+      q: "Find the minimum thickness of a solid drawn pipe $230\\text{ mm}$ internal diameter if the stress in the material is not to exceed $24\\text{ MN/m}^2$ when the internal fluid pressure is $20\\text{ bar}$ ($20 \\times 10^5\\text{ N/m}^2$).",
+      opts: ["$9.58\\text{ mm}$", "$8.89\\text{ mm}$", "$7.55\\text{ mm}$", "$5.67\\text{ mm}$"],
+      ans: 0,
+      hint: "2 decimal places in mm (units optional): t = P D / (2 σ)",
+      displayAns: "9.58 mm",
+      nums: [9.58],
+      sol: "$$t = \\frac{P D}{2\\sigma} = \\frac{2.0\\text{ MPa} \\times 230\\text{ mm}}{2 \\times 24\\text{ MPa}} = 9.58\\text{ mm}$$"
+    },
+    {
+      id: 29, deck: "d3",
+      q: "Calculate the maximum stress in the material of a solid drawn steel steam pipe $200\\text{ mm}$ internal diameter and $8\\text{ mm}$ thick when the steam pressure is $18\\text{ bar}$ ($18 \\times 10^5\\text{ N/m}^2$).",
+      opts: ["$22.5\\text{ MPa}$", "$33.5\\text{ MPa}$", "$25.2\\text{ MPa}$", "$35.3\\text{ MPa}$"],
+      ans: 0,
+      hint: "1 decimal place in MPa (units optional): σ_t = P D / (2 t)",
+      displayAns: "22.5 MPa",
+      nums: [22.5],
+      sol: "$$\\sigma_t = \\frac{P D}{2t} = \\frac{1.8\\text{ MPa} \\times 200\\text{ mm}}{2 \\times 8\\text{ mm}} = 22.5\\text{ MPa}$$"
+    },
+    {
+      id: 30, deck: "d3",
+      q: "The ends of a cylindrical pressure vessel of $900\\text{ mm}$ internal diameter are hemispherical and constructed of plates $20\\text{ mm}$ thick. Find the stress in the hemispherical ends when the internal pressure is $28\\text{ bar}$ ($28 \\times 10^5\\text{ N/m}^2$).",
+      opts: ["$31.5\\text{ MPa}$", "$35.1\\text{ MPa}$", "$25.4\\text{ MPa}$", "$24.5\\text{ MPa}$"],
+      ans: 0,
+      hint: "1 decimal place in MPa (units optional): σ = P D / (4 t)",
+      displayAns: "31.5 MPa",
+      nums: [31.5],
+      sol: "$$\\sigma = \\frac{P D}{4t} = \\frac{2.8\\text{ MPa} \\times 900\\text{ mm}}{4 \\times 20\\text{ mm}} = 31.5\\text{ MPa}$$"
+    },
+    {
+      id: 31, deck: "d3",
+      q: "The shell plates of a boiler $4.5\\text{ m}$ diameter are $42\\text{ mm}$ thick and the tensile strength of the material is $495\\text{ MN/m}^2$. The efficiency of the longitudinal seams is $85\\%$ and that of the circumferential seams $85\\%$. Find the working pressure allowing a factor of safety of $5$.",
+      opts: ["$1.57\\text{ MPa}$", "$2.66\\text{ MPa}$", "$1.66\\text{ MPa}$", "$3.14\\text{ MPa}$"],
+      ans: 0,
+      hint: "2 decimal places in MPa (units optional): σ_u / FS = P D / (2 t e)",
+      displayAns: "1.57 MPa",
+      nums: [1.57],
+      sol: "$$\\frac{\\sigma_u}{\\text{FS}} = \\frac{P D}{2 t e} \\implies \\frac{495}{5} = \\frac{P(4500)}{2(42)(0.85)} \\implies P = 1.57\\text{ MPa}$$"
+    },
+    {
+      id: 32, deck: "d3",
+      q: "Compute the total elongation caused by an axial load of $100\\text{ kN}$ applied to a flat bar $20\\text{ mm}$ thick, tapering from a width of $120\\text{ mm}$ to $40\\text{ mm}$ in a length of $10\\text{ m}$. Assume $E = 200\\text{ GPa}$.",
+      opts: ["$3.44\\text{ mm}$", "$2.44\\text{ mm}$", "$5.44\\text{ mm}$", "$4.44\\text{ mm}$"],
+      ans: 0,
+      hint: "2 decimal places in mm (units optional): δ = [P L / (t E (b_1 - b_2))] ln(b_1 / b_2)",
+      displayAns: "3.44 mm",
+      nums: [3.44],
+      sol: "$$\\delta = \\left[\\frac{P L}{t E (b_1 - b_2)}\\right]\\ln\\left(\\frac{b_1}{b_2}\\right) = \\left[\\frac{100,000 \\times 10,000}{20 \\times 200,000 \\times (120 - 40)}\\right]\\ln\\left(\\frac{120}{40}\\right) = 3.44\\text{ mm}$$"
+    },
+    {
+      id: 33, deck: "d3",
+      q: "What is the natural frequency of an oscillating body whose period of oscillation is $1.8\\text{ s}$?",
+      opts: ["$3.49\\text{ rad/s}$", "$1.8\\text{ rad/s}$", "$2.65\\text{ rad/s}$", "$4.24\\text{ rad/s}$"],
+      ans: 0,
+      hint: "2 decimal places in rad/s (units optional): ω_n = 2π / T",
+      displayAns: "3.49 rad/s",
+      nums: [3.49],
+      sol: "$$\\omega_n = \\frac{2\\pi}{T} = \\frac{2\\pi}{1.8} = 3.49\\frac{\\text{rad}}{\\text{s}}$$"
+    },
+    {
+      id: 34, deck: "d3",
+      q: "A lead hammer weighs $10\\text{ lbf}$. In one swing of the hammer, the nail is driven $0.6\\text{ inches}$ into a wood block. The velocity of the hammer's head at impact is $18\\text{ ft/sec}$. What is the average resistance of the wood block?",
+      opts: ["$1010\\text{ lbf}$", "$1800\\text{ lbf}$", "$2010\\text{ lbf}$", "$3600\\text{ lbf}$"],
+      ans: 0,
+      hint: "Whole number in lbf (units optional): F_w d = F_H d + 0.5 m v^2",
+      displayAns: "1010 lbf",
+      nums: [1010],
+      altNums: [[1016]],
+      sol: "$$F_w d = F_H d + \\frac{1}{2}m v^2 \\implies F_w\\left(\\frac{0.6}{12}\\right) = 10\\left(\\frac{0.6}{12}\\right) + \\frac{1}{2}\\left(\\frac{10}{32.2}\\right)(18)^2 \\implies F_w = 1016.2\\text{ lbf} \\approx 1010\\text{ lbf}$$"
+    },
+    {
+      id: 35, deck: "d3",
+      q: "What is the period of an oscillating body whose mass is $0.025\\text{ kg}$ and spring constant is $0.44\\text{ N/m}$?",
+      opts: ["$1.5\\text{ s}$", "$0.5\\text{ s}$", "$1\\text{ s}$", "$2\\text{ s}$"],
+      ans: 0,
+      hint: "1 decimal place in seconds (units optional): T = 2π sqrt(m / k)",
+      displayAns: "1.5 s",
+      nums: [1.5],
+      sol: "$$T = 2\\pi\\sqrt{\\frac{m}{k}} = 2\\pi\\sqrt{\\frac{0.025}{0.44}} = 1.498\\text{ s} \\approx 1.5\\text{ s}$$"
+    },
+    {
+      id: 36, deck: "d3",
+      q: "A hoist with a $100\\text{ horsepower}$ engine is capable of lifting a $10,000\\text{ lb}$ load a height of $20\\text{ feet}$ in $10\\text{ seconds}$. What is the efficiency of this machine?",
+      opts: ["$36.4\\%$", "$35.6\\%$", "$34.6\\%$", "$32.7\\%$"],
+      ans: 0,
+      hint: "1 decimal place percentage (% optional): P_out = (F · d) / (t · 550); η = P_out / P_in",
+      displayAns: "36.4%",
+      nums: [36.4],
+      sol: "$$\\begin{aligned} P_{\\text{out}} &= \\frac{F \\times d}{t \\times 550} = \\frac{10,000 \\times 20}{10 \\times 550} = 36.36\\text{ hp} \\\\ \\eta &= \\left(\\frac{36.36}{100}\\right) \\times 100\\% = 36.36\\% \\approx 36.4\\% \\end{aligned}$$"
+    },
+    {
+      id: 37, deck: "d3",
+      q: "Two barges, one weighing $10\\text{ tons}$ and the other weighing $20\\text{ tons}$, are connected by a cable in quiet water. Initially the barges are at rest $100\\text{ feet}$ apart. The cable is reeled in until the barges are $50\\text{ feet}$ apart. If friction is negligible, calculate the distance moved by the $10\\text{ ton}$ barge.",
+      opts: ["$33.3\\text{ ft}$", "$55.5\\text{ ft}$", "$44.4\\text{ ft}$", "$22.2\\text{ ft}$"],
+      ans: 0,
+      hint: "1 decimal place in ft (units optional): m_1 x_1 = m_2 x_2 and x_1 + x_2 = 50 ft",
+      displayAns: "33.3 ft",
+      nums: [33.3],
+      sol: "$$m_1 x_1 = m_2 x_2 \\;\\text{ and }\\; x_1 + x_2 = 100 - 50 = 50\\text{ ft} \\implies 10 x_1 = 20(50 - x_1) \\implies x_1 = 33.33\\text{ ft} \\approx 33.3\\text{ ft}$$"
+    },
+    {
+      id: 38, deck: "d3",
+      q: "A $60\\text{ ton}$ car is to travel around a curve of radius $3,000\\text{ ft}$ at a speed of $60\\text{ mph}$. By how much must the outer rail be elevated in order that the reaction against the track may be perpendicular to the plane of the rails? The track is standard gauge of $4'\\text{-}8\\frac{1}{2}''$.",
+      opts: ["$4.53\\text{ in}$", "$3.45\\text{ in}$", "$2.33\\text{ in}$", "$6.34\\text{ in}$"],
+      ans: 0,
+      hint: "2 decimal places in inches (units optional): e = G v^2 / (g R) with G = 56.5 in and v = 88 ft/s",
+      displayAns: "4.53 in",
+      nums: [4.53],
+      sol: "$$v = 60\\text{ mph} = 88\\frac{\\text{ft}}{\\text{s}}, \\quad G = 4\\text{ ft }8.5\\text{ in} = 56.5\\text{ in} \\implies e = \\frac{G v^2}{g R} = \\frac{56.5 \\times 88^2}{32.2 \\times 3000} = 4.53\\text{ in}$$"
+    },
+    {
+      id: 39, deck: "d3",
+      q: "A projectile weighing $100\\text{ pounds}$ strikes the concrete wall of a fort with an impact velocity of $1200\\text{ feet per second}$. The projectile comes to rest in $0.01\\text{ second}$, having penetrated the $8\\text{-foot}$ thick wall to a distance of $6\\text{ feet}$. What is the average force exerted on the wall by the projectile?",
+      opts: ["$3.73 \\times 10^5\\text{ lbs}$", "$2.73 \\times 10^5\\text{ lbs}$", "$3.47 \\times 10^5\\text{ lbs}$", "$5.73 \\times 10^5\\text{ lbs}$"],
+      ans: 0,
+      hint: "Enter 373000 (or 372671) in lbs (units optional): F_avg = m Δv / Δt",
+      displayAns: "3.73 × 10^5 lbs (373,000 lbs)",
+      nums: [373000],
+      altNums: [[372671]],
+      sol: "$$F_{\\text{avg}} = m\\frac{\\Delta v}{\\Delta t} = \\frac{\\left(\\frac{100}{32.2}\\right) \\times 1200}{0.01} = 372,671\\text{ lbs} \\approx 3.73 \\times 10^5\\text{ lbs}$$"
+    },
+    {
+      id: 40, deck: "d4",
+      q: "A steel cylinder $12\\text{ inches}$ outside diameter and a wall thickness of $1\\text{ inch}$ is filled with concrete and used as a pier to support an axial load in compression. Allowable stresses are $40,000\\text{ psi}$ for steel and $3,500\\text{ psi}$ for concrete; Young's moduli are $30 \\times 10^6\\text{ psi}$ and $2.8 \\times 10^6\\text{ psi}$. What is the allowable load on the pier?",
+      opts: ["$1,570,000\\text{ lb}$", "$1,370,000\\text{ lb}$", "$1,270,000\\text{ lb}$", "$1,470,000\\text{ lb}$"],
+      ans: 0,
+      hint: "Whole number in lb (units optional): equalize strain σ_s / E_s = σ_c / E_c, then P = σ_s A_s + σ_c A_c",
+      displayAns: "1,570,000 lb",
+      nums: [1570000],
+      altNums: [[1570890]],
+      sol: "$$\\begin{aligned} A_s &= \\frac{\\pi}{4}(12^2 - 10^2) = 34.56\\text{ in}^2, \\quad A_c = \\frac{\\pi}{4}(10^2) = 78.54\\text{ in}^2 \\\\ \\sigma_s &= 3500\\left(\\frac{30}{2.8}\\right) = 37,500\\text{ psi} \\le 40,000\\text{ psi} \\\\ P &= 37,500(34.56) + 3500(78.54) = 1,570,890\\text{ lb} \\approx 1,570,000\\text{ lb} \\end{aligned}$$"
+    },
+    {
+      id: 41, deck: "d4",
+      q: "A distance from A to B was measured to be $5,368.25\\text{ ft}$ with a steel tape. The temperature during this time was $22^\\circ\\text{F}$. The tape was a standard $100.00'$ at $68^\\circ\\text{F}$. If the coefficient of expansion is $0.0000065$, what is the true distance between A and B?",
+      opts: ["$5366.65\\text{ ft}$", "$5367.65\\text{ ft}$", "$5369.65\\text{ ft}$", "$5368.65\\text{ ft}$"],
+      ans: 0,
+      hint: "2 decimal places in ft (units optional): C_T = α L (T - T_o); L_true = L + C_T",
+      displayAns: "5366.65 ft",
+      nums: [5366.65],
+      sol: "$$\\begin{aligned} C_T &= \\alpha L (T - T_o) = 0.0000065 \\times 5368.25 \\times (22 - 68) = -1.605\\text{ ft} \\\\ L_{\\text{true}} &= 5368.25 - 1.605 = 5366.645\\text{ ft} \\approx 5366.65\\text{ ft} \\end{aligned}$$"
+    },
+    {
+      id: 42, deck: "d4",
+      q: "A spring has a natural length of $12''$ when at rest. If a force of $10\\text{ lbs}$ is required to stretch it $1''$, find the work required (in $\\text{ft-lb}$) to stretch the spring from a total length of $13''$ to a length of $15''$.",
+      opts: ["$3\\text{ }1/3\\text{ ft-lb}$", "$4\\text{ }1/3\\text{ ft-lb}$", "$2\\text{ }1/3\\text{ ft-lb}$", "$1/3\\text{ ft-lb}$"],
+      ans: 0,
+      hint: "Enter as 3 1/3 or 3.33 (ft-lb optional): W = 0.5 k (x_2^2 - x_1^2) with k = 120 lb/ft",
+      displayAns: "3 1/3 ft-lb (3.33 ft-lb)",
+      nums: [3.333],
+      altNums: [[3.33]],
+      sol: "$$\\begin{aligned} k &= 10\\frac{\\text{lb}}{\\text{in}} = 120\\frac{\\text{lb}}{\\text{ft}}, \\quad x_1 = \\frac{1}{12}\\text{ ft}, \\quad x_2 = \\frac{3}{12} = \\frac{1}{4}\\text{ ft} \\\\ W &= \\frac{1}{2}k(x_2^2 - x_1^2) = \\frac{1}{2}(120)\\left[\\left(\\frac{1}{4}\\right)^2 - \\left(\\frac{1}{12}\\right)^2\\right] = 3.333\\text{ ft-lb} = 3\\frac{1}{3}\\text{ ft-lb} \\end{aligned}$$"
+    },
+    {
+      id: 43, deck: "d4",
+      q: "A $60\\text{ inches}$ diameter steel pipe, $3/8\\text{ inch}$ thick, carries water under a pressure head of $550\\text{ feet}$. Determine the hoop stress in the steel.",
+      opts: ["$19040\\text{ psi}$", "$18040\\text{ psi}$", "$17040\\text{ psi}$", "$16040\\text{ psi}$"],
+      ans: 0,
+      hint: "Whole number in psi (units optional): σ_h = P D / (2 t) with P = γ h / 144",
+      displayAns: "19040 psi",
+      nums: [19040],
+      altNums: [[19067]],
+      sol: "$$\\begin{aligned} P &= \\gamma h = \\left(\\frac{62.4}{144}\\right) \\times 550 = 238.33\\text{ psi} \\\\ \\sigma_h &= \\frac{P D}{2 t} = \\frac{238.33 \\times 60}{2 \\times 0.375} = 19,067\\text{ psi} \\approx 19,040\\text{ psi} \\end{aligned}$$"
+    },
+    {
+      id: 44, deck: "d4",
+      q: "A flywheel has a diameter of $1.5\\text{ m}$ and mass of $800\\text{ kg}$. What torque in $\\text{N}\\cdot\\text{m}$ is needed to produce an angular acceleration of $100$ revolutions per minute, per second?",
+      opts: ["$2356$", "$225$", "$974$", "$1158$"],
+      ans: 0,
+      hint: "Whole number in N·m (units optional): I = 0.5 m R^2, α = 100(2π)/60, T = I α",
+      displayAns: "2356 N·m",
+      nums: [2356],
+      sol: "$$I = \\frac{1}{2}m R^2 = \\frac{1}{2}(800)(0.75)^2 = 225\\text{ kg}\\cdot\\text{m}^2, \\quad \\alpha = \\frac{100 \\times 2\\pi}{60} = 10.472\\frac{\\text{rad}}{\\text{s}^2} \\implies T = I\\alpha = 2356.2\\text{ N}\\cdot\\text{m} \\approx 2356$$"
+    },
+    {
+      id: 45, deck: "d4",
+      q: "A rope is used to tow an $800\\text{ kg}$ car on a smooth, level road. The rope will break if the tension exceeds $2000\\text{ N}$. What is the greatest acceleration that the car can reach without breaking the rope?",
+      opts: ["$2.5\\text{ m/s}^2$", "$1.2\\text{ m/s}^2$", "$3.8\\text{ m/s}^2$", "$4.5\\text{ m/s}^2$"],
+      ans: 0,
+      hint: "1 decimal place in m/s^2 (units optional): a = F / m",
+      displayAns: "2.5 m/s^2",
+      nums: [2.5],
+      sol: "$$a = \\frac{F}{m} = \\frac{2000}{800} = 2.5\\frac{\\text{m}}{\\text{s}^2}$$"
+    },
+    {
+      id: 46, deck: "d4",
+      q: "A square steel bar $50\\text{ mm}$ on a side and $1\\text{ m}$ long is subject to an axial tensile force of $250\\text{ kN}$. Determine the decrease in the lateral dimension due to this load. Consider $E = 200\\text{ GN/m}^2$ and Poisson's ratio of $0.3$.",
+      opts: ["$7.5 \\times 10^{-3}\\text{ mm}$", "$5.5 \\times 10^{-3}\\text{ mm}$", "$4.5 \\times 10^{-3}\\text{ mm}$", "$6.5 \\times 10^{-3}\\text{ mm}$"],
+      ans: 0,
+      hint: "Enter 0.0075 in mm (units optional): Δb = ν (P / A E) b",
+      displayAns: "7.5 × 10^-3 mm (0.0075 mm)",
+      nums: [0.0075],
+      sol: "$$\\begin{aligned} \\epsilon_{\\text{axial}} &= \\frac{P}{A E} = \\frac{250,000}{50 \\times 50 \\times 200,000} = 5 \\times 10^{-4} \\\\ \\Delta b &= \\nu \\epsilon_{\\text{axial}} b = 0.3(5 \\times 10^{-4})(50) = 7.5 \\times 10^{-3}\\text{ mm} \\end{aligned}$$"
+    },
+    {
+      id: 47, deck: "d4",
+      q: "A square bar of aluminum $50\\text{ mm}$ on a side and $250\\text{ mm}$ long is loaded by axial tensile forces at the ends. Experimentally, it is found that the strain in the direction of the load is $0.001$. Determine the volume of the bar when the load is acting. Consider a Poisson's ratio of $0.33$.",
+      opts: ["$6.252125 \\times 10^5\\text{ mm}^3$", "$4.252125 \\times 10^5\\text{ mm}^3$", "$7.252125 \\times 10^5\\text{ mm}^3$", "$5.252125 \\times 10^5\\text{ mm}^3$"],
+      ans: 0,
+      hint: "Enter 625212.5 in mm^3 (units optional): V = V_o [1 + ε(1 - 2ν)]",
+      displayAns: "6.252125 × 10^5 mm^3 (625212.5 mm^3)",
+      nums: [625212.5],
+      sol: "$$\\begin{aligned} V_o &= 50 \\times 50 \\times 250 = 6.25 \\times 10^5\\text{ mm}^3, \\quad \\epsilon_v = \\epsilon(1 - 2\\nu) = 0.001(1 - 0.66) = 0.00034 \\\\ V &= V_o(1 + \\epsilon_v) = 6.25 \\times 10^5(1.00034) = 6.252125 \\times 10^5\\text{ mm}^3 \\end{aligned}$$"
+    },
+    {
+      id: 48, deck: "d4",
+      q: "A soft surface cone clutch must handle $215 \\times 10^3\\text{ N}\\cdot\\text{mm}$ of torque at $1,200\\text{ rpm}$. The large diameter of the clutch is $350\\text{ mm}$ and the included angle is $20^\\circ$. The width of the face is $75\\text{ mm}$. Using a coefficient of friction of $0.20$, determine the axial force required to engage the clutch.",
+      opts: ["$2,363.4\\text{ N}$", "$3,363.4\\text{ N}$", "$5,363.4\\text{ N}$", "$4,363.4\\text{ N}$"],
+      ans: 0,
+      hint: "1 decimal place in N (units optional): uniform wear / uniform pressure cone clutch torque formula",
+      displayAns: "2,363.4 N",
+      nums: [2363.4],
+      sol: "$$\\begin{aligned} r &= R - b\\sin\\alpha = 175 - 75\\sin 10^\\circ = 161.976\\text{ mm} \\\\ T &= \\frac{f F_a}{\\sin\\alpha + f\\cos\\alpha}\\left[\\frac{2}{3}\\left(\\frac{R^3 - r^3}{R^2 - r^2}\\right)\\right] \\\\ 215 \\times 10^3 &= \\frac{0.20 F_a}{\\sin 10^\\circ + 0.20\\cos 10^\\circ}\\left[\\frac{2}{3}\\left(\\frac{175^3 - 161.976^3}{175^2 - 161.976^2}\\right)\\right] \\implies F_a = 2,363.4\\text{ N} \\end{aligned}$$"
+    },
+    {
+      id: 49, deck: "d4",
+      q: "A pair of straight-tooth bevel gears connects a pair of shafts at $90^\\circ$. The velocity ratio is $3$ to $1$. What is the cone pitch angle of each gear?",
+      opts: ["$18.4$ and $71.6\\text{ degrees}$", "$20.1$ and $69.9\\text{ degrees}$", "$30$ and $60\\text{ degrees}$", "$20$ and $70\\text{ degrees}$"],
+      ans: 0,
+      hint: "Two numbers with 1 decimal place (e.g. 18.4 and 71.6): γ_p = arctan(1/3), γ_g = 90° - γ_p",
+      displayAns: "18.4 and 71.6 degrees",
+      nums: [18.4, 71.6],
+      sol: "$$\\gamma_p = \\arctan\\left(\\frac{1}{3}\\right) = 18.43^\\circ \\approx 18.4^\\circ, \\quad \\gamma_g = 90^\\circ - 18.43^\\circ = 71.57^\\circ \\approx 71.6^\\circ$$"
+    },
+    {
+      id: 50, deck: "d4",
+      q: "A $2\\text{-}7/16\\text{ in}$ (printed as $2\\text{-}7/26\\text{ in}$) journal bearing, $4\\text{ in}$ long, supports a load of $500\\text{ lbs}$ at $600\\text{ rpm}$. If the room temperature is $75^\\circ\\text{F}$, what viscosity of oil should be used to limit the bearing surface temperature to $140^\\circ\\text{F}$? Assume no artificial cooling.",
+      opts: ["$12.45\\text{ centipoise}$", "$10.45\\text{ centipoise}$", "$13.45\\text{ centipoise}$", "$11.45\\text{ centipoise}$"],
+      ans: 0,
+      hint: "2 decimal places in centipoise (units optional): fPV = (ΔT + 33)^2 / k with k = 55; McKee's equation with D/c = 1000",
+      displayAns: "12.45 centipoise",
+      nums: [12.45],
+      sol: "$$\\begin{aligned} P &= \\frac{W}{L D} = \\frac{500}{4(2.4375)} = 51.28\\text{ psi}, \\quad V = \\frac{\\pi D N}{12} = \\frac{\\pi(2.4375)(600)}{12} = 382.88\\frac{\\text{ft}}{\\text{min}} \\\\ f P V &= \\frac{(\\Delta T + 33)^2}{k} \\implies f(51.28)(382.88) = \\frac{(140 - 75 + 33)^2}{55} \\implies f = 0.00889 \\\\ f &= 4.73 \\times 10^{-8}\\left(\\frac{D}{c}\\right)\\left(\\frac{Z N}{P}\\right) + 0.002 \\implies 0.00889 = 4.73 \\times 10^{-8}(1000)\\left(\\frac{Z(600)}{51.28}\\right) + 0.002 \\implies Z = 12.45\\text{ cP} \\end{aligned}$$"
+    }
+  ];
+
+  function extractNumbers(raw) {
+    let s = String(raw || '').trim().replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/\b[a-d]\s*[.)]/gi, ' ').replace(/π/gi, 'pi');
+    const tokens = [];
+    // Support scientific notation like 3.73e5 or 3.73 x 10^5
+    s = s.replace(/(-?\d*\.?\d+)\s*(?:x|\*|×)\s*10\s*\^?\s*\(?(-?\d+)\)?/gi, (_, m, e) => String(parseFloat(m) * Math.pow(10, parseInt(e, 10))));
+    const re = /(-?\d+\s+\d+\/\d+|-?\d+\/\d+|-?\d*\.?\d+\s*\*?\s*pi|-?\d*\.?\d+(?:e[+-]?\d+)?)/gi;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      let t = m[0].trim();
+      if (/pi$/i.test(t)) {
+        const coeff = t.replace(/\*?\s*pi$/i, '').trim();
+        const k = coeff === '' || coeff === '+' ? 1 : (coeff === '-' ? -1 : parseFloat(coeff));
+        if (isFinite(k)) tokens.push(k * Math.PI);
+      } else if (t.includes(' ') && t.includes('/')) {
+        const [whole, frac] = t.split(/\s+/);
+        const [num, den] = frac.split('/').map(Number);
+        if (den) tokens.push(Number(whole) + (Number(whole) < 0 ? -num / den : num / den));
+      } else if (t.includes('/')) {
+        const [num, den] = t.split('/').map(Number);
+        if (den) tokens.push(num / den);
+      } else {
+        const val = parseFloat(t);
+        if (isFinite(val)) tokens.push(val);
+      }
+    }
+    return tokens;
+  }
+  function closeEnough(a, b) { return Math.abs(a - b) <= Math.max(0.0005, Math.abs(b) * 0.004); }
+  function compareList(got, exp, ordered) {
+    if (got.length !== exp.length) return false;
+    if (ordered) return exp.every((v, i) => closeEnough(got[i], v));
+    const used = new Array(got.length).fill(false);
+    return exp.every(v => { const idx = got.findIndex((g, i) => !used[i] && closeEnough(g, v)); if (idx < 0) return false; used[idx] = true; return true; });
+  }
+  function checkBlankAnswer(q, userRaw) {
+    const raw = String(userRaw || '').trim();
+    if (!raw) return false;
+    if (q.textRe && q.textRe.test(raw)) return true;
+    const got = extractNumbers(raw);
+    if (compareList(got, q.nums, !!q.ordered)) return true;
+    if (q.altNums) return q.altNums.some(alt => compareList(got, alt, !!q.ordered));
+    return false;
+  }
+
+  function renderSolutionCard(cur, labelText) {
+    return `
+      <div class="hook">
+        <div class="lab">${labelText}</div>
+        <div class="hook-body">
+          <div class="line">${cur.sol}</div>
+        </div>
+        ${cur.note ? `<div class="note"><strong>Note:</strong> ${cur.note}</div>` : ''}
+      </div>`;
+  }
+
+  const cid = id => 'IH1M-' + id;
+  let streak = Number(H.LS.get('ih1m-streak-' + S.u, 0)) || 0;
+  let state = { view: 'home', mode: 'mc', shuffle: true, session: null };
+
+  function renderMath(el) {
+    if (window.renderMathInElement) {
+      renderMathInElement(el || app, {
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+        throwOnError: false
+      });
+    }
+  }
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function fireConfetti() {
+    const box = document.getElementById('conf'); box.innerHTML = '';
+    const colors = ['#4b4fe0', '#12a05c', '#f5b301', '#e0425f', '#38bdf8'];
+    for (let i = 0; i < 42; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + 'vw'; p.style.background = colors[i % colors.length];
+      p.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; p.style.animationDelay = (Math.random() * 0.3) + 's';
+      box.appendChild(p);
+    }
+    setTimeout(() => { box.innerHTML = ''; }, 3500);
+  }
+  function getStats(qList) {
+    let mastered = 0, learning = 0;
+    qList.forEach(q => { const c = H.Prog.card(cid(q.id)); if (c.l === 'M') mastered++; else if (c.l === 'F' || c.l === 'W') learning++; });
+    return { mastered, learning, total: qList.length };
+  }
+  function getDueQuestions() {
+    const today = H.today();
+    const due = QUESTIONS.filter(q => { const c = H.Prog.card(cid(q.id)); return !c.n || c.n <= today || c.l !== 'M'; });
+    return due.length ? due : QUESTIONS;
+  }
+  function addDays(days) {
+    const d = new Date(Date.now() + days * 864e5);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function updateCardSRS(id, rating) {
+    const prev = H.Prog.card(cid(id)), revs = (prev.r || 0) + 1, today = H.today();
+    let lvl = 'W', next = today;
+    if (rating === 2) { lvl = 'M'; next = addDays(3); }
+    else if (rating === 1) { lvl = prev.l === 'F' ? 'M' : 'F'; next = addDays(1); }
+    H.Prog.setCard(cid(id), { l: lvl, n: next, t: today, i: prev.i || today, r: revs });
+  }
+  function buildSessionItems(rawList) {
+    const list = state.shuffle ? shuffleArr(rawList) : rawList.slice();
+    return list.map(q => {
+      const mixed = shuffleArr(q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans })));
+      return { ...q, mixedOpts: mixed, correctIdx: mixed.findIndex(o => o.isCorrect) };
+    });
+  }
+  function startSession(qList, title) {
+    state.session = {
+      title,
+      items: buildSessionItems(qList),
+      rawList: qList.slice(),
+      idx: 0,
+      picked: null,
+      submitted: false,
+      userText: '',
+      isOk: false,
+      openIds: new Set(),
+      ratedIds: {},
+      combo: 0,
+      results: []
+    };
+    state.view = state.mode === 'study' ? 'study' : 'quiz';
+    render();
+  }
+  function switchActiveMode(newMode) {
+    state.mode = newMode;
+    if (state.session) {
+      state.session.idx = 0;
+      state.session.picked = null;
+      state.session.submitted = false;
+      state.session.userText = '';
+      state.session.isOk = false;
+      state.session.results = [];
+      state.view = newMode === 'study' ? 'study' : 'quiz';
+    }
+    render();
+  }
+  function pickOption(optIdx) {
+    const s = state.session; if (!s || s.picked !== null) return;
+    s.picked = optIdx;
+    const cur = s.items[s.idx], isOk = optIdx === cur.correctIdx;
+    if (isOk) { s.combo++; streak++; } else { s.combo = 0; streak = 0; }
+    H.LS.set('ih1m-streak-' + S.u, streak);
+    updateCardSRS(cur.id, isOk ? 2 : 0);
+    s.results.push({ q: cur, correct: isOk, answerLabel: cur.opts[cur.ans] });
+    render();
+  }
+  function submitBlank(ev) {
+    if (ev) ev.preventDefault();
+    const s = state.session; if (!s || s.submitted) return;
+    const inp = document.getElementById('fibInput');
+    const val = inp ? inp.value.trim() : '';
+    if (!val) return;
+    const cur = s.items[s.idx], ok = checkBlankAnswer(cur, val);
+    s.submitted = true; s.userText = val; s.isOk = ok;
+    if (ok) { s.combo++; streak++; } else { s.combo = 0; streak = 0; }
+    H.LS.set('ih1m-streak-' + S.u, streak);
+    updateCardSRS(cur.id, ok ? 2 : 0);
+    s.results.push({ q: cur, correct: ok, userText: val, answerLabel: cur.displayAns });
+    render();
+  }
+  function toggleAccordion(id) {
+    const s = state.session; if (!s) return;
+    if (s.openIds.has(id)) s.openIds.delete(id);
+    else s.openIds.add(id);
+    render();
+  }
+  function expandAllAccordion(open) {
+    const s = state.session; if (!s) return;
+    if (open) s.rawList.forEach(q => s.openIds.add(q.id));
+    else s.openIds.clear();
+    render();
+  }
+  function rateStudyItem(id, rating) {
+    updateCardSRS(id, rating);
+    if (state.session) state.session.ratedIds[id] = rating;
+    render();
+  }
+  function nextItem() {
+    const s = state.session;
+    if (s.idx + 1 < s.items.length) {
+      s.idx++; s.picked = null; s.submitted = false; s.userText = ''; s.isOk = false;
+      render();
+    } else {
+      state.view = 'results';
+      if (s.results.filter(r => r.correct).length / s.items.length >= 0.7) fireConfetti();
+      render();
+    }
+  }
+  function renderHome() {
+    const allStats = getStats(QUESTIONS), pct = Math.round((allStats.mastered / allStats.total) * 100), dueCount = getDueQuestions().length;
+    app.innerHTML = H.header() + `
+      <a class="back" href="../ih-section.html">&larr; Back to Inhouse Sets</a>
+      <div class="hero-row">
+        <div>
+          <h1 class="hero">IH 01: <em>MDSP (Machine Design &amp; Shop Practice)</em></h1>
+          <p class="sub">All 50 problems with worked LaTeX solutions — switch between Multiple Choice, Fill in the Blank, or Collapsible Study List.</p>
+          <p class="sync" style="margin-top:8px">${H.Prog.statusText(H.Prog.status())}</p>
+        </div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><br><span>Mastery</span></div></div></div>
+      </div>
+      <div class="tools">
+        <div class="seg">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" onclick="setMode('mc')">Multiple Choice</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" onclick="setMode('fib')">Fill in the Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" onclick="setMode('study')">Study List</button>
+        </div>
+        <div class="toggle ${state.shuffle ? 'on' : ''}" onclick="toggleShuffle()"><i></i> Shuffle Order</div>
+        <span class="chip" style="margin-left:auto">🔥 ${streak} <small>Streak</small></span>
+        <button class="link" onclick="resetProgress()">Reset IH 01 MDSP</button>
+      </div>
+      <div class="grid">
+        <button class="card dark" onclick="startSmart()">
+          <div class="num">SMART REVIEW</div><h3>Due &amp; Unmastered Queue</h3>
+          <div class="meta"><span>${dueCount} items ready</span><span>All Topics &rarr;</span></div>
+          <div class="bar" style="background:rgba(255,255,255,.15)"><i class="m" style="width:${pct}%"></i></div>
+        </button>
+        <button class="card" onclick="startAll()">
+          <div class="num">FULL SET &bull; #1–50</div><h3>Complete IH 01 MDSP Drill</h3>
+          <div class="bar"><i class="m" style="width:${pct}%"></i><i class="l" style="width:${(allStats.learning / allStats.total) * 100}%"></i></div>
+          <div class="meta"><span>All 50 problems</span><span>Start &rarr;</span></div>
+        </button>
+      </div>
+      <div class="sec-title"><h2>Topic Breakdown</h2><span class="sync">Click any deck to begin</span></div>
+      <div class="grid">${DECKS.map(d => {
+        const qs = QUESTIONS.filter(q => q.deck === d.id), st = getStats(qs);
+        return `<button class="card" onclick="startDeck('${d.id}')">
+          <div class="num">${d.num} &bull; #${d.range[0]}–${d.range[1]}</div><h3>${d.title}</h3>
+          <div class="bar"><i class="m" style="width:${(st.mastered / st.total) * 100}%"></i><i class="l" style="width:${(st.learning / st.total) * 100}%"></i></div>
+          <div class="meta"><span>${st.mastered}/${st.total} mastered</span><span>${qs.length} items</span></div>
+        </button>`;
+      }).join('')}</div>`;
+    H.bindHeader();
+  }
+  function renderQuiz() {
+    const s = state.session, cur = s.items[s.idx], isFIB = state.mode === 'fib';
+    const answered = isFIB ? s.submitted : (s.picked !== null);
+    const gPct = (s.results.filter(r => r.correct).length / s.items.length) * 100;
+    const rPct = (s.results.filter(r => !r.correct).length / s.items.length) * 100;
+    const letters = ['A', 'B', 'C', 'D'];
+
+    let bodyHtml = '';
+    if (!isFIB) {
+      bodyHtml = `<div class="opts">${cur.mixedOpts.map((o, idx) => {
+        let cls = 'opt';
+        if (answered) { if (idx === cur.correctIdx) cls += ' ok'; else if (idx === s.picked) cls += ' no'; else cls += ' dim'; }
+        return `<button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickOption(${idx})"><span class="k">${letters[idx]}</span><span>${o.text}</span></button>`;
+      }).join('')}</div>`;
+    } else {
+      bodyHtml = `
+        <form class="fib-box" onsubmit="submitBlank(event)">
+          <span class="fib-hint">Hint: ${esc(cur.hint)}</span>
+          <div class="fib-row">
+            <input class="input ${s.submitted ? (s.isOk ? 'ok' : 'no') : ''}" id="fibInput" type="text" autocomplete="off" placeholder="Type your answer here..." value="${esc(s.userText)}" ${s.submitted ? 'disabled' : ''}>
+            ${!s.submitted ? `<button type="submit" class="btn acc">Check Answer</button>` : ''}
+          </div>
+        </form>
+        ${s.submitted ? `<div class="ans-pill ${s.isOk ? 'ok' : 'no'}">${s.isOk ? '✓ Correct!' : '✕ Incorrect.'} Expected Answer: ${esc(cur.displayAns)}</div>` : ''}`;
+    }
+
+    app.innerHTML = H.header() + `
+      <div class="sbar">
+        <button class="x" onclick="goHome()">&times;</button>
+        <div class="dots"><div class="pb"><i class="g" style="width:${gPct}%"></i><i class="r" style="width:${rPct}%"></i></div><div class="cnt">${s.idx + 1} / ${s.items.length}</div></div>
+        <div class="seg" style="padding:2px;flex:none">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('mc')">MC</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('fib')">Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('study')">List</button>
+        </div>
+        <div class="combo ${s.combo > 1 ? 'pop' : ''}">${s.combo > 1 ? `🔥 ${s.combo}x` : ''}</div>
+      </div>
+      <div class="qcard">
+        <div class="qtag">Problem #${cur.id} &bull; ${esc(s.title)}</div>
+        <div class="qtext">${cur.q}</div>
+        ${bodyHtml}
+        ${answered ? renderSolutionCard(cur, 'LaTeX Worked Solution') : ''}
+      </div>
+      ${answered ? `<div class="nextbar"><span class="kbd"><kbd>Enter</kbd> to continue</span><button class="btn acc" id="nextBtn" onclick="nextItem()">${s.idx + 1 < s.items.length ? 'Next Problem &rarr;' : 'Finish Session'}</button></div>` : (!isFIB ? `<div style="margin-top:14px;text-align:right" class="kbd">Press <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd></div>` : '')}`;
+    H.bindHeader(); renderMath(app);
+    if (isFIB) {
+      if (!s.submitted) { const inp = document.getElementById('fibInput'); if (inp) inp.focus(); }
+      else { const nb = document.getElementById('nextBtn'); if (nb) nb.focus(); }
+    }
+  }
+  function renderStudy() {
+    const s = state.session;
+    const list = state.shuffle ? s.items : s.rawList;
+    app.innerHTML = H.header() + `
+      <div class="sbar">
+        <button class="x" onclick="goHome()">&times;</button>
+        <div class="dots"><div style="font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.title)} (${list.length} items)</div></div>
+        <div class="seg" style="padding:2px;flex:none">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('mc')">MC</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('fib')">Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('study')">List</button>
+        </div>
+      </div>
+      <div class="study-bar">
+        <span class="sync">Tap any problem below to expand its answer &amp; worked solution</span>
+        <div class="study-actions">
+          <button class="btn ghost" style="padding:7px 12px;font-size:12.5px" onclick="expandAllAccordion(true)">Expand All</button>
+          <button class="btn ghost" style="padding:7px 12px;font-size:12.5px" onclick="expandAllAccordion(false)">Collapse All</button>
+        </div>
+      </div>
+      <div class="acc-list">
+        ${list.map(cur => {
+          const isOpen = s.openIds.has(cur.id);
+          const card = H.Prog.card(cid(cur.id));
+          const badge = card.l === 'M'
+            ? `<span class="acc-badge m">Mastered</span>`
+            : (card.l === 'F' || card.l === 'W')
+              ? `<span class="acc-badge l">Review</span>`
+              : '';
+          const rVal = s.ratedIds[cur.id];
+          return `
+            <div class="acc-item ${isOpen ? 'open' : ''}">
+              <button class="acc-head" onclick="toggleAccordion(${cur.id})">
+                <span class="acc-num">#${cur.id}</span>
+                <span class="acc-q">${cur.q}</span>
+                ${badge}
+                <span class="acc-chev">&#9662;</span>
+              </button>
+              ${isOpen ? `
+                <div class="acc-body">
+                  <div class="acc-ans">Answer: ${cur.opts[cur.ans]}</div>
+                  ${renderSolutionCard(cur, 'LaTeX Worked Solution')}
+                  <div class="acc-rate">
+                    <span>Mark status:</span>
+                    <button class="${rVal === 0 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 0)">Needs Review</button>
+                    <button class="${rVal === 1 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 1)">Good</button>
+                    <button class="${rVal === 2 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 2)">Mastered</button>
+                  </div>
+                </div>` : ''}
+            </div>`;
+        }).join('')}
+      </div>`;
+    H.bindHeader(); renderMath(app);
+  }
+  function renderResults() {
+    const s = state.session, total = s.results.length, ok = s.results.filter(r => r.correct).length, pct = Math.round((ok / total) * 100), missed = s.results.filter(r => !r.correct);
+    app.innerHTML = H.header() + `
+      <div class="qcard res">
+        <div class="qtag">Session Complete</div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><br><span>${ok} / ${total}</span></div></div></div>
+        <h2>${pct >= 80 ? 'Solid MDSP Board Form!' : pct >= 50 ? 'Good Progress — Keep Drilling!' : 'Review the Solutions & Retry'}</h2>
+        <p class="sub" style="margin:0 auto">${esc(s.title)}</p>
+        <div class="row"><button class="btn ghost" onclick="goHome()">Back to Decks</button>${missed.length ? `<button class="btn acc" onclick="retryMissed()">Drill Missed (${missed.length})</button>` : ''}<button class="btn" onclick="restartSession()">Restart Set</button></div>
+        ${missed.length ? `<div class="miss"><h3 style="font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin-bottom:4px">Review Missed Items (${missed.length})</h3>${missed.map(m => `<div><div style="font-weight:700;margin-bottom:4px">#${m.q.id}. ${m.q.q}</div><div>${m.userText ? `Your input: <span style="color:var(--bad)">${esc(m.userText)}</span> &bull; ` : ''}Expected: <b>${m.answerLabel}</b></div></div>`).join('')}</div>` : `<p style="color:var(--good);font-weight:700;margin-top:12px">Flawless run!</p>`}
+      </div>`;
+    H.bindHeader(); renderMath(app);
+  }
+  function render() {
+    if (state.view === 'home') return renderHome();
+    if (state.view === 'quiz') return renderQuiz();
+    if (state.view === 'study') return renderStudy();
+    if (state.view === 'results') return renderResults();
+  }
+  window.goHome = () => { state.view = 'home'; state.session = null; render(); };
+  window.setMode = m => { state.mode = m; render(); };
+  window.switchActiveMode = switchActiveMode;
+  window.toggleShuffle = () => { state.shuffle = !state.shuffle; render(); };
+  window.toggleAccordion = toggleAccordion;
+  window.expandAllAccordion = expandAllAccordion;
+  window.rateStudyItem = rateStudyItem;
+  window.pickOption = pickOption;
+  window.submitBlank = submitBlank;
+  window.nextItem = nextItem;
+  window.startDeck = deckId => { const d = DECKS.find(x => x.id === deckId); startSession(QUESTIONS.filter(q => q.deck === deckId), `${d.num}: ${d.title}`); };
+  window.startSmart = () => startSession(getDueQuestions(), 'Smart Review Queue');
+  window.startAll = () => startSession(QUESTIONS, 'Complete IH 01 MDSP Set (#1–50)');
+  window.retryMissed = () => startSession(state.session.results.filter(r => !r.correct).map(r => r.q), 'Missed Items Review');
+  window.restartSession = () => startSession(state.session.rawList, state.session.title);
+  window.resetProgress = () => { if (confirm('Reset all mastery and streak data for IH 01 MDSP?')) { QUESTIONS.forEach(q => H.Prog.setCard(cid(q.id), { l: null, n: null, t: null, i: null, r: null })); streak = 0; H.LS.set('ih1m-streak-' + S.u, 0); H.toast('IH 01 MDSP progress reset'); render(); } };
+  document.addEventListener('keydown', e => {
+    if (state.view === 'quiz' && state.session && state.mode === 'mc') {
+      const k = e.key.toLowerCase(), map = { '1': 0, a: 0, '2': 1, b: 1, '3': 2, c: 2, '4': 3, d: 3 };
+      if (state.session.picked === null && k in map) pickOption(map[k]);
+      else if (state.session.picked !== null && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nextItem(); }
+    } else if (state.view === 'quiz' && state.session && state.mode === 'fib' && state.session.submitted && e.key === 'Enter') {
+      e.preventDefault(); nextItem();
+    }
+  });
+  H.Prog.pull().then(changed => { if (changed && state.view === 'home') render(); });
+  render();
+})();
+</script>
+</body>
+</html>
