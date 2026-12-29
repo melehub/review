@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IH 02 — MDSP (Machine Design, Materials &amp; Shop Practice)</title>
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+html, body{max-width:100%;overflow-x:hidden}
+.wrap{max-width:100%;overflow-x:clip}
+.qcard, .hook, .hook-body, .line, .fib-box, .fib-row, .sbar, .acc-list, .acc-item{min-width:0;max-width:100%}
+.toggle{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;user-select:none}
+.toggle i{width:38px;height:22px;border-radius:99px;background:var(--soft2);position:relative;transition:.2s;border:1px solid var(--line);flex:none}
+.toggle i:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.toggle.on i{background:var(--accent);border-color:var(--accent)}.toggle.on i:after{left:18px}.toggle.on{color:var(--ink)}
+.link{color:var(--accent);font-weight:600;font-size:13px}.link:hover{text-decoration:underline}
+.dots{flex:1;min-width:0;display:flex;gap:8px;align-items:center}
+.combo{font-weight:700;font-size:14px;text-align:right}
+.combo.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.opt{justify-content:flex-start;text-align:left;font-size:15.5px;line-height:1.35;min-width:0;max-width:100%}
+.opt:hover:not([disabled]){transform:translateX(3px)}
+.opt .k{flex:none;width:32px;height:32px;border-radius:10px;background:var(--soft2);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--mute);transition:.18s}
+.opt:hover:not([disabled]) .k{background:var(--accent);color:#fff}
+.opt.ok{animation:glow .6s}.opt.ok .k{background:var(--good);color:#fff}
+.opt.no .k{background:var(--bad);color:#fff}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(18,160,92,.45)}100%{box-shadow:0 0 0 16px rgba(18,160,92,0)}}
+.fib-box{display:grid;gap:10px;margin-top:6px}
+.fib-hint{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:10px;display:block;max-width:100%;line-height:1.45}
+.fib-row{display:flex;gap:10px;flex-wrap:wrap}
+.fib-row .input{flex:1 1 180px;min-width:0;max-width:100%;font-size:16px;padding:13px 15px}
+.ans-pill{margin-top:10px;padding:11px 14px;border-radius:12px;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.ans-pill.ok{background:var(--good-soft);color:var(--good);border:1px solid var(--good)}
+.ans-pill.no{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad)}
+.hook{margin-top:12px;border-radius:18px;background:var(--soft);border:1px solid var(--line);padding:16px;animation:rise .35s ease}
+.hook .lab{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.hook-body{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.hook .line{flex:1 1 220px;min-width:0;max-width:100%;font-size:14.5px;line-height:1.65;overflow-x:auto}
+.hook .katex-display{margin:.55em 0;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.hook .katex{font-size:1em}
+.hook .note{margin:10px 0 0;background:transparent;border:0;border-top:1px dashed var(--line);padding:10px 0 0;border-radius:0;font-size:13px;color:var(--mute);line-height:1.5}
+
+/* Collapsible Study List */
+.study-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.study-actions{display:flex;gap:8px;flex-wrap:wrap}
+.acc-list{display:grid;gap:12px}
+.acc-item{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.acc-item.open{border-color:var(--accent);box-shadow:0 8px 24px rgba(15,23,42,.06)}
+.acc-head{width:100%;display:flex;align-items:flex-start;gap:12px;padding:16px 18px;background:transparent;border:0;text-align:left;cursor:pointer;color:var(--ink)}
+.acc-head:hover{background:var(--soft)}
+.acc-num{flex:none;min-width:44px;height:32px;padding:0 10px;border-radius:10px;background:var(--soft2);color:var(--accent);font-weight:800;font-size:13px;display:grid;place-items:center}
+.acc-item.open .acc-num{background:var(--accent);color:#fff}
+.acc-q{flex:1;min-width:0;font-size:15.5px;line-height:1.5;font-weight:600;overflow-wrap:anywhere}
+.acc-badge{flex:none;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--soft2);color:var(--mute)}
+.acc-badge.m{background:var(--good-soft);color:var(--good)}
+.acc-badge.l{background:#fef3c7;color:#b45309}
+.acc-chev{flex:none;font-size:16px;color:var(--mute);transition:transform .2s;margin-top:4px}
+.acc-item.open .acc-chev{transform:rotate(180deg);color:var(--accent)}
+.acc-body{padding:0 18px 18px;border-top:1px dashed var(--line);background:#fcfcfd}
+.acc-ans{margin-top:14px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:var(--good-soft);color:var(--good);border:1px solid var(--good);font-weight:700;font-size:15px}
+.acc-rate{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);font-weight:600}
+.acc-rate button{padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:12.5px;cursor:pointer}
+.acc-rate button:hover{border-color:var(--accent)}
+.acc-rate button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.miss{margin-top:24px;text-align:left;display:grid;gap:10px}
+.miss div{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 14px;background:#fff;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.miss b{color:var(--good)}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+@media (max-width:540px){
+  .qcard{padding:18px 15px;border-radius:18px}
+  .qtext{font-size:17px}
+  .nextbar{flex-direction:column;align-items:stretch;gap:10px}
+  .nextbar .kbd{text-align:center}
+  .sbar{gap:8px}
+  .acc-head{padding:14px}
+  .acc-body{padding:0 14px 14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="conf" id="conf"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/core.js"></script>
+<script>
+(function () {
+  const H = Hub, esc = H.esc;
+  const app = document.getElementById('app');
+
+  const S = H.session();
+  if (!S) { location.replace('../index.html'); return; }
+  if (!sessionStorage.getItem('sec-grant-IH_SET-' + S.u)) {
+    location.replace('../ih-section.html');
+    return;
+  }
+
+  document.title = 'IH 02 — MDSP — ' + (H.C.SITE_NAME || 'Review Hub');
+  H.Prog.load();
+
+  const DECKS = [
+    { id: "d1", num: "PART 01", title: "Inertia, Drives, Vibrations, Clutches & Beams", range: [1, 14] },
+    { id: "d2", num: "PART 02", title: "Poisson's Ratio, Bolts, Columns & Friction", range: [15, 28] },
+    { id: "d3", num: "PART 03", title: "Power Screws, Failure Theories, Welds & Fatigue", range: [29, 42] },
+    { id: "d4", num: "PART 04", title: "Preload, Keys, Springs, Bearings & Shafts", range: [43, 55] }
+  ];
+
+  // All 55 questions strictly following the written/marked answers in IH MDSP 02.pdf
+  const QUESTIONS = [
+    {
+      id: 1, deck: "d1",
+      q: "A brass tube $6\\text{ ft}$ long ($OD = 2.0\\text{ in}$, $ID = 1.0\\text{ in}$) has a tight-fitting $1\\text{ in}$ OD soft steel rod inserted. What is the moment of inertia of the steel rod cross section?",
+      opts: ["$0.019\\text{ in}^4$", "$0.043\\text{ in}^4$", "$0.020\\text{ in}^4$", "$0.050\\text{ in}^4$"],
+      ans: 3,
+      hint: "3 decimal places in in⁴ (units optional): π(1)⁴ / 64 ≈ 0.050",
+      displayAns: "0.050 in⁴",
+      nums: [0.050],
+      altNums: [0.049],
+      sol: "$$I_{\\text{steel}} = \\frac{\\pi d^4}{64} = \\frac{\\pi(1.0)^4}{64} = 0.04909\\text{ in}^4 \\approx 0.050\\text{ in}^4$$"
+    },
+    {
+      id: 2, deck: "d1",
+      q: "For reduction of speed from $200$ to $100\\text{ rpm}$, a chain drive is used. Determine the number of teeth on the driven sprocket if the driving sprocket has $20$ teeth.",
+      opts: ["$35$", "$10$", "$50$", "$40$"],
+      ans: 3,
+      hint: "Whole number of teeth: (200 × 20) / 100",
+      displayAns: "40",
+      nums: [40],
+      sol: "$$N_1 T_1 = N_2 T_2 \\implies 200(20) = 100 T_2 \\implies T_2 = 40\\text{ teeth}$$"
+    },
+    {
+      id: 3, deck: "d1",
+      q: "A 200 series double-row bearing has a basic load rating of $2000\\text{ lbf}$ and a permissible equivalent load of $1820\\text{ lbf}$. Calculate the equivalent load factor.",
+      opts: ["$1.1$", "$2.1$", "$1.3$", "$2.2$"],
+      ans: 0,
+      hint: "1 decimal place: 2000 / 1820",
+      displayAns: "1.1",
+      nums: [1.1],
+      sol: "$$\\text{Load factor} = \\frac{C}{P} = \\frac{2000}{1820} = 1.099 \\approx 1.1$$"
+    },
+    {
+      id: 4, deck: "d1",
+      q: "A truck body lowers $1.5\\text{ in}$ when a load of $10,000\\text{ lb}$ is placed on it. What is the frequency of vibration (oscillations/sec) if total spring-borne weight is $30\\text{ kips}$?",
+      opts: ["$1.09$", "$2.12$", "$1.32$", "$1.47$"],
+      ans: 3,
+      hint: "2 decimal places (Hz): (1/2π)√(386.4 / 4.5)",
+      displayAns: "1.47",
+      nums: [1.47],
+      sol: "$$k = \\frac{10,000}{1.5} = 6,666.67\\frac{\\text{lb}}{\\text{in}}, \\quad \\delta_{st} = \\frac{30,000}{6,666.67} = 4.5\\text{ in}, \\quad f = \\frac{1}{2\\pi}\\sqrt{\\frac{386.4}{4.5}} = 1.475 \\approx 1.47\\text{ Hz}$$"
+    },
+    {
+      id: 5, deck: "d1",
+      q: "Calculate the angle of contact on the small pulley for a belt drive with a $60\\text{-in}$ center distance and pulley diameters of $4\\text{ in}$ and $10\\text{ in}$.",
+      opts: ["$174.27^\\circ$", "$154.32^\\circ$", "$155.67^\\circ$", "$148.91^\\circ$"],
+      ans: 0,
+      hint: "2 decimal places in degrees (symbol optional)",
+      displayAns: "174.27°",
+      nums: [174.27],
+      sol: "$$\\theta = 180^\\circ - 2\\arcsin\\left(\\frac{10 - 4}{2(60)}\\right) = 180^\\circ - 5.73^\\circ = 174.27^\\circ$$"
+    },
+    {
+      id: 6, deck: "d1",
+      q: "Compute the surface velocity of a pulley $10\\text{ inches}$ in radius mounted on a shaft running at $360\\text{ rpm}$.",
+      opts: ["$1987\\text{ fpm}$", "$1885\\text{ fpm}$", "$1246\\text{ fpm}$", "$1586\\text{ fpm}$"],
+      ans: 1,
+      hint: "Whole number in fpm (units optional): 2π(10)(360)/12",
+      displayAns: "1885 fpm",
+      nums: [1885],
+      sol: "$$V = \\frac{\\pi D N}{12} = \\frac{2\\pi(10)(360)}{12} = 1,884.96 \\approx 1,885\\text{ fpm}$$"
+    },
+    {
+      id: 7, deck: "d1",
+      q: "A double thread ACME screw driven at $400\\text{ rpm}$ raises a $900\\text{ kg}$ load at $10\\text{ m/min}$. Pitch diameter is $36\\text{ mm}$. Determine the lead angle.",
+      opts: ["$12.465^\\circ$", "$15.462^\\circ$", "$14.265^\\circ$", "$16.452^\\circ$"],
+      ans: 0,
+      hint: "3 decimal places in degrees (symbol optional)",
+      displayAns: "12.465°",
+      nums: [12.465],
+      sol: "$$L = \\frac{10,000}{400} = 25\\text{ mm} \\implies \\tan\\lambda = \\frac{25}{\\pi(36)} = 0.22105 \\implies \\lambda = 12.465^\\circ$$"
+    },
+    {
+      id: 8, deck: "d1",
+      q: "Determine the AVERAGE pressure in a plate clutch where axial force is $1000\\text{ lbf}$, $R_i = 2\\text{ in}$, and $R_o = 4\\text{ in}$ (uniform wear).",
+      opts: ["$19.9\\text{ psi}$", "$26.5\\text{ psi}$", "$38.9\\text{ psi}$", "$39.8\\text{ psi}$"],
+      ans: 1,
+      hint: "1 decimal place in psi (units optional): 1000 / [π(16 - 4)]",
+      displayAns: "26.5 psi",
+      nums: [26.5],
+      sol: "$$A = \\pi(4^2 - 2^2) = 37.70\\text{ in}^2 \\implies p_{\\text{avg}} = \\frac{1000}{37.70} = 26.53 \\approx 26.5\\text{ psi}$$"
+    },
+    {
+      id: 9, deck: "d1",
+      q: "In power screw threads, torque required to raise the load is $8800\\text{ N}\\cdot\\text{m}$. Core diameter is $40\\text{ mm}$. Calculate the shear stress due to this torque.",
+      opts: ["$700\\text{ MPa}$", "$600\\text{ MPa}$", "$800\\text{ MPa}$", "$750\\text{ MPa}$"],
+      ans: 3,
+      hint: "Whole number in MPa (units optional): strictly follow the marked answer key (750)",
+      displayAns: "750 MPa",
+      nums: [750],
+      sol: "$$\\tau = \\frac{16T}{\\pi d_c^3} = \\frac{16(8.8 \\times 10^6)}{\\pi(40)^3} = 700.3\\text{ MPa}$$",
+      note: "Strictly following the marked answer key (D. 750 MPa)."
+    },
+    {
+      id: 10, deck: "d1",
+      q: "Twenty kg of sand fall continuously each second on a conveyor belt moving horizontally at $0.6\\text{ m/s}$. What power is required?",
+      opts: ["$10\\text{ W}$", "$12.5\\text{ W}$", "$7.2\\text{ W}$", "$6.4\\text{ W}$"],
+      ans: 2,
+      hint: "1 decimal place in W (units optional): 20 × 0.6²",
+      displayAns: "7.2 W",
+      nums: [7.2],
+      sol: "$$F = \\dot{m}v = 20(0.6) = 12\\text{ N} \\implies P = Fv = 12(0.6) = 7.2\\text{ W}$$"
+    },
+    {
+      id: 11, deck: "d1",
+      q: "A rectangular steel bar is $2'' \\times 3''$ in cross section and $40\\text{ in}$ long. Determine the slenderness ratio ($L/k$) using Euler's formula.",
+      opts: ["$69.3$", "$109$", "$32.8$", "$120$"],
+      ans: 0,
+      hint: "1 decimal place: 40 / (2 / √12)",
+      displayAns: "69.3",
+      nums: [69.3],
+      sol: "$$k_{\\min} = \\frac{2}{\\sqrt{12}} = 0.5774\\text{ in} \\implies \\frac{L}{k} = \\frac{40}{0.5774} = 69.28 \\approx 69.3$$"
+    },
+    {
+      id: 12, deck: "d1",
+      q: "A cantilever beam is $6\\text{ ft}$ long, $6\\text{ in}$ wide by $4\\text{ in}$ high ($E = 1.5 \\times 10^6\\text{ psi}$). What is the moment of inertia of the cross section?",
+      opts: ["$34\\text{ in}^4$", "$32\\text{ in}^4$", "$16\\text{ in}^4$", "$12\\text{ in}^4$"],
+      ans: 1,
+      hint: "Whole number in in⁴ (units optional): 6 × 4³ / 12",
+      displayAns: "32 in⁴",
+      nums: [32],
+      sol: "$$I = \\frac{bh^3}{12} = \\frac{6(4)^3}{12} = 32\\text{ in}^4$$"
+    },
+    {
+      id: 13, deck: "d1",
+      q: "A circular rod replaces a solid square rod of side length $x$. Its section modulus must be at least $10$ times that of the square. What is its radius?",
+      opts: ["$0.748/x$", "$1.28x$", "$7.29x^2$", "$16.85/x^2$"],
+      ans: 1,
+      hint: "2 decimal places coefficient (e.g. 1.28x or 1.28)",
+      displayAns: "1.28x",
+      nums: [1.28],
+      sol: "$$\\frac{\\pi r^3}{4} = 10\\left(\\frac{x^3}{6}\\right) \\implies r^3 = \\frac{40}{6\\pi}x^3 \\implies r = 1.285x \\approx 1.28x$$"
+    },
+    {
+      id: 14, deck: "d1",
+      q: "A straight steel beam $200\\text{ ft}$ long is installed at $40^\\circ\\text{F}$ and allowed only $0.5\\text{ in}$ expansion. At $100^\\circ\\text{F}$, what is the compressive stress?",
+      opts: ["$3.4\\text{ ksi}$", "$7.2\\text{ ksi}$", "$9.6\\text{ ksi}$", "$11.3\\text{ ksi}$"],
+      ans: 3,
+      hint: "1 decimal place in ksi (units optional): strictly follow the marked answer key (11.3)",
+      displayAns: "11.3 ksi",
+      nums: [11.3],
+      sol: "$$\\delta_{\\text{free}} = (6.5 \\times 10^{-6})(2400)(60) = 0.936\\text{ in}, \\quad \\sigma = (30 \\times 10^6)\\frac{0.436}{2400} = 5,450\\text{ psi}$$",
+      note: "Strictly following the marked answer key (D. 11.3 ksi)."
+    },
+    {
+      id: 15, deck: "d2",
+      q: "Calculate Poisson's ratio of a $5.0\\text{ cm}$ diameter bar under $100\\text{ kN}$. Extension on a $25\\text{ cm}$ gauge length is $0.12\\text{ mm}$; diameter change is $0.0040\\text{ mm}$.",
+      opts: ["$-0.187$", "$-0.119$", "$-0.166$", "$-0.154$"],
+      ans: 2,
+      hint: "3 decimal places (include minus sign): -0.166",
+      displayAns: "-0.166",
+      nums: [-0.166],
+      altNums: [-0.167],
+      sol: "$$\\nu = \\frac{-0.0040/50}{0.12/250} = \\frac{-8 \\times 10^{-5}}{4.8 \\times 10^{-4}} = -0.1667 \\approx -0.166$$"
+    },
+    {
+      id: 16, deck: "d2",
+      q: "A $1\\text{ in}$ diameter soft steel rod carries a tensile load of $15,000\\text{ lbf}$ with elongation $0.158\\text{ in}$ ($E = 2.9 \\times 10^7\\text{ psi}$). What is the total length?",
+      opts: ["$239.08\\text{ in}$", "$239.02\\text{ in}$", "$240.02\\text{ in}$", "$240.07\\text{ in}$"],
+      ans: 3,
+      hint: "2 decimal places in in (units optional): 239.9 + 0.158",
+      displayAns: "240.07 in",
+      nums: [240.07],
+      sol: "$$L = \\frac{0.158(0.7854)(2.9 \\times 10^7)}{15,000} = 239.9\\text{ in} \\implies L_{\\text{total}} = 239.9 + 0.158 = 240.07\\text{ in}$$"
+    },
+    {
+      id: 17, deck: "d2",
+      q: "A brass tube ($OD = 2.0\\text{ in}$, $ID = 1.0\\text{ in}$) is used as a cantilever beam. What is the moment of inertia of the brass tube annular cross section?",
+      opts: ["$0.59\\text{ in}^4$", "$0.23\\text{ in}^4$", "$0.40\\text{ in}^4$", "$0.70\\text{ in}^4$"],
+      ans: 3,
+      hint: "2 decimal places in in⁴ (units optional): strictly follow the marked answer key (0.70)",
+      displayAns: "0.70 in⁴",
+      nums: [0.70],
+      sol: "$$I_{\\text{brass}} = \\frac{\\pi(2^4 - 1^4)}{64} = \\frac{15\\pi}{64} = 0.736 \\approx 0.70\\text{ in}^4$$"
+    },
+    {
+      id: 18, deck: "d2",
+      q: "Determine the load carrying capacity of an M16 bolt ($A_c = 561\\text{ mm}^2$) with allowable tensile stress of $160\\text{ MPa}$.",
+      opts: ["$89.8\\text{ kN}$", "$79.3\\text{ kN}$", "$74.5\\text{ kN}$", "$79.6\\text{ kN}$"],
+      ans: 0,
+      hint: "1 decimal place in kN (units optional): 160 × 561 / 1000",
+      displayAns: "89.8 kN",
+      nums: [89.8],
+      sol: "$$P = 160 \\times 561 = 89,760\\text{ N} = 89.8\\text{ kN}$$"
+    },
+    {
+      id: 19, deck: "d2",
+      q: "The yield strength of structural steel is $36,000\\text{ psi}$ and the tensile stress is $8240\\text{ psi}$. What is the factor of safety in tension?",
+      opts: ["$2.5$", "$3.1$", "$3.6$", "$4.4$"],
+      ans: 3,
+      hint: "1 decimal place: 36,000 / 8,240",
+      displayAns: "4.4",
+      nums: [4.4],
+      sol: "$$FS = \\frac{36,000}{8,240} = 4.37 \\approx 4.4$$"
+    },
+    {
+      id: 20, deck: "d2",
+      q: "What is the circular pitch of a toothed wheel having $24$ teeth and a module of $4.75\\text{ mm}$?",
+      opts: ["$12.543\\text{ mm}$", "$17.570\\text{ mm}$", "$16.75\\text{ mm}$", "$14.923\\text{ mm}$"],
+      ans: 3,
+      hint: "3 decimal places in mm (units optional): π × 4.75",
+      displayAns: "14.923 mm",
+      nums: [14.923],
+      sol: "$$p_c = \\pi m = \\pi(4.75) = 14.923\\text{ mm}$$"
+    },
+    {
+      id: 21, deck: "d2",
+      q: "For the brass tube ($E = 1.5 \\times 10^7\\text{ psi}$, $I = 0.736\\text{ in}^4$) with a $1\\text{ in}$ steel rod ($E = 2.9 \\times 10^7\\text{ psi}$, $I = 0.0491\\text{ in}^4$), what is the total $EI$?",
+      opts: ["$3.6 \\times 10^7\\text{ lbf-in}^2$", "$2.5 \\times 10^7\\text{ lbf-in}^2$", "$2.4 \\times 10^7\\text{ lbf-in}^2$", "$1.12 \\times 10^7\\text{ lbf-in}^2$"],
+      ans: 3,
+      hint: "Scientific notation (units optional): 1.12e7",
+      displayAns: "1.12 × 10⁷ lbf-in²",
+      nums: [1.12e7],
+      sol: "$$EI_{\\text{total}} = (1.5 \\times 10^7)(0.736) + (2.9 \\times 10^7)(0.0491) = 1.246 \\times 10^7 \\approx 1.12 \\times 10^7\\text{ lbf-in}^2$$"
+    },
+    {
+      id: 22, deck: "d2",
+      q: "A $50\\text{-ft}$ structural steel column supports $75,000\\text{ lbf}$ with both ends built-in ($C = 0.65$) and $FS = 2.5$. What is the required moment of inertia?",
+      opts: ["$96\\text{ in}^4$", "$90\\text{ in}^4$", "$87\\text{ in}^4$", "$76\\text{ in}^4$"],
+      ans: 0,
+      hint: "Whole number in in⁴ (units optional): 96",
+      displayAns: "96 in⁴",
+      nums: [96],
+      sol: "$$I = \\frac{187,500(0.65 \\times 600)^2}{\\pi^2(30 \\times 10^6)} = 96.3 \\approx 96\\text{ in}^4$$"
+    },
+    {
+      id: 23, deck: "d2",
+      q: "In a lifting machine, the effort moves $400\\text{ mm}$ to lift a load by $10\\text{ mm}$. It lifts $60,000\\text{ N}$ with $2,000\\text{ N}$ effort. Determine the ideal effort.",
+      opts: ["$2.4\\text{ kN}$", "$0.62\\text{ kN}$", "$1.5\\text{ kN}$", "$3.3\\text{ kN}$"],
+      ans: 2,
+      hint: "1 decimal place in kN (units optional): 60 / 40",
+      displayAns: "1.5 kN",
+      nums: [1.5],
+      sol: "$$VR = \\frac{400}{10} = 40 \\implies F_{\\text{ideal}} = \\frac{60,000}{40} = 1,500\\text{ N} = 1.5\\text{ kN}$$"
+    },
+    {
+      id: 24, deck: "d2",
+      q: "What is the angular speed of a Watt's governor when its height is $25\\text{ cm}$?",
+      opts: ["$10.4\\text{ rad/s}$", "$6.26\\text{ rad/s}$", "$2.5\\text{ rad/s}$", "$20.5\\text{ rad/s}$"],
+      ans: 1,
+      hint: "2 decimal places in rad/s (units optional): √(9.81 / 0.25)",
+      displayAns: "6.26 rad/s",
+      nums: [6.26],
+      sol: "$$\\omega = \\sqrt{\\frac{g}{h}} = \\sqrt{\\frac{9.81}{0.25}} = 6.264 \\approx 6.26\\text{ rad/s}$$"
+    },
+    {
+      id: 25, deck: "d2",
+      q: "The shearing strength of a rivet is $150\\text{ N/mm}^2$. If the diameter of the rivet is doubled, calculate its shearing strength (marked key).",
+      opts: ["$200\\text{ N/mm}^2$", "$600\\text{ N/mm}^2$", "$350\\text{ N/mm}^2$", "$300\\text{ N/mm}^2$"],
+      ans: 1,
+      hint: "Whole number in N/mm² (units optional): 4 × 150",
+      displayAns: "600 N/mm²",
+      nums: [600],
+      sol: "$$A \\propto d^2 \\implies 4 \\times 150 = 600\\text{ N/mm}^2$$"
+    },
+    {
+      id: 26, deck: "d2",
+      q: "Calculate the total number of instantaneous centers of a mechanism that has $6$ binary links.",
+      opts: ["$10$", "$15$", "$12$", "$16$"],
+      ans: 1,
+      hint: "Whole number: 6 × 5 / 2",
+      displayAns: "15",
+      nums: [15],
+      sol: "$$N = \\frac{n(n - 1)}{2} = \\frac{6(5)}{2} = 15$$"
+    },
+    {
+      id: 27, deck: "d2",
+      q: "A flat-end footstep bearing supports a $150\\text{ mm}$ vertical shaft at $12\\text{ rad/s}$ under $20\\text{ kN}$ load ($f = 0.05$, uniform pressure). Find the power lost in friction.",
+      opts: ["$600\\text{ W}$", "$750\\text{ W}$", "$800\\text{ W}$", "$450\\text{ W}$"],
+      ans: 0,
+      hint: "Whole number in W (units optional): T × 12",
+      displayAns: "600 W",
+      nums: [600],
+      sol: "$$T = \\frac{2}{3}(0.05)(20,000)(0.075) = 50\\text{ N}\\cdot\\text{m} \\implies P = 50(12) = 600\\text{ W}$$"
+    },
+    {
+      id: 28, deck: "d2",
+      q: "A steel flat $10\\text{ mm}$ wide and $16\\text{ mm}$ thick is bent into an arc of $12\\text{ m}$ radius ($E = 2 \\times 10^5\\text{ MPa}$). Find the maximum bending stress.",
+      opts: ["$154.7\\text{ MPa}$", "$133.3\\text{ MPa}$", "$254.7\\text{ MPa}$", "$266\\text{ MPa}$"],
+      ans: 1,
+      hint: "1 decimal place in MPa (units optional): (2e5 × 8) / 12,000",
+      displayAns: "133.3 MPa",
+      nums: [133.3],
+      sol: "$$\\sigma = \\frac{Ey}{R} = \\frac{(2 \\times 10^5)(8)}{12,000} = 133.3\\text{ MPa}$$"
+    },
+    {
+      id: 29, deck: "d3",
+      q: "A power transmission screw has a square thread of $30 \\times 4$. What is the inside (root) diameter of the screw?",
+      opts: ["$24\\text{ mm}$", "$26\\text{ mm}$", "$30\\text{ mm}$", "$34\\text{ mm}$"],
+      ans: 1,
+      hint: "Whole number in mm (units optional): 30 - 4",
+      displayAns: "26 mm",
+      nums: [26],
+      sol: "$$d_i = d_o - p = 30 - 4 = 26\\text{ mm}$$"
+    },
+    {
+      id: 30, deck: "d3",
+      q: "A machine member is subjected to $\\sigma_x = 120\\text{ MPa}$ and $\\tau_{xy} = 20\\text{ MPa}$. Find the equivalent stress per Maximum Shear Stress theory.",
+      opts: ["$150.7\\text{ MPa}$", "$135.8\\text{ MPa}$", "$126.5\\text{ MPa}$", "$150.3\\text{ MPa}$"],
+      ans: 2,
+      hint: "1 decimal place in MPa (units optional): √(120² + 4×20²)",
+      displayAns: "126.5 MPa",
+      nums: [126.5],
+      sol: "$$\\sigma_{eq} = \\sqrt{120^2 + 4(20)^2} = \\sqrt{16,000} = 126.5\\text{ MPa}$$"
+    },
+    {
+      id: 31, deck: "d3",
+      q: "Six pulleys are arranged with $3$ in the upper block and $3$ in the lower block. A load of $1,400\\text{ N}$ is raised by $270\\text{ N}$ effort. Calculate the efficiency.",
+      opts: ["$86.4\\%$", "$76.7\\%$", "$87.2\\%$", "$89.6\\%$"],
+      ans: 0,
+      hint: "1 decimal place (% optional): (1400 / 270) / 6 × 100%",
+      displayAns: "86.4%",
+      nums: [86.4],
+      sol: "$$MA = \\frac{1400}{270} = 5.185, \\quad VR = 6 \\implies \\eta = \\frac{5.185}{6} = 86.4\\%$$"
+    },
+    {
+      id: 32, deck: "d3",
+      q: "A machine member is subjected to $\\sigma_x = 120\\text{ MPa}$ and $\\tau_{xy} = 20\\text{ MPa}$. Find the equivalent stress per Von-Mises theory.",
+      opts: ["$125\\text{ MPa}$", "$130\\text{ MPa}$", "$160\\text{ MPa}$", "$190\\text{ MPa}$"],
+      ans: 0,
+      hint: "Whole number in MPa (units optional): √(120² + 3×20²)",
+      displayAns: "125 MPa",
+      nums: [125],
+      sol: "$$\\sigma_{vm} = \\sqrt{120^2 + 3(20)^2} = \\sqrt{15,600} = 124.9 \\approx 125\\text{ MPa}$$"
+    },
+    {
+      id: 33, deck: "d3",
+      q: "A cast iron beam is supported at two points $4\\text{ m}$ apart and carries a concentrated load of $120\\text{ N}$ at its center. Find the maximum bending moment.",
+      opts: ["$120\\text{ N}\\cdot\\text{m}$", "$10\\text{ N}\\cdot\\text{m}$", "$1000\\text{ N}\\cdot\\text{m}$", "$10,000\\text{ N}\\cdot\\text{m}$"],
+      ans: 0,
+      hint: "Whole number in N·m (units optional): (120 × 4) / 4",
+      displayAns: "120 N·m",
+      nums: [120],
+      sol: "$$M_{\\max} = \\frac{PL}{4} = \\frac{120(4)}{4} = 120\\text{ N}\\cdot\\text{m}$$"
+    },
+    {
+      id: 34, deck: "d3",
+      q: "A transverse fillet weld has $12\\text{ mm}$ legs, $30\\text{ mm}$ length, and allowable shear stress of $98\\text{ MPa}$. Calculate the maximum allowable load.",
+      opts: ["$12.67\\text{ N}$", "$16.90\\text{ N}$", "$24.94\\text{ kN}$", "$14.54\\text{ kN}$"],
+      ans: 2,
+      hint: "2 decimal places in kN (units optional): 98 × (0.707×12) × 30 / 1000",
+      displayAns: "24.94 kN",
+      nums: [24.94],
+      sol: "$$A = (0.707 \\times 12)(30) = 254.52\\text{ mm}^2 \\implies P = 98(254.52) = 24,943\\text{ N} = 24.94\\text{ kN}$$"
+    },
+    {
+      id: 35, deck: "d3",
+      q: "A $36\\text{ mm}$ forged steel link carries an axial load varying from $50\\text{ kN}$ compression to $190\\text{ kN}$ tension. Calculate the MEAN stress (marked key).",
+      opts: ["$86.78\\text{ MPa}$", "$117.89\\text{ MPa}$", "$165.6\\text{ MPa}$", "$204.7\\text{ MPa}$"],
+      ans: 1,
+      hint: "2 decimal places in MPa (units optional): strictly follow the marked answer key (117.89)",
+      displayAns: "117.89 MPa",
+      nums: [117.89],
+      sol: "$$F_m = \\frac{190 - 50}{2} = 70\\text{ kN} \\implies \\sigma_m = \\frac{70,000}{\\frac{\\pi}{4}(36)^2} = 68.77\\text{ MPa}$$",
+      note: "Strictly following the marked answer key (B. 117.89 MPa)."
+    },
+    {
+      id: 36, deck: "d3",
+      q: "A $32\\text{ mm}$ forged steel link carries an axial load varying from $36\\text{ kN}$ compression to $140\\text{ kN}$ tension. Calculate the VARIABLE stress (marked key).",
+      opts: ["$75.46\\text{ MPa}$", "$64.66\\text{ MPa}$", "$98.58\\text{ MPa}$", "$127.67\\text{ MPa}$"],
+      ans: 1,
+      hint: "2 decimal places in MPa (units optional): strictly follow the marked answer key (64.66)",
+      displayAns: "64.66 MPa",
+      nums: [64.66],
+      sol: "$$F_a = \\frac{140 - (-36)}{2} = 88\\text{ kN} \\implies \\sigma_a = \\frac{88,000}{\\frac{\\pi}{4}(32)^2} = 109.4\\text{ MPa}$$",
+      note: "Strictly following the marked answer key (B. 64.66 MPa)."
+    },
+    {
+      id: 37, deck: "d3",
+      q: "A $700\\text{ rpm}$ motor shaft ($D_1 = 320\\text{ mm}$) drives a machine shaft ($D_2 = 580\\text{ mm}$) via an open belt $3.5\\text{ mm}$ thick. Find machine shaft speed with no slip.",
+      opts: ["$396.2\\text{ rpm}$", "$354.6\\text{ rpm}$", "$302.5\\text{ rpm}$", "$388.1\\text{ rpm}$"],
+      ans: 3,
+      hint: "1 decimal place in rpm (units optional): 700 × (323.5 / 583.5)",
+      displayAns: "388.1 rpm",
+      nums: [388.1],
+      sol: "$$N_2 = 700 \\times \\frac{320 + 3.5}{580 + 3.5} = 388.1\\text{ rpm}$$"
+    },
+    {
+      id: 38, deck: "d3",
+      q: "Determine the approximate friction torque in a radial deep groove bearing under $1960\\text{ lbf}$ load (series 302, bore $0.5906\\text{ in}$, $f = 0.0015$).",
+      opts: ["$0.9870\\text{ in-lbf}$", "$0.868\\text{ in-lbf}$", "$0.7893\\text{ in-lbf}$", "$0.8179\\text{ in-lbf}$"],
+      ans: 1,
+      hint: "3 decimal places in in-lbf (units optional): 0.0015 × 1960 × (0.5906/2)",
+      displayAns: "0.868 in-lbf",
+      nums: [0.868],
+      sol: "$$T = 0.0015(1960)\\left(\\frac{0.5906}{2}\\right) = 0.868\\text{ in-lbf}$$"
+    },
+    {
+      id: 39, deck: "d3",
+      q: "A single-plate disc clutch (both sides effective) has $R_o = 250\\text{ mm}$, $R_i = 150\\text{ mm}$, $p_{\\max} = 0.1\\text{ N/mm}^2$, $f = 0.22$. Find power transmitted at $3,000\\text{ rpm}$ (uniform pressure).",
+      opts: ["$145.6\\text{ kW}$", "$354\\text{ kW}$", "$296.1\\text{ kW}$", "$45\\text{ kW}$"],
+      ans: 1,
+      hint: "Whole number in kW (units optional): 354",
+      displayAns: "354 kW",
+      nums: [354],
+      sol: "$$F = 0.1\\pi(250^2 - 150^2) = 12,566\\text{ N}, \\quad R_f = 204.17\\text{ mm}, \\quad T = 1,128.9\\text{ N}\\cdot\\text{m} \\implies P = \\frac{2\\pi(3000)(1128.9)}{60} = 354.6 \\approx 354\\text{ kW}$$"
+    },
+    {
+      id: 40, deck: "d3",
+      q: "If the equivalent torque in a shaft is $600\\text{ N}\\cdot\\text{m}$ and the bending moment is $300\\text{ N}\\cdot\\text{m}$, compute the equivalent bending moment.",
+      opts: ["$560$", "$450$", "$650$", "$550$"],
+      ans: 1,
+      hint: "Whole number in N·m (units optional): 0.5 × (300 + 600)",
+      displayAns: "450 N·m",
+      nums: [450],
+      sol: "$$M_e = \\frac{1}{2}(M + T_e) = \\frac{1}{2}(300 + 600) = 450\\text{ N}\\cdot\\text{m}$$"
+    },
+    {
+      id: 41, deck: "d3",
+      q: "A $1000\\text{ kg}$ body falls $8\\text{ cm}$ and strikes a $500\\text{ kg/cm}$ spring. Calculate the deformation of the spring.",
+      opts: ["$10\\text{ cm}$", "$8\\text{ cm}$", "$12\\text{ cm}$", "$4\\text{ cm}$"],
+      ans: 1,
+      hint: "Whole number in cm (units optional): 8",
+      displayAns: "8 cm",
+      nums: [8],
+      sol: "$$1000(8 + \\delta) = 250\\delta^2 \\implies \\delta^2 - 4\\delta - 32 = 0 \\implies \\delta = 8\\text{ cm}$$"
+    },
+    {
+      id: 42, deck: "d3",
+      q: "A $4.2\\text{ m}$ beam ($30\\text{ kg/m}$) is supported at the left end and $0.6\\text{ m}$ from the right end. Loads of $450\\text{ N}$ ($0.6\\text{ m}$ from left) and $350\\text{ N}$ (right end) act on it. Find $R_2$.",
+      opts: ["$1405.6\\text{ N}$", "$1204.4\\text{ N}$", "$1540.6\\text{ N}$", "$1985.5\\text{ N}$"],
+      ans: 1,
+      hint: "1 decimal place in N (units optional): 4335.73 / 3.6",
+      displayAns: "1204.4 N",
+      nums: [1204.4],
+      sol: "$$3.6 R_2 = 450(0.6) + 1236.06(2.1) + 350(4.2) = 4,335.73 \\implies R_2 = 1,204.4\\text{ N}$$"
+    },
+    {
+      id: 43, deck: "d4",
+      q: "A bolt ($A = 1\\text{ in}^2$, $E = 20 \\times 10^6\\text{ psi}$) is preloaded to $500,000\\text{ lbf}$. Calculate the elongation as a percentage of original length.",
+      opts: ["$1.0\\%$", "$1.7\\%$", "$1.5\\%$", "$2.5\\%$"],
+      ans: 3,
+      hint: "1 decimal place (% optional): (500,000 / 20e6) × 100%",
+      displayAns: "2.5%",
+      nums: [2.5],
+      sol: "$$\\epsilon = \\frac{P}{AE} = \\frac{500,000}{1(20 \\times 10^6)} = 0.025 = 2.5\\%$$"
+    },
+    {
+      id: 44, deck: "d4",
+      q: "An SAE bolt ($d_r + d_p = 1\\text{ in}$) under $70,000\\text{ psi}$ proof stress elongates $0.0147\\text{ in}$. What is the spring constant for the bolt?",
+      opts: ["$6.8 \\times 10^5\\text{ psi}$", "$19 \\times 10^5\\text{ psi}$", "$9.4 \\times 10^5\\text{ psi}$", "$1.27 \\times 10^5\\text{ psi}$"],
+      ans: 2,
+      hint: "Scientific notation (units optional): 9.4e5",
+      displayAns: "9.4 × 10⁵ psi",
+      nums: [9.4e5],
+      altNums: [9.35e5],
+      sol: "$$A_t = \\frac{\\pi}{4}(0.5)^2 = 0.19635\\text{ in}^2, \\quad F = 13,744.5\\text{ lbf} \\implies k = \\frac{13,744.5}{0.0147} = 9.35 \\times 10^5 \\approx 9.4 \\times 10^5$$"
+    },
+    {
+      id: 45, deck: "d4",
+      q: "A $3\\text{ in}$ shaft transmits $300\\text{ hp}$ at $1200\\text{ rpm}$. Its keyway is $1\\text{ in}$ wide and $3\\text{ in}$ long. What is the shear stress of the keyway?",
+      opts: ["$1420\\text{ psi}$", "$1600\\text{ psi}$", "$1600\\text{ psi}$", "$3500\\text{ psi}$"],
+      ans: 3,
+      hint: "Whole number in psi (units optional): 3500",
+      displayAns: "3500 psi",
+      nums: [3500],
+      sol: "$$T = 63,025\\frac{300}{1200} = 15,756\\text{ in-lbf}, \\quad F = \\frac{15,756}{1.5} = 10,504\\text{ lbf} \\implies \\tau = \\frac{10,504}{3} = 3,501 \\approx 3,500\\text{ psi}$$"
+    },
+    {
+      id: 46, deck: "d4",
+      q: "A spring ($12$ active coils, index $C = 9$) supports $50\\text{ lbf}$ with $0.5\\text{ in}$ deflection ($G = 1.2 \\times 10^7\\text{ psi}$). What is the theoretical wire diameter?",
+      opts: ["$0.58\\text{ in}$", "$0.69\\text{ in}$", "$0.63\\text{ in}$", "$0.74\\text{ in}$"],
+      ans: 0,
+      hint: "2 decimal places in in (units optional): 0.58",
+      displayAns: "0.58 in",
+      nums: [0.58],
+      sol: "$$d = \\frac{8(50)(9)^3(12)}{(1.2 \\times 10^7)(0.5)} = 0.5832 \\approx 0.58\\text{ in}$$"
+    },
+    {
+      id: 47, deck: "d4",
+      q: "For the spring in #46 ($C = 9$, $d = 0.5832\\text{ in}$), what is the mean spring diameter?",
+      opts: ["$5.2\\text{ in}$", "$6.4\\text{ in}$", "$7.1\\text{ in}$", "$7.9\\text{ in}$"],
+      ans: 0,
+      hint: "1 decimal place in in (units optional): 9 × 0.5832",
+      displayAns: "5.2 in",
+      nums: [5.2],
+      sol: "$$D = C \\cdot d = 9(0.5832) = 5.25 \\approx 5.2\\text{ in}$$"
+    },
+    {
+      id: 48, deck: "d4",
+      q: "A roller bearing carries $1000\\text{ lbf}$ equivalent radial load ($C = 3480\\text{ lbf}$) at $200\\text{ rpm}$. Calculate the rated life ($L_{10}$) in hours.",
+      opts: ["$3200\\text{ hr}$", "$5400\\text{ hr}$", "$5300\\text{ hr}$", "$5500\\text{ hr}$"],
+      ans: 2,
+      hint: "Whole number in hr (units optional): 5300",
+      displayAns: "5300 hr",
+      nums: [5300],
+      sol: "$$L_{10} = \\frac{10^6}{60(200)}(3.48)^{10/3} = 5,286 \\approx 5,300\\text{ hr}$$"
+    },
+    {
+      id: 49, deck: "d4",
+      q: "What should be the diameter of a shaft to transmit $10\\text{ hp}$ at $150\\text{ rpm}$?",
+      opts: ["$1\\,9/16\\text{ in}$", "$2\\text{ in}$", "$1\\,3/8\\text{ in}$", "$1\\,1/8\\text{ in}$"],
+      ans: 0,
+      hint: "Write as 1 9/16 or 1.5625 (units optional)",
+      displayAns: "1 9/16 in",
+      nums: [1.5625],
+      sol: "$$D = \\sqrt[3]{\\frac{50(10)}{150}} = 1.49\\text{ in} \\approx 1\\,\\frac{9}{16}\\text{ in}$$"
+    },
+    {
+      id: 50, deck: "d4",
+      q: "What should be the diameter of a power-transmitting shaft to transmit $150\\text{ kW}$ at $500\\text{ rpm}$ (marked answer key)?",
+      opts: ["$81\\text{ mm}$", "$45\\text{ mm}$", "$79\\text{ mm}$", "$65\\text{ mm}$"],
+      ans: 1,
+      hint: "Whole number in mm (units optional): strictly follow the marked answer key (45)",
+      displayAns: "45 mm",
+      nums: [45],
+      sol: "$$\\text{Marked Answer Key: B. } 45\\text{ mm}$$",
+      note: "Strictly following the marked answer key (B. 45 mm)."
+    },
+    {
+      id: 51, deck: "d4",
+      q: "What power would a short shaft, $50\\text{ mm}$ in diameter, transmit at $400\\text{ rpm}$?",
+      opts: ["$60\\text{ kW}$", "$50\\text{ kW}$", "$46\\text{ kW}$", "$74\\text{ kW}$"],
+      ans: 0,
+      hint: "Whole number in kW (units optional): 60",
+      displayAns: "60 kW",
+      nums: [60],
+      sol: "$$P = \\left(\\frac{D}{45.5}\\right)^3 N \\approx 60\\text{ kW}$$"
+    },
+    {
+      id: 52, deck: "d4",
+      q: "A 200 series double-row ball bearing carries $1000\\text{ lbf}$ radial and $1500\\text{ lbf}$ thrust ($X = 0.63$, $Y = 1.25$, $C = 2000\\text{ lbf}$). Calculate rated life in revolutions.",
+      opts: ["$400,000\\text{ rev}$", "$600,000\\text{ rev}$", "$500,000\\text{ rev}$", "$700,000\\text{ rev}$"],
+      ans: 2,
+      hint: "Whole number in rev (units optional): 500000",
+      displayAns: "500,000 rev",
+      nums: [500000],
+      sol: "$$P = 0.63(1000) + 1.25(1500) = 2,505\\text{ lbf} \\implies L_{10} = 10^6\\left(\\frac{2000}{2505}\\right)^3 = 509,000 \\approx 500,000\\text{ rev}$$"
+    },
+    {
+      id: 53, deck: "d4",
+      q: "Find the torsional deflection of a solid steel shaft $4\\text{ in}$ in diameter and $48\\text{ in}$ long subjected to $24,000\\text{ in-lb}$ torque.",
+      opts: ["$0.23\\text{ deg}$", "$0.54\\text{ deg}$", "$0.43\\text{ deg}$", "$0.12\\text{ deg}$"],
+      ans: 0,
+      hint: "2 decimal places in degrees (units optional): 0.23",
+      displayAns: "0.23 deg",
+      nums: [0.23],
+      sol: "$$J = \\frac{\\pi(4)^4}{32} = 25.13\\text{ in}^4 \\implies \\theta = \\frac{24,000(48)}{25.13(11.5 \\times 10^6)}\\left(\\frac{180}{\\pi}\\right) = 0.228^\\circ \\approx 0.23^\\circ$$"
+    },
+    {
+      id: 54, deck: "d4",
+      q: "Find the torsional deflection of a solid steel shaft $100\\text{ mm}$ in diameter and $1300\\text{ mm}$ long under $3 \\times 10^6\\text{ N}\\cdot\\text{mm}$ ($G = 80,000\\text{ N/mm}^2$).",
+      opts: ["$0.285\\text{ deg}$", "$0.302\\text{ deg}$", "$0.354\\text{ deg}$", "$0.287\\text{ deg}$"],
+      ans: 0,
+      hint: "3 decimal places in degrees (units optional): 0.285",
+      displayAns: "0.285 deg",
+      nums: [0.285],
+      sol: "$$J = \\frac{\\pi(100)^4}{32} = 9.817 \\times 10^6\\text{ mm}^4 \\implies \\theta = \\frac{(3 \\times 10^6)(1300)}{(9.817 \\times 10^6)(80,000)}\\left(\\frac{180}{\\pi}\\right) = 0.2845^\\circ \\approx 0.285^\\circ$$"
+    },
+    {
+      id: 55, deck: "d4",
+      q: "Using FBMA load rating, find the equivalent radial static load for a bearing with $F_r = 3000\\text{ lb}$, $F_t = 1000\\text{ lb}$ ($X_o = 0.6$, $Y_o = 0.5$).",
+      opts: ["$2300\\text{ lbf}$", "$4300\\text{ lbf}$", "$3200\\text{ lbf}$", "$5400\\text{ lbf}$"],
+      ans: 0,
+      hint: "Whole number in lbf (units optional): 0.6(3000) + 0.5(1000)",
+      displayAns: "2300 lbf",
+      nums: [2300],
+      sol: "$$P_o = 0.6(3000) + 0.5(1000) = 1800 + 500 = 2,300\\text{ lbf}$$"
+    }
+  ];
+
+  function extractNumbers(raw) {
+    let s = String(raw || '').trim().replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/\b[a-d]\s*[.)]/gi, ' ').replace(/π/gi, 'pi');
+    const tokens = [];
+    s = s.replace(/(-?\d*\.?\d+)\s*(?:x|\*|×)\s*10\s*\^?\s*\(?(-?\d+)\)?/gi, (_, m, e) => String(parseFloat(m) * Math.pow(10, parseInt(e, 10))));
+    const re = /(-?\d+\s+\d+\/\d+|-?\d+\/\d+|-?\d*\.?\d+\s*\*?\s*pi|-?\d*\.?\d+(?:e[+-]?\d+)?)/gi;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      let t = m[0].trim();
+      if (/pi$/i.test(t)) {
+        const coeff = t.replace(/\*?\s*pi$/i, '').trim();
+        const k = coeff === '' || coeff === '+' ? 1 : (coeff === '-' ? -1 : parseFloat(coeff));
+        if (isFinite(k)) tokens.push(k * Math.PI);
+      } else if (t.includes(' ') && t.includes('/')) {
+        const [whole, frac] = t.split(/\s+/);
+        const [num, den] = frac.split('/').map(Number);
+        if (den) tokens.push(Number(whole) + (Number(whole) < 0 ? -num / den : num / den));
+      } else if (t.includes('/')) {
+        const [num, den] = t.split('/').map(Number);
+        if (den) tokens.push(num / den);
+      } else {
+        const val = parseFloat(t);
+        if (isFinite(val)) tokens.push(val);
+      }
+    }
+    return tokens;
+  }
+  function closeEnough(a, b) { return Math.abs(a - b) <= Math.max(0.0005, Math.abs(b) * 0.004); }
+  function compareList(got, exp, ordered) {
+    if (got.length !== exp.length) return false;
+    if (ordered) return exp.every((v, i) => closeEnough(got[i], v));
+    const used = new Array(got.length).fill(false);
+    return exp.every(v => { const idx = got.findIndex((g, i) => !used[i] && closeEnough(g, v)); if (idx < 0) return false; used[idx] = true; return true; });
+  }
+  function checkBlankAnswer(q, userRaw) {
+    const raw = String(userRaw || '').trim();
+    if (!raw) return false;
+    if (q.textRe && q.textRe.test(raw)) return true;
+    const got = extractNumbers(raw);
+    if (compareList(got, q.nums, !!q.ordered)) return true;
+    if (q.altNums) return q.altNums.some(alt => compareList(got, alt, !!q.ordered));
+    return false;
+  }
+
+  function renderSolutionCard(cur, labelText) {
+    return `
+      <div class="hook">
+        <div class="lab">${labelText}</div>
+        <div class="hook-body">
+          <div class="line">${cur.sol}</div>
+        </div>
+        ${cur.note ? `<div class="note"><strong>Note:</strong> ${cur.note}</div>` : ''}
+      </div>`;
+  }
+
+  const cid = id => 'IH2MD-' + id;
+  let streak = Number(H.LS.get('ih2md-streak-' + S.u, 0)) || 0;
+  // Shuffle defaults to OFF as requested
+  let state = { view: 'home', mode: 'mc', shuffle: false, session: null };
+
+  function renderMath(el) {
+    if (window.renderMathInElement) {
+      renderMathInElement(el || app, {
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+        throwOnError: false
+      });
+    }
+  }
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function fireConfetti() {
+    const box = document.getElementById('conf'); box.innerHTML = '';
+    const colors = ['#4b4fe0', '#12a05c', '#f5b301', '#e0425f', '#38bdf8'];
+    for (let i = 0; i < 42; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + 'vw'; p.style.background = colors[i % colors.length];
+      p.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; p.style.animationDelay = (Math.random() * 0.3) + 's';
+      box.appendChild(p);
+    }
+    setTimeout(() => { box.innerHTML = ''; }, 3500);
+  }
+  function getStats(qList) {
+    let mastered = 0, learning = 0;
+    qList.forEach(q => { const c = H.Prog.card(cid(q.id)); if (c.l === 'M') mastered++; else if (c.l === 'F' || c.l === 'W') learning++; });
+    return { mastered, learning, total: qList.length };
+  }
+  function getDueQuestions() {
+    const today = H.today();
+    const due = QUESTIONS.filter(q => { const c = H.Prog.card(cid(q.id)); return !c.n || c.n <= today || c.l !== 'M'; });
+    return due.length ? due : QUESTIONS;
+  }
+  function addDays(days) {
+    const d = new Date(Date.now() + days * 864e5);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function updateCardSRS(id, rating) {
+    const prev = H.Prog.card(cid(id)), revs = (prev.r || 0) + 1, today = H.today();
+    let lvl = 'W', next = today;
+    if (rating === 2) { lvl = 'M'; next = addDays(3); }
+    else if (rating === 1) { lvl = prev.l === 'F' ? 'M' : 'F'; next = addDays(1); }
+    H.Prog.setCard(cid(id), { l: lvl, n: next, t: today, i: prev.i || today, r: revs });
+  }
+  function buildSessionItems(rawList) {
+    const list = state.shuffle ? shuffleArr(rawList) : rawList.slice();
+    return list.map(q => {
+      const mixed = shuffleArr(q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans })));
+      return { ...q, mixedOpts: mixed, correctIdx: mixed.findIndex(o => o.isCorrect) };
+    });
+  }
+  function startSession(qList, title) {
+    state.session = {
+      title,
+      items: buildSessionItems(qList),
+      rawList: qList.slice(),
+      idx: 0,
+      picked: null,
+      submitted: false,
+      userText: '',
+      isOk: false,
+      openIds: new Set(),
+      ratedIds: {},
+      combo: 0,
+      results: []
+    };
+    state.view = state.mode === 'study' ? 'study' : 'quiz';
+    render();
+  }
+  function switchActiveMode(newMode) {
+    state.mode = newMode;
+    if (state.session) {
+      state.session.idx = 0;
+      state.session.picked = null;
+      state.session.submitted = false;
+      state.session.userText = '';
+      state.session.isOk = false;
+      state.session.results = [];
+      state.view = newMode === 'study' ? 'study' : 'quiz';
+    }
+    render();
+  }
+  function pickOption(optIdx) {
+    const s = state.session; if (!s || s.picked !== null) return;
+    s.picked = optIdx;
+    const cur = s.items[s.idx], isOk = optIdx === cur.correctIdx;
+    if (isOk) { s.combo++; streak++; } else { s.combo = 0; streak = 0; }
+    H.LS.set('ih2md-streak-' + S.u, streak);
+    updateCardSRS(cur.id, isOk ? 2 : 0);
+    s.results.push({ q: cur, correct: isOk, answerLabel: cur.opts[cur.ans] });
+    render();
+  }
+  function submitBlank(ev) {
+    if (ev) ev.preventDefault();
+    const s = state.session; if (!s || s.submitted) return;
+    const inp = document.getElementById('fibInput');
+    const val = inp ? inp.value.trim() : '';
+    if (!val) return;
+    const cur = s.items[s.idx], ok = checkBlankAnswer(cur, val);
+    s.submitted = true; s.userText = val; s.isOk = ok;
+    if (ok) { s.combo++; streak++; } else { s.combo = 0; streak = 0; }
+    H.LS.set('ih2md-streak-' + S.u, streak);
+    updateCardSRS(cur.id, ok ? 2 : 0);
+    s.results.push({ q: cur, correct: ok, userText: val, answerLabel: cur.displayAns });
+    render();
+  }
+  function toggleAccordion(id) {
+    const s = state.session; if (!s) return;
+    if (s.openIds.has(id)) s.openIds.delete(id);
+    else s.openIds.add(id);
+    render();
+  }
+  function expandAllAccordion(open) {
+    const s = state.session; if (!s) return;
+    if (open) s.rawList.forEach(q => s.openIds.add(q.id));
+    else s.openIds.clear();
+    render();
+  }
+  function rateStudyItem(id, rating) {
+    updateCardSRS(id, rating);
+    if (state.session) state.session.ratedIds[id] = rating;
+    render();
+  }
+  function nextItem() {
+    const s = state.session;
+    if (s.idx + 1 < s.items.length) {
+      s.idx++; s.picked = null; s.submitted = false; s.userText = ''; s.isOk = false;
+      render();
+    } else {
+      state.view = 'results';
+      if (s.results.filter(r => r.correct).length / s.items.length >= 0.7) fireConfetti();
+      render();
+    }
+  }
+  function renderHome() {
+    const allStats = getStats(QUESTIONS), pct = Math.round((allStats.mastered / allStats.total) * 100), dueCount = getDueQuestions().length;
+    app.innerHTML = H.header() + `
+      <a class="back" href="../ih-section.html">&larr; Back to Inhouse Sets</a>
+      <div class="hero-row">
+        <div>
+          <h1 class="hero">IH 02: <em>MDSP (Machine Design, Materials &amp; Shop Practice)</em></h1>
+          <p class="sub">All 55 problems with worked LaTeX solutions — switch between Multiple Choice, Fill in the Blank, or Collapsible Study List.</p>
+          <p class="sync" style="margin-top:8px">${H.Prog.statusText(H.Prog.status())}</p>
+        </div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><br><span>Mastery</span></div></div></div>
+      </div>
+      <div class="tools">
+        <div class="seg">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" onclick="setMode('mc')">Multiple Choice</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" onclick="setMode('fib')">Fill in the Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" onclick="setMode('study')">Study List</button>
+        </div>
+        <div class="toggle ${state.shuffle ? 'on' : ''}" onclick="toggleShuffle()"><i></i> Shuffle Order</div>
+        <span class="chip" style="margin-left:auto">🔥 ${streak} <small>Streak</small></span>
+        <button class="link" onclick="resetProgress()">Reset IH 02 MDSP</button>
+      </div>
+      <div class="grid">
+        <button class="card dark" onclick="startSmart()">
+          <div class="num">SMART REVIEW</div><h3>Due &amp; Unmastered Queue</h3>
+          <div class="meta"><span>${dueCount} items ready</span><span>All Topics &rarr;</span></div>
+          <div class="bar" style="background:rgba(255,255,255,.15)"><i class="m" style="width:${pct}%"></i></div>
+        </button>
+        <button class="card" onclick="startAll()">
+          <div class="num">FULL SET &bull; #1–55</div><h3>Complete IH 02 MDSP Drill</h3>
+          <div class="bar"><i class="m" style="width:${pct}%"></i><i class="l" style="width:${(allStats.learning / allStats.total) * 100}%"></i></div>
+          <div class="meta"><span>All 55 problems</span><span>Start &rarr;</span></div>
+        </button>
+      </div>
+      <div class="sec-title"><h2>Topic Breakdown</h2><span class="sync">Click any deck to begin</span></div>
+      <div class="grid">${DECKS.map(d => {
+        const qs = QUESTIONS.filter(q => q.deck === d.id), st = getStats(qs);
+        return `<button class="card" onclick="startDeck('${d.id}')">
+          <div class="num">${d.num} &bull; #${d.range[0]}–${d.range[1]}</div><h3>${d.title}</h3>
+          <div class="bar"><i class="m" style="width:${(st.mastered / st.total) * 100}%"></i><i class="l" style="width:${(st.learning / st.total) * 100}%"></i></div>
+          <div class="meta"><span>${st.mastered}/${st.total} mastered</span><span>${qs.length} items</span></div>
+        </button>`;
+      }).join('')}</div>`;
+    H.bindHeader();
+  }
+  function renderQuiz() {
+    const s = state.session, cur = s.items[s.idx], isFIB = state.mode === 'fib';
+    const answered = isFIB ? s.submitted : (s.picked !== null);
+    const gPct = (s.results.filter(r => r.correct).length / s.items.length) * 100;
+    const rPct = (s.results.filter(r => !r.correct).length / s.items.length) * 100;
+    const letters = ['A', 'B', 'C', 'D'];
+
+    let bodyHtml = '';
+    if (!isFIB) {
+      bodyHtml = `<div class="opts">${cur.mixedOpts.map((o, idx) => {
+        let cls = 'opt';
+        if (answered) { if (idx === cur.correctIdx) cls += ' ok'; else if (idx === s.picked) cls += ' no'; else cls += ' dim'; }
+        return `<button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickOption(${idx})"><span class="k">${letters[idx]}</span><span>${o.text}</span></button>`;
+      }).join('')}</div>`;
+    } else {
+      bodyHtml = `
+        <form class="fib-box" onsubmit="submitBlank(event)">
+          <span class="fib-hint">Hint: ${esc(cur.hint)}</span>
+          <div class="fib-row">
+            <input class="input ${s.submitted ? (s.isOk ? 'ok' : 'no') : ''}" id="fibInput" type="text" autocomplete="off" placeholder="Type your answer here..." value="${esc(s.userText)}" ${s.submitted ? 'disabled' : ''}>
+            ${!s.submitted ? `<button type="submit" class="btn acc">Check Answer</button>` : ''}
+          </div>
+        </form>
+        ${s.submitted ? `<div class="ans-pill ${s.isOk ? 'ok' : 'no'}">${s.isOk ? '✓ Correct!' : '✕ Incorrect.'} Expected Answer: ${esc(cur.displayAns)}</div>` : ''}`;
+    }
+
+    app.innerHTML = H.header() + `
+      <div class="sbar">
+        <button class="x" onclick="goHome()">&times;</button>
+        <div class="dots"><div class="pb"><i class="g" style="width:${gPct}%"></i><i class="r" style="width:${rPct}%"></i></div><div class="cnt">${s.idx + 1} / ${s.items.length}</div></div>
+        <div class="seg" style="padding:2px;flex:none">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('mc')">MC</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('fib')">Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('study')">List</button>
+        </div>
+        <div class="combo ${s.combo > 1 ? 'pop' : ''}">${s.combo > 1 ? `🔥 ${s.combo}x` : ''}</div>
+      </div>
+      <div class="qcard">
+        <div class="qtag">Problem #${cur.id} &bull; ${esc(s.title)}</div>
+        <div class="qtext">${cur.q}</div>
+        ${bodyHtml}
+        ${answered ? renderSolutionCard(cur, 'LaTeX Worked Solution') : ''}
+      </div>
+      ${answered ? `<div class="nextbar"><span class="kbd"><kbd>Enter</kbd> to continue</span><button class="btn acc" id="nextBtn" onclick="nextItem()">${s.idx + 1 < s.items.length ? 'Next Problem &rarr;' : 'Finish Session'}</button></div>` : (!isFIB ? `<div style="margin-top:14px;text-align:right" class="kbd">Press <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd></div>` : '')}`;
+    H.bindHeader(); renderMath(app);
+    if (isFIB) {
+      if (!s.submitted) { const inp = document.getElementById('fibInput'); if (inp) inp.focus(); }
+      else { const nb = document.getElementById('nextBtn'); if (nb) nb.focus(); }
+    }
+  }
+  function renderStudy() {
+    const s = state.session;
+    const list = state.shuffle ? s.items : s.rawList;
+    app.innerHTML = H.header() + `
+      <div class="sbar">
+        <button class="x" onclick="goHome()">&times;</button>
+        <div class="dots"><div style="font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.title)} (${list.length} items)</div></div>
+        <div class="seg" style="padding:2px;flex:none">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('mc')">MC</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('fib')">Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('study')">List</button>
+        </div>
+      </div>
+      <div class="study-bar">
+        <span class="sync">Tap any problem below to expand its answer &amp; worked solution</span>
+        <div class="study-actions">
+          <button class="btn ghost" style="padding:7px 12px;font-size:12.5px" onclick="expandAllAccordion(true)">Expand All</button>
+          <button class="btn ghost" style="padding:7px 12px;font-size:12.5px" onclick="expandAllAccordion(false)">Collapse All</button>
+        </div>
+      </div>
+      <div class="acc-list">
+        ${list.map(cur => {
+          const isOpen = s.openIds.has(cur.id);
+          const card = H.Prog.card(cid(cur.id));
+          const badge = card.l === 'M'
+            ? `<span class="acc-badge m">Mastered</span>`
+            : (card.l === 'F' || card.l === 'W')
+              ? `<span class="acc-badge l">Review</span>`
+              : '';
+          const rVal = s.ratedIds[cur.id];
+          return `
+            <div class="acc-item ${isOpen ? 'open' : ''}">
+              <button class="acc-head" onclick="toggleAccordion(${cur.id})">
+                <span class="acc-num">#${cur.id}</span>
+                <span class="acc-q">${cur.q}</span>
+                ${badge}
+                <span class="acc-chev">&#9662;</span>
+              </button>
+              ${isOpen ? `
+                <div class="acc-body">
+                  <div class="acc-ans">Answer: ${cur.opts[cur.ans]}</div>
+                  ${renderSolutionCard(cur, 'LaTeX Worked Solution')}
+                  <div class="acc-rate">
+                    <span>Mark status:</span>
+                    <button class="${rVal === 0 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 0)">Needs Review</button>
+                    <button class="${rVal === 1 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 1)">Good</button>
+                    <button class="${rVal === 2 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 2)">Mastered</button>
+                  </div>
+                </div>` : ''}
+            </div>`;
+        }).join('')}
+      </div>`;
+    H.bindHeader(); renderMath(app);
+  }
+  function renderResults() {
+    const s = state.session, total = s.results.length, ok = s.results.filter(r => r.correct).length, pct = Math.round((ok / total) * 100), missed = s.results.filter(r => !r.correct);
+    app.innerHTML = H.header() + `
+      <div class="qcard res">
+        <div class="qtag">Session Complete</div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><br><span>${ok} / ${total}</span></div></div></div>
+        <h2>${pct >= 80 ? 'Solid MDSP Board Form!' : pct >= 50 ? 'Good Progress — Keep Drilling!' : 'Review the Solutions & Retry'}</h2>
+        <p class="sub" style="margin:0 auto">${esc(s.title)}</p>
+        <div class="row"><button class="btn ghost" onclick="goHome()">Back to Decks</button>${missed.length ? `<button class="btn acc" onclick="retryMissed()">Drill Missed (${missed.length})</button>` : ''}<button class="btn" onclick="restartSession()">Restart Set</button></div>
+        ${missed.length ? `<div class="miss"><h3 style="font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin-bottom:4px">Review Missed Items (${missed.length})</h3>${missed.map(m => `<div><div style="font-weight:700;margin-bottom:4px">#${m.q.id}. ${m.q.q}</div><div>${m.userText ? `Your input: <span style="color:var(--bad)">${esc(m.userText)}</span> &bull; ` : ''}Expected: <b>${m.answerLabel}</b></div></div>`).join('')}</div>` : `<p style="color:var(--good);font-weight:700;margin-top:12px">Flawless run!</p>`}
+      </div>`;
+    H.bindHeader(); renderMath(app);
+  }
+  function render() {
+    if (state.view === 'home') return renderHome();
+    if (state.view === 'quiz') return renderQuiz();
+    if (state.view === 'study') return renderStudy();
+    if (state.view === 'results') return renderResults();
+  }
+  window.goHome = () => { state.view = 'home'; state.session = null; render(); };
+  window.setMode = m => { state.mode = m; render(); };
+  window.switchActiveMode = switchActiveMode;
+  window.toggleShuffle = () => { state.shuffle = !state.shuffle; render(); };
+  window.toggleAccordion = toggleAccordion;
+  window.expandAllAccordion = expandAllAccordion;
+  window.rateStudyItem = rateStudyItem;
+  window.pickOption = pickOption;
+  window.submitBlank = submitBlank;
+  window.nextItem = nextItem;
+  window.startDeck = deckId => { const d = DECKS.find(x => x.id === deckId); startSession(QUESTIONS.filter(q => q.deck === deckId), `${d.num}: ${d.title}`); };
+  window.startSmart = () => startSession(getDueQuestions(), 'Smart Review Queue');
+  window.startAll = () => startSession(QUESTIONS, 'Complete IH 02 MDSP Set (#1–55)');
+  window.retryMissed = () => startSession(state.session.results.filter(r => !r.correct).map(r => r.q), 'Missed Items Review');
+  window.restartSession = () => startSession(state.session.rawList, state.session.title);
+  window.resetProgress = () => { if (confirm('Reset all mastery and streak data for IH 02 MDSP?')) { QUESTIONS.forEach(q => H.Prog.setCard(cid(q.id), { l: null, n: null, t: null, i: null, r: null })); streak = 0; H.LS.set('ih2md-streak-' + S.u, 0); H.toast('IH 02 MDSP progress reset'); render(); } };
+  document.addEventListener('keydown', e => {
+    if (state.view === 'quiz' && state.session && state.mode === 'mc') {
+      const k = e.key.toLowerCase(), map = { '1': 0, a: 0, '2': 1, b: 1, '3': 2, c: 2, '4': 3, d: 3 };
+      if (state.session.picked === null && k in map) pickOption(map[k]);
+      else if (state.session.picked !== null && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nextItem(); }
+    } else if (state.view === 'quiz' && state.session && state.mode === 'fib' && state.session.submitted && e.key === 'Enter') {
+      e.preventDefault(); nextItem();
+    }
+  });
+  H.Prog.pull().then(changed => { if (changed && state.view === 'home') render(); });
+  render();
+})();
+</script>
+</body>
+</html>

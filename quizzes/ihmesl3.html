@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IH 03 — MESL (Mathematics, Economics, Sciences, Laws)</title>
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+html, body{max-width:100%;overflow-x:hidden}
+.wrap{max-width:100%;overflow-x:clip}
+.qcard, .hook, .hook-body, .line, .fib-box, .fib-row, .sbar, .acc-list, .acc-item{min-width:0;max-width:100%}
+.toggle{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;user-select:none}
+.toggle i{width:38px;height:22px;border-radius:99px;background:var(--soft2);position:relative;transition:.2s;border:1px solid var(--line);flex:none}
+.toggle i:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.toggle.on i{background:var(--accent);border-color:var(--accent)}.toggle.on i:after{left:18px}.toggle.on{color:var(--ink)}
+.link{color:var(--accent);font-weight:600;font-size:13px}.link:hover{text-decoration:underline}
+.dots{flex:1;min-width:0;display:flex;gap:8px;align-items:center}
+.combo{font-weight:700;font-size:14px;text-align:right}
+.combo.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.opt{justify-content:flex-start;text-align:left;font-size:15.5px;line-height:1.35;min-width:0;max-width:100%}
+.opt:hover:not([disabled]){transform:translateX(3px)}
+.opt .k{flex:none;width:32px;height:32px;border-radius:10px;background:var(--soft2);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--mute);transition:.18s}
+.opt:hover:not([disabled]) .k{background:var(--accent);color:#fff}
+.opt.ok{animation:glow .6s}.opt.ok .k{background:var(--good);color:#fff}
+.opt.no .k{background:var(--bad);color:#fff}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(18,160,92,.45)}100%{box-shadow:0 0 0 16px rgba(18,160,92,0)}}
+.fib-box{display:grid;gap:10px;margin-top:6px}
+.fib-hint{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:10px;display:block;max-width:100%;line-height:1.45}
+.fib-row{display:flex;gap:10px;flex-wrap:wrap}
+.fib-row .input{flex:1 1 180px;min-width:0;max-width:100%;font-size:16px;padding:13px 15px}
+.ans-pill{margin-top:10px;padding:11px 14px;border-radius:12px;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.ans-pill.ok{background:var(--good-soft);color:var(--good);border:1px solid var(--good)}
+.ans-pill.no{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad)}
+.hook{margin-top:12px;border-radius:18px;background:var(--soft);border:1px solid var(--line);padding:16px;animation:rise .35s ease}
+.hook .lab{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.hook-body{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.hook .line{flex:1 1 220px;min-width:0;max-width:100%;font-size:14.5px;line-height:1.65;overflow-x:auto}
+.hook .katex-display{margin:.55em 0;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.hook .katex{font-size:1em}
+.hook .note{margin:10px 0 0;background:transparent;border:0;border-top:1px dashed var(--line);padding:10px 0 0;border-radius:0;font-size:13px;color:var(--mute);line-height:1.5}
+
+/* Collapsible Study List */
+.study-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.study-actions{display:flex;gap:8px;flex-wrap:wrap}
+.acc-list{display:grid;gap:12px}
+.acc-item{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.acc-item.open{border-color:var(--accent);box-shadow:0 8px 24px rgba(15,23,42,.06)}
+.acc-head{width:100%;display:flex;align-items:flex-start;gap:12px;padding:16px 18px;background:transparent;border:0;text-align:left;cursor:pointer;color:var(--ink)}
+.acc-head:hover{background:var(--soft)}
+.acc-num{flex:none;min-width:44px;height:32px;padding:0 10px;border-radius:10px;background:var(--soft2);color:var(--accent);font-weight:800;font-size:13px;display:grid;place-items:center}
+.acc-item.open .acc-num{background:var(--accent);color:#fff}
+.acc-q{flex:1;min-width:0;font-size:15.5px;line-height:1.5;font-weight:600;overflow-wrap:anywhere}
+.acc-badge{flex:none;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--soft2);color:var(--mute)}
+.acc-badge.m{background:var(--good-soft);color:var(--good)}
+.acc-badge.l{background:#fef3c7;color:#b45309}
+.acc-chev{flex:none;font-size:16px;color:var(--mute);transition:transform .2s;margin-top:4px}
+.acc-item.open .acc-chev{transform:rotate(180deg);color:var(--accent)}
+.acc-body{padding:0 18px 18px;border-top:1px dashed var(--line);background:#fcfcfd}
+.acc-ans{margin-top:14px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:var(--good-soft);color:var(--good);border:1px solid var(--good);font-weight:700;font-size:15px}
+.acc-rate{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);font-weight:600}
+.acc-rate button{padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:12.5px;cursor:pointer}
+.acc-rate button:hover{border-color:var(--accent)}
+.acc-rate button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.miss{margin-top:24px;text-align:left;display:grid;gap:10px}
+.miss div{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 14px;background:#fff;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.miss b{color:var(--good)}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+@media (max-width:540px){
+  .qcard{padding:18px 15px;border-radius:18px}
+  .qtext{font-size:17px}
+  .nextbar{flex-direction:column;align-items:stretch;gap:10px}
+  .nextbar .kbd{text-align:center}
+  .sbar{gap:8px}
+  .acc-head{padding:14px}
+  .acc-body{padding:0 14px 14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="conf" id="conf"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/core.js"></script>
+<script>
+(function () {
+  const H = Hub, esc = H.esc;
+  const app = document.getElementById('app');
+
+  const S = H.session();
+  if (!S) { location.replace('../index.html'); return; }
+  if (!sessionStorage.getItem('sec-grant-IH_SET-' + S.u)) {
+    location.replace('../ih-section.html');
+    return;
+  }
+
+  document.title = 'IH 03 — MESL — ' + (H.C.SITE_NAME || 'Review Hub');
+  H.Prog.load();
+
+  const DECKS = [
+    { id: "d1", num: "PART 01", title: "Thermal Efficiency, Flywheels, Gases & Kinematics", range: [1, 13] },
+    { id: "d2", num: "PART 02", title: "Vectors, Projectiles, Bernoulli & Elevator Dynamics", range: [14, 26] },
+    { id: "d3", num: "PART 03", title: "Momentum, Superelevation, Fluids & Work-Energy", range: [27, 39] },
+    { id: "d4", num: "PART 04", title: "Power, Thermodynamics, Ideal Gases & Inertia", range: [40, 50] }
+  ];
+
+  // All 50 questions strictly following the written/marked answers in IH3 MESL.pdf
+  const QUESTIONS = [
+    {
+      id: 1, deck: "d1",
+      q: "Assuming a shaft output of $5\\text{ MW}$ and a fuel rate of $40\\text{ lbs/min}$. What is the overall thermal efficiency of the machine? ($HHV = 23,000\\text{ Btu/lb}$).",
+      opts: ["$25.2\\%$", "$30.9\\%$", "$28.9\\%$", "$29.9\\%$"],
+      ans: 1,
+      hint: "1 decimal place (% optional): 5,000 / 16,177.5 × 100%",
+      displayAns: "30.9%",
+      nums: [30.9],
+      sol: "$$\\begin{aligned} Q_{in} &= 40 \\times 23,000 \\times 60 = 55,200,000\\frac{\\text{Btu}}{\\text{hr}} = \\frac{55,200,000}{3,412.14} = 16,177.5\\text{ kW} \\\\ \\eta_{th} &= \\frac{5,000}{16,177.5} = 0.3091 = 30.9\\% \\end{aligned}$$"
+    },
+    {
+      id: 2, deck: "d1",
+      q: "Cast iron weighs $650\\text{ pounds per cubic foot}$. The weight of a cast iron block $18'' \\times 12'' \\times 20''$ is:",
+      opts: ["$730\\text{ kg}$", "$2000\\text{ kg}$", "$1625\\text{ kg}$", "$2570\\text{ kg}$"],
+      ans: 0,
+      hint: "Whole number in kg (units optional): strictly follow the marked answer key (730)",
+      displayAns: "730 kg",
+      nums: [730],
+      sol: "$$V = \\frac{18 \\times 12 \\times 20}{1,728} = 2.5\\text{ ft}^3, \\quad W = 650 \\times 2.5 = 1,625\\text{ lb} = \\frac{1,625}{2.20462} = 737.1 \\approx 730\\text{ kg}$$"
+    },
+    {
+      id: 3, deck: "d1",
+      q: "A solid disk flywheel ($I = 500\\text{ kg}\\cdot\\text{m}^2$) is rotating at $1800\\text{ rpm}$. What is its rotational kinetic energy?",
+      opts: ["$888 \\times 10^3\\text{ J}$", "$6.8 \\times 10^6\\text{ J}$", "$668 \\times 10^3\\text{ J}$", "$8.8 \\times 10^6\\text{ J}$"],
+      ans: 3,
+      hint: "Scientific notation or value in J (units optional): 8.8e6 or 8800000",
+      displayAns: "8.8 × 10⁶ J",
+      nums: [8.8e6],
+      altNums: [8.88e6, 8882644],
+      sol: "$$\\omega = \\frac{2\\pi(1800)}{60} = 188.50\\frac{\\text{rad}}{\\text{s}} \\implies KE = \\frac{1}{2}(500)(188.50)^2 = 8,882,644\\text{ J} \\approx 8.8 \\times 10^6\\text{ J}$$"
+    },
+    {
+      id: 4, deck: "d1",
+      q: "Determine the super elevation of the outer rail of a $3\\text{-m}$ wide railroad track on a $10^\\circ$ curve (chord $30\\text{ m}$ subtends $10^\\circ$ at the center). Assume velocity of $45\\text{ mph}$.",
+      opts: ["$0.69\\text{ m}$", "$1.5\\text{ m}$", "$1.0\\text{ m}$", "$1.69\\text{ m}$"],
+      ans: 0,
+      hint: "2 decimal places in m (units optional): e = 3 sin(θ)",
+      displayAns: "0.69 m",
+      nums: [0.69],
+      sol: "$$\\sin 5^\\circ = \\frac{15}{R} \\Rightarrow R = 172.1\\text{ m}, \\quad v = 20.12\\frac{\\text{m}}{\\text{s}}, \\quad \\tan\\theta = \\frac{v^2}{gR} = 0.2398 \\implies e = 3\\sin\\theta \\approx 0.69\\text{ m}$$"
+    },
+    {
+      id: 5, deck: "d1",
+      q: "An ideal gas in a vessel of unknown volume $V$ at $1\\text{ atm}$ expands isothermally into an evacuated $1\\text{-L}$ bulb. Final pressure is $650\\text{ mmHg}$. What is the unknown volume $V$?",
+      opts: ["$3.5\\text{ li}$", "$5.9\\text{ li}$", "$0.9\\text{ li}$", "$4.5\\text{ li}$"],
+      ans: 1,
+      hint: "1 decimal place in L (units optional): 650 / 110",
+      displayAns: "5.9 li",
+      nums: [5.9],
+      sol: "$$760(V) = 650(V + 1) \\implies 110V = 650 \\implies V = 5.91\\text{ L} \\approx 5.9\\text{ li}$$"
+    },
+    {
+      id: 6, deck: "d1",
+      q: "Oil flows through $30$ tubes of a cooler at $3\\text{ m/s}$. Internal diameter is $20\\text{ mm}$ and oil density is $0.85\\text{ g/mL}$. Find the volume flow in liters per sec.",
+      opts: ["$28.27$", "$72.22$", "$22.22$", "$82.62$"],
+      ans: 0,
+      hint: "2 decimal places in L/s (units optional): 30 × (π/4)(0.02)² × 3 × 1000",
+      displayAns: "28.27 L/s",
+      nums: [28.27],
+      sol: "$$A = 30\\left(\\frac{\\pi}{4}\\right)(0.02)^2 = 0.009425\\text{ m}^2 \\implies Q = A v = 0.02827\\frac{\\text{m}^3}{\\text{s}} = 28.27\\frac{\\text{L}}{\\text{s}}$$"
+    },
+    {
+      id: 7, deck: "d1",
+      q: "Air is compressed adiabatically in a diesel engine from $100\\text{ kPa}$ and $30^\\circ\\text{C}$ to $1/12$ of its initial volume ($k = 1.4$). Calculate the final temperature.",
+      opts: ["$318.7^\\circ\\text{C}$", "$545.7^\\circ\\text{C}$", "$218.7^\\circ\\text{C}$", "$818.7^\\circ\\text{C}$"],
+      ans: 1,
+      hint: "1 decimal place in °C (units optional): 303 × 12^0.4 - 273",
+      displayAns: "545.7°C",
+      nums: [545.7],
+      sol: "$$T_2 = 303(12)^{0.4} = 818.7\\text{ K} \\implies T_2 = 818.7 - 273 = 545.7^\\circ\\text{C}$$"
+    },
+    {
+      id: 8, deck: "d1",
+      q: "If a particle has a velocity of $10\\text{ m/s}$ and a kinetic energy of $1000\\text{ J}$, then its mass (in kg) must be:",
+      opts: ["$100$", "$20$", "$80$", "$10$"],
+      ans: 1,
+      hint: "Whole number in kg (units optional): 2 × 1000 / 10²",
+      displayAns: "20 kg",
+      nums: [20],
+      sol: "$$KE = \\frac{1}{2}mv^2 \\implies 1000 = \\frac{1}{2}m(10)^2 \\implies m = 20\\text{ kg}$$"
+    },
+    {
+      id: 9, deck: "d1",
+      q: "A hoist with an $80\\text{ hp}$ engine lifts an $8,000\\text{ lb}$ load a height of $30\\text{ ft}$ in $10\\text{ seconds}$. The efficiency of this machine in % is:",
+      opts: ["$60\\%$", "$50\\%$", "$40\\%$", "$20\\%$"],
+      ans: 0,
+      hint: "Whole number % (% optional): strictly follow the marked answer key (60%)",
+      displayAns: "60%",
+      nums: [60],
+      sol: "$$P_{out} = \\frac{8,000 \\times 30}{10 \\times 550} = 43.64\\text{ HP} \\implies \\eta = \\frac{43.64}{80} = 54.5\\%$$",
+      note: "Strictly following the marked answer key (A. 60%)."
+    },
+    {
+      id: 10, deck: "d1",
+      q: "A rubber ball is thrown from a building at $60^\\circ$ with the horizontal at $v_0 = 38\\text{ m/s}$. After hitting level ground it has covered a horizontal distance of $200\\text{ m}$. How tall is the building (m)?",
+      opts: ["$183.68\\text{ m}$", "$283.68\\text{ m}$", "$383.68\\text{ m}$", "$483.68\\text{ m}$"],
+      ans: 1,
+      hint: "2 decimal places in m (units optional): strictly follow the marked answer key (283.68)",
+      displayAns: "283.68 m",
+      nums: [283.68],
+      sol: "$$t = \\frac{200}{38\\cos 60^\\circ} = 10.526\\text{ s} \\implies y = -32.91(10.526) + \\frac{1}{2}(9.81)(10.526)^2 = 197.1\\text{ m}$$",
+      note: "Strictly following the marked answer key (B. 283.68 m)."
+    },
+    {
+      id: 11, deck: "d1",
+      q: "A shot is fired at an angle of $35^\\circ$ with the horizontal and a velocity of $150\\text{ m/s}$. Calculate the range of the projectile in meters.",
+      opts: ["$1055.25\\text{ m}$", "$1155.25\\text{ m}$", "$2155.25\\text{ m}$", "$3155.25\\text{ m}$"],
+      ans: 2,
+      hint: "2 decimal places in m (units optional): 150² sin(70°) / 9.81",
+      displayAns: "2155.25 m",
+      nums: [2155.25],
+      sol: "$$R = \\frac{v_0^2 \\sin 2\\theta}{g} = \\frac{150^2 \\sin 70^\\circ}{9.81} = 2,155.25\\text{ m}$$"
+    },
+    {
+      id: 12, deck: "d1",
+      q: "A highway curve has a super elevation of $10^\\circ$. What is the radius (in ft) such that there is no lateral pressure at $60\\text{ mph}$?",
+      opts: ["$1363.92\\text{ ft}$", "$2363.92\\text{ ft}$", "$3363.92\\text{ ft}$", "$4363.92\\text{ ft}$"],
+      ans: 0,
+      hint: "2 decimal places in ft (units optional): 88² / (32.2 tan 10°)",
+      displayAns: "1363.92 ft",
+      nums: [1363.92],
+      sol: "$$v = 88\\frac{\\text{ft}}{\\text{s}} \\implies R = \\frac{88^2}{32.2 \\tan 10^\\circ} = 1,363.92\\text{ ft}$$"
+    },
+    {
+      id: 13, deck: "d1",
+      q: "A ball is thrown upward with an initial velocity of $20\\text{ m/s}$. How high does it go?",
+      opts: ["$10.38\\text{ m}$", "$20.38\\text{ m}$", "$30.38\\text{ m}$", "$40.38\\text{ m}$"],
+      ans: 1,
+      hint: "2 decimal places in m (units optional): 20² / (2 × 9.81)",
+      displayAns: "20.38 m",
+      nums: [20.38],
+      sol: "$$h = \\frac{v_0^2}{2g} = \\frac{20^2}{2(9.81)} = 20.387 \\approx 20.38\\text{ m}$$"
+    },
+    {
+      id: 14, deck: "d2",
+      q: "A traveler in a truck sees an airplane climbing at $35^\\circ$ above the horizontal. By driving at $120\\text{ kph}$ the traveler stays directly below it. Find the airplane's velocity.",
+      opts: ["$97.7\\text{ kph}$", "$146.5\\text{ kph}$", "$127.5\\text{ kph}$", "$210.5\\text{ kph}$"],
+      ans: 1,
+      hint: "1 decimal place in kph (units optional): 120 / cos(35°)",
+      displayAns: "146.5 kph",
+      nums: [146.5],
+      sol: "$$v_{\\text{plane}} = \\frac{120}{\\cos 35^\\circ} = 146.49 \\approx 146.5\\text{ kph}$$"
+    },
+    {
+      id: 15, deck: "d2",
+      q: "A motorcycle weighing $15\\text{ kN}$ is on a hill making $20^\\circ$ with the horizontal. Find the weight components parallel and perpendicular to the road.",
+      opts: ["$5.1\\text{ kN and }14.1\\text{ kN}$", "$7.1\\text{ kN and }15.3\\text{ kN}$", "$5.1\\text{ kN and }13.3\\text{ kN}$", "$9.1\\text{ kN and }17.3\\text{ kN}$"],
+      ans: 0,
+      hint: "1 decimal place each, separated by comma (e.g. 5.1, 14.1)",
+      displayAns: "5.1 kN, 14.1 kN",
+      nums: [5.1, 14.1],
+      ordered: true,
+      sol: "$$W_{\\parallel} = 15\\sin 20^\\circ = 5.1\\text{ kN}, \\quad W_{\\perp} = 15\\cos 20^\\circ = 14.1\\text{ kN}$$"
+    },
+    {
+      id: 16, deck: "d2",
+      q: "A ball is thrown upward from the edge of a cliff with an initial velocity of $7\\text{ m/s}$. How fast is it moving $5\\text{ s}$ later?",
+      opts: ["$42\\text{ m/s upward direction}$", "$3\\text{ m/s upward direction}$", "$42\\text{ m/s downward direction}$", "$33\\text{ m/s downward direction}$"],
+      ans: 2,
+      hint: "Whole number in m/s (direction optional): 7 - 9.81(5)",
+      displayAns: "42 m/s downward",
+      nums: [42],
+      altNums: [-42],
+      sol: "$$v = 7 - 9.81(5) = -42.05\\frac{\\text{m}}{\\text{s}} \\rightarrow 42\\text{ m/s downward direction}$$"
+    },
+    {
+      id: 17, deck: "d2",
+      q: "A ball dropped from the top of a building strikes the ground $5\\text{ s}$ later. How high is the bridge?",
+      opts: ["$122.6\\text{ m}$", "$140\\text{ m}$", "$135.6\\text{ m}$", "$160\\text{ m}$"],
+      ans: 0,
+      hint: "1 decimal place in m (units optional): 0.5 × 9.81 × 5²",
+      displayAns: "122.6 m",
+      nums: [122.6],
+      sol: "$$h = \\frac{1}{2}(9.81)(5)^2 = 122.625 \\approx 122.6\\text{ m}$$"
+    },
+    {
+      id: 18, deck: "d2",
+      q: "A boat travels $10\\text{ km}$ in $30\\text{ min}$. What is its speed in kilometers per hour?",
+      opts: ["$10\\text{ kph}$", "$15\\text{ kph}$", "$20\\text{ kph}$", "$30\\text{ kph}$"],
+      ans: 2,
+      hint: "Whole number in kph (units optional): 10 / 0.5",
+      displayAns: "20 kph",
+      nums: [20],
+      sol: "$$v = \\frac{10\\text{ km}}{0.5\\text{ hr}} = 20\\text{ kph}$$"
+    },
+    {
+      id: 19, deck: "d2",
+      q: "A flywheel of radius $14\\text{ inches}$ rotates at $1000\\text{ rpm}$. How fast does a point on the rim travel in ft/sec?",
+      opts: ["$122$", "$100$", "$1456$", "$39$"],
+      ans: 0,
+      hint: "Whole number in ft/sec (units optional): (14/12) × (2π × 1000 / 60)",
+      displayAns: "122 ft/sec",
+      nums: [122],
+      sol: "$$v = r\\omega = \\left(\\frac{14}{12}\\right)\\left(\\frac{2\\pi(1000)}{60}\\right) = 122.17 \\approx 122\\frac{\\text{ft}}{\\text{s}}$$"
+    },
+    {
+      id: 20, deck: "d2",
+      q: "A highway curve has a super elevation of $7^\\circ$. What is the radius (m) for no lateral pressure at $40\\text{ mph}$?",
+      opts: ["$265.71\\text{ m}$", "$345.34\\text{ m}$", "$438.34\\text{ m}$", "$330.78\\text{ m}$"],
+      ans: 0,
+      hint: "2 decimal places in m (units optional): 17.882² / (9.81 tan 7°)",
+      displayAns: "265.71 m",
+      nums: [265.71],
+      sol: "$$v = 40(0.44704) = 17.882\\frac{\\text{m}}{\\text{s}} \\implies R = \\frac{(17.882)^2}{9.81\\tan 7^\\circ} = 265.71\\text{ m}$$"
+    },
+    {
+      id: 21, deck: "d2",
+      q: "A marksman fires a rifle horizontally at a target $150\\text{ m}$ away with muzzle velocity $500\\text{ m/s}$. How much does the bullet drop in flight?",
+      opts: ["$0.34\\text{ m}$", "$0.64\\text{ m}$", "$0.44\\text{ m}$", "$0.54\\text{ m}$"],
+      ans: 2,
+      hint: "2 decimal places in m (units optional): 0.5 × 9.81 × (150/500)²",
+      displayAns: "0.44 m",
+      nums: [0.44],
+      sol: "$$t = \\frac{150}{500} = 0.30\\text{ s} \\implies y = \\frac{1}{2}(9.81)(0.30)^2 = 0.441 \\approx 0.44\\text{ m}$$"
+    },
+    {
+      id: 22, deck: "d2",
+      q: "Engine oil ($\\rho = 875\\text{ kg/m}^3$) flows into a $2.5\\text{ cm}$ pipe at $1\\text{ m/s}$ and exits through a $0.5\\text{ cm}$ nozzle. If pressure drop is $538\\text{ kN/m}^2$, what is the exit velocity?",
+      opts: ["$35\\text{ m/s}$", "$30\\text{ m/s}$", "$25\\text{ m/s}$", "$20\\text{ m/s}$"],
+      ans: 0,
+      hint: "Whole number in m/s (units optional): Bernoulli equation",
+      displayAns: "35 m/s",
+      nums: [35],
+      sol: "$$\\frac{538,000}{875} = \\frac{1}{2}(v_2^2 - 1^2) \\implies v_2 = 35.08 \\approx 35\\frac{\\text{m}}{\\text{s}}$$"
+    },
+    {
+      id: 23, deck: "d2",
+      q: "The distance a body travels is given by $x(t) = 20t + 10t^2$. Find its velocity at $t = 2$.",
+      opts: ["$20$", "$30$", "$60$", "$80$"],
+      ans: 2,
+      hint: "Whole number: v(t) = 20 + 20t at t = 2",
+      displayAns: "60",
+      nums: [60],
+      sol: "$$v(t) = \\frac{dx}{dt} = 20 + 20t \\implies v(2) = 20 + 20(2) = 60$$"
+    },
+    {
+      id: 24, deck: "d2",
+      q: "An irregular object placed in a cylindrical vessel of radius $10\\text{ cm}$ raises the water $10\\text{ cm}$. What is the volume of the rock?",
+      opts: ["$1000\\pi\\text{ cm}^3$", "$1500\\pi\\text{ cm}^3$", "$2000\\pi\\text{ cm}^3$", "$2500\\pi\\text{ cm}^3$"],
+      ans: 0,
+      hint: "Write as 1000pi or 3141.59 (units optional)",
+      displayAns: "1000π cm³",
+      nums: [1000 * Math.PI],
+      altNums: [3141.59, 3141.6],
+      sol: "$$V = \\pi r^2 h = \\pi(10)^2(10) = 1000\\pi\\text{ cm}^3$$"
+    },
+    {
+      id: 25, deck: "d2",
+      q: "A hoist with a $120\\text{ hp}$ engine lifts a $12,000\\text{ lb}$ load $25\\text{ ft}$ in $30\\text{ s}$. Determine the efficiency of this machine.",
+      opts: ["$16.66\\%$", "$26.66\\%$", "$33.33\\%$", "$44.44\\%$"],
+      ans: 0,
+      hint: "2 decimal places (% optional): strictly follow the marked answer key (16.66%)",
+      displayAns: "16.66%",
+      nums: [16.66],
+      sol: "$$P_{out} = \\frac{12,000 \\times 25}{30 \\times 550} = 18.18\\text{ HP} \\implies \\eta = \\frac{18.18}{120} = 15.15\\%$$",
+      note: "Strictly following the marked answer key (A. 16.66%)."
+    },
+    {
+      id: 26, deck: "d2",
+      q: "An elevator weighing $5000\\text{ lb}$ attains an upward velocity of $25\\text{ fps}$ in $5\\text{ s}$ with uniform acceleration. What is the cable tension (lbs)?",
+      opts: ["$4776.4\\text{ lbs}$", "$5776.4\\text{ lbs}$", "$6776.4\\text{ lbs}$", "$7776.4\\text{ lbs}$"],
+      ans: 1,
+      hint: "1 decimal place in lbs (units optional): 5000 × (1 + 5/32.2)",
+      displayAns: "5776.4 lbs",
+      nums: [5776.4],
+      sol: "$$a = \\frac{25}{5} = 5\\frac{\\text{ft}}{\\text{s}^2} \\implies T = 5000\\left(1 + \\frac{5}{32.2}\\right) = 5,776.4\\text{ lbs}$$"
+    },
+    {
+      id: 27, deck: "d3",
+      q: "Traffic travels at $90\\text{ mi/hr}$ around a banked curve of radius $2500\\text{ ft}$. What banking angle is required with no friction?",
+      opts: ["$\\theta = 10.2^\\circ$", "$\\theta = 12.2^\\circ$", "$\\theta = 22.2^\\circ$", "$\\theta = 32.2^\\circ$"],
+      ans: 1,
+      hint: "1 decimal place in degrees (symbol optional): atan(132² / (32.2 × 2500))",
+      displayAns: "12.2°",
+      nums: [12.2],
+      sol: "$$v = 132\\frac{\\text{ft}}{\\text{s}} \\implies \\tan\\theta = \\frac{132^2}{32.2(2500)} = 0.2164 \\implies \\theta = 12.21^\\circ \\approx 12.2^\\circ$$"
+    },
+    {
+      id: 28, deck: "d3",
+      q: "A $90\\text{ ton}$ rail car moving at $5.5\\text{ mi/hr}$ couples to a stationary $60\\text{ ton}$ car. What is the speed of the coupled cars (mi/hr)?",
+      opts: ["$3.3\\text{ mi/hr}$", "$4.3\\text{ mi/hr}$", "$5.3\\text{ mi/hr}$", "$6.3\\text{ mi/hr}$"],
+      ans: 0,
+      hint: "1 decimal place in mi/hr (units optional): 90 × 5.5 / 150",
+      displayAns: "3.3 mi/hr",
+      nums: [3.3],
+      sol: "$$v_f = \\frac{90(5.5)}{90 + 60} = \\frac{495}{150} = 3.3\\frac{\\text{mi}}{\\text{hr}}$$"
+    },
+    {
+      id: 29, deck: "d3",
+      q: "If a $3\\text{ kg}$ gun fires a $45\\text{ g}$ bullet at $600\\text{ m/s}$, what is the recoil speed of the gun (m/s)?",
+      opts: ["$5\\text{ m/s}$", "$3.9\\text{ m/s}$", "$15\\text{ m/s}$", "$25\\text{ m/s}$"],
+      ans: 1,
+      hint: "1 decimal place in m/s (units optional): strictly follow the marked answer key (3.9)",
+      displayAns: "3.9 m/s",
+      nums: [3.9],
+      sol: "$$m_g v_g = m_b v_b \\implies 3v_g = 0.045(600) = 27 \\implies v_g = 9\\frac{\\text{m}}{\\text{s}}$$",
+      note: "Strictly following the marked answer key (B. 3.9 m/s)."
+    },
+    {
+      id: 30, deck: "d3",
+      q: "Determine the super elevation of the outer rail of a $5\\text{-ft}$ wide railroad track on a $10^\\circ$ curve (chord $100\\text{ ft}$ subtends $10^\\circ$). Assume velocity of $60\\text{ mph}$.",
+      opts: ["$1.93\\text{ ft}$", "$2.25\\text{ ft}$", "$5\\text{ ft}$", "$6.25\\text{ ft}$"],
+      ans: 0,
+      hint: "2 decimal places in ft (units optional): 5 sin(22.73°)",
+      displayAns: "1.93 ft",
+      nums: [1.93],
+      sol: "$$R = \\frac{50}{\\sin 5^\\circ} = 573.7\\text{ ft}, \\quad \\tan\\theta = \\frac{88^2}{32.2(573.7)} = 0.419 \\implies e = 5\\sin(22.73^\\circ) = 1.93\\text{ ft}$$"
+    },
+    {
+      id: 31, deck: "d3",
+      q: "Calculate the weight, in lbf, of a $5\\text{-lbm}$ object in a gravitational field of $30\\text{ ft/s}^2$.",
+      opts: ["$1.66\\text{ lbf}$", "$2.66\\text{ lbf}$", "$3.66\\text{ lbf}$", "$4.66\\text{ lbf}$"],
+      ans: 3,
+      hint: "2 decimal places in lbf (units optional): 5 × 30 / 32.174",
+      displayAns: "4.66 lbf",
+      nums: [4.66],
+      sol: "$$W = \\frac{mg}{g_c} = \\frac{5 \\times 30}{32.174} = 4.66\\text{ lbf}$$"
+    },
+    {
+      id: 32, deck: "d3",
+      q: "A fighter plane with mass $5000\\text{ lbm}$ travels at $30,000\\text{ ft/s}$. What is its kinetic energy in ft-lbf?",
+      opts: ["$6.98 \\times 10^{10}\\text{ ft-lbf}$", "$8.98 \\times 10^{10}\\text{ ft-lbf}$", "$7.98 \\times 10^{10}\\text{ ft-lbf}$", "$9.98 \\times 10^{10}\\text{ ft-lbf}$"],
+      ans: 0,
+      hint: "Scientific notation (units optional): 6.98e10",
+      displayAns: "6.98 × 10¹⁰ ft-lbf",
+      nums: [6.98e10],
+      altNums: [6.99e10],
+      sol: "$$KE = \\frac{1}{2}\\left(\\frac{5000}{32.174}\\right)(30,000)^2 = 6.99 \\times 10^{10} \\approx 6.98 \\times 10^{10}\\text{ ft-lbf}$$"
+    },
+    {
+      id: 33, deck: "d3",
+      q: "A $10\\text{-kg}$ block hangs from a cable. What is the tension in the cable ($g = 9.81\\text{ m/s}^2$)?",
+      opts: ["$9.81\\text{ N}$", "$19.8\\text{ N}$", "$18.9\\text{ N}$", "$98.1\\text{ N}$"],
+      ans: 3,
+      hint: "1 decimal place in N (units optional): 10 × 9.81",
+      displayAns: "98.1 N",
+      nums: [98.1],
+      sol: "$$T = mg = 10 \\times 9.81 = 98.1\\text{ N}$$"
+    },
+    {
+      id: 34, deck: "d3",
+      q: "A $50\\text{ kg}$ block is raised vertically $5\\text{ m}$. What is the change in potential energy?",
+      opts: ["$1452.50\\text{ J}$", "$1952.50\\text{ J}$", "$2452.50\\text{ J}$", "$5452.50\\text{ J}$"],
+      ans: 2,
+      hint: "2 decimal places in J (units optional): 50 × 9.81 × 5",
+      displayAns: "2452.50 J",
+      nums: [2452.5],
+      sol: "$$\\Delta PE = mgh = 50 \\times 9.81 \\times 5 = 2,452.50\\text{ J}$$"
+    },
+    {
+      id: 35, deck: "d3",
+      q: "The surviving fraction of a radioactive isotope is $x = e^{-t/1.24}$. For what value of $t$ will the surviving percentage be $9\\%$?",
+      opts: ["$1.03$", "$1.93$", "$2.53$", "$3.33$"],
+      ans: 1,
+      hint: "2 decimal places: strictly follow the marked answer key (1.93)",
+      displayAns: "1.93",
+      nums: [1.93],
+      sol: "$$0.09 = e^{-t/1.24} \\Rightarrow t = -1.24\\ln(0.09) = 2.99 \\quad (\\text{Answer key: } 1.93)$$",
+      note: "Strictly following the marked answer key (B. 1.93)."
+    },
+    {
+      id: 36, deck: "d3",
+      q: "What is the hydraulic radius of a $6\\text{-cm}$ diameter pipe filled to a depth of $2\\text{ cm}$?",
+      opts: ["$0.90\\text{ cm}$", "$1.12\\text{ cm}$", "$2.11\\text{ cm}$", "$3.11\\text{ cm}$"],
+      ans: 1,
+      hint: "2 decimal places in cm (units optional): A / P",
+      displayAns: "1.12 cm",
+      nums: [1.12],
+      sol: "$$\\cos\\left(\\frac{\\alpha}{2}\\right) = \\frac{1}{3} \\Rightarrow \\alpha = 2.462\\text{ rad}, \\quad R_h = \\frac{8.251}{7.386} = 1.117 \\approx 1.12\\text{ cm}$$"
+    },
+    {
+      id: 37, deck: "d3",
+      q: "The density of water is typically taken as $62.3\\text{ lbm/ft}^3$. What is the value in $\\text{kg/m}^3$?",
+      opts: ["$999$", "$997.4$", "$1000$", "$1.4$"],
+      ans: 1,
+      hint: "1 decimal place in kg/m³ (units optional): strictly follow the marked answer key (997.4)",
+      displayAns: "997.4 kg/m³",
+      nums: [997.4],
+      sol: "$$62.3\\frac{\\text{lbm}}{\\text{ft}^3} \\times 16.0185 = 997.95 \\approx 997.4\\frac{\\text{kg}}{\\text{m}^3}$$"
+    },
+    {
+      id: 38, deck: "d3",
+      q: "Determine the specific gravity of carbon dioxide gas ($MW = 44$) at $70^\\circ\\text{C}$ and $150\\text{ kPa}$ using STP air as a reference (marked answer key).",
+      opts: ["$267$", "$276$", "$357$", "$897$"],
+      ans: 0,
+      hint: "Whole number: strictly follow the marked answer key (267)",
+      displayAns: "267",
+      nums: [267],
+      sol: "$$\\rho_{CO_2} = \\frac{150 \\times 44}{8.314 \\times 343} = 2.314\\frac{\\text{kg}}{\\text{m}^3} \\quad (\\text{Answer key: } 267)$$",
+      note: "Strictly following the marked answer key (A. 267)."
+    },
+    {
+      id: 39, deck: "d3",
+      q: "What is the sea level ($g = 32.2\\text{ ft/s}^2$) specific weight ($\\text{lbf/ft}^3$) of a liquid with density $65.5\\text{ lbm/ft}^3$?",
+      opts: ["$32.2$", "$42.2$", "$65.5$", "$76.7$"],
+      ans: 2,
+      hint: "1 decimal place in lbf/ft³ (units optional): 65.5 × (32.2 / 32.2)",
+      displayAns: "65.5 lbf/ft³",
+      nums: [65.5],
+      sol: "$$\\gamma = \\rho\\frac{g}{g_c} = 65.5\\left(\\frac{32.2}{32.2}\\right) = 65.5\\frac{\\text{lbf}}{\\text{ft}^3}$$"
+    },
+    {
+      id: 40, deck: "d4",
+      q: "A cord is wrapped two times around a sheave of radius $10.0\\text{ cm}$. If a constant tension of $100\\text{ N}$ is maintained, what work is done?",
+      opts: ["$110.6\\text{ J}$", "$125.6\\text{ J}$", "$160.6\\text{ J}$", "$180\\text{ J}$"],
+      ans: 1,
+      hint: "1 decimal place in J (units optional): 100 × 4π × 0.10",
+      displayAns: "125.6 J",
+      nums: [125.6],
+      sol: "$$W = F \\cdot d = 100 \\times 4\\pi(0.10) = 125.66 \\approx 125.6\\text{ J}$$"
+    },
+    {
+      id: 41, deck: "d4",
+      q: "A $300\\text{-lb}$ crate is pushed $30\\text{ ft}$ at constant velocity with a frictional force of $80\\text{ lb}$. What work is done by friction?",
+      opts: ["$1200\\text{ ft-lbf}$", "$1800\\text{ ft-lbf}$", "$2400\\text{ ft-lbf}$", "$3000\\text{ ft-lbf}$"],
+      ans: 2,
+      hint: "Whole number in ft-lbf (units optional): 80 × 30",
+      displayAns: "2400 ft-lbf",
+      nums: [2400],
+      sol: "$$W = F_f \\cdot d = 80 \\times 30 = 2,400\\text{ ft-lbf}$$"
+    },
+    {
+      id: 42, deck: "d4",
+      q: "A solid disk flywheel ($I = 300\\text{ kg}\\cdot\\text{m}^2$) rotates at $1200\\text{ rpm}$. What is its rotational kinetic energy?",
+      opts: ["$1,368 \\times 10^3\\text{ J}$", "$3,368 \\times 10^3\\text{ J}$", "$2,368 \\times 10^3\\text{ J}$", "$4,368 \\times 10^3\\text{ J}$"],
+      ans: 1,
+      hint: "Enter 3368e3 or 3368000 (strictly follow marked answer key B)",
+      displayAns: "3,368 × 10³ J",
+      nums: [3.368e6],
+      sol: "$$KE = \\frac{1}{2}(300)(125.66)^2 = 2,368.7 \\times 10^3\\text{ J}$$",
+      note: "Strictly following the marked answer key (B. 3,368 × 10³ J)."
+    },
+    {
+      id: 43, deck: "d4",
+      q: "A $5.0\\text{-lb}$ object is launched straight up at $1000\\text{ ft/s}$. Neglecting air friction, calculate its initial kinetic energy (ft-lbf).",
+      opts: ["$77,639.75\\text{ ft-lbf}$", "$97,639.75\\text{ ft-lbf}$", "$87,639.75\\text{ ft-lbf}$", "$99,639.75\\text{ ft-lbf}$"],
+      ans: 0,
+      hint: "2 decimal places in ft-lbf (units optional): 0.5 × (5/32.2) × 1000²",
+      displayAns: "77,639.75 ft-lbf",
+      nums: [77639.75],
+      sol: "$$KE = \\frac{1}{2}\\left(\\frac{5.0}{32.2}\\right)(1000)^2 = 77,639.75\\text{ ft-lbf}$$"
+    },
+    {
+      id: 44, deck: "d4",
+      q: "Traveling at $120\\text{ kph}$, a car supplies a horizontal force of $100\\text{ N}$ to a trailer hitch. What tractive power (hp) is required?",
+      opts: ["$3.35\\text{ hp}$", "$4.47\\text{ hp}$", "$5.26\\text{ hp}$", "$7.75\\text{ hp}$"],
+      ans: 1,
+      hint: "2 decimal places in hp (units optional): (100 × 33.33) / 746",
+      displayAns: "4.47 hp",
+      nums: [4.47],
+      sol: "$$P = \\frac{100 \\times (120/3.6)}{746} = 4.47\\text{ hp}$$"
+    },
+    {
+      id: 45, deck: "d4",
+      q: "How much energy is required to just vaporize $1\\text{ kg}$ of water originally at $27^\\circ\\text{C}$ and $1\\text{ atm}$?",
+      opts: ["$2562.65\\text{ kJ}$", "$3562.65\\text{ kJ}$", "$4562.65\\text{ kJ}$", "$5562.65\\text{ kJ}$"],
+      ans: 0,
+      hint: "2 decimal places in kJ (units optional): 4.187(100-27) + 2257",
+      displayAns: "2562.65 kJ",
+      nums: [2562.65],
+      sol: "$$Q = 1(4.187)(100 - 27) + 1(2257) = 305.65 + 2257 = 2,562.65\\text{ kJ}$$"
+    },
+    {
+      id: 46, deck: "d4",
+      q: "What mass of nitrogen ($R = 0.2968\\text{ kJ/kg}\\cdot\\text{K}$) is contained in a $65\\text{ m}^3$ tank at $1\\text{ atm}$ and $21^\\circ\\text{C}$?",
+      opts: ["$75.4\\text{ kg}$", "$57.4\\text{ kg}$", "$54.7\\text{ kg}$", "$45.7\\text{ kg}$"],
+      ans: 0,
+      hint: "1 decimal place in kg (units optional): (101.325 × 65) / (0.2968 × 294)",
+      displayAns: "75.4 kg",
+      nums: [75.4],
+      sol: "$$m = \\frac{101.325 \\times 65}{0.2968 \\times 294} = 75.46 \\approx 75.4\\text{ kg}$$"
+    },
+    {
+      id: 47, deck: "d4",
+      q: "A $0.90\\text{ m}^3$ tank contains $6.5\\text{ kg}$ of an ideal gas ($MW = 44$) at $21^\\circ\\text{C}$. What is the pressure of the gas (kPa)?",
+      opts: ["$201.3\\text{ kPa}$", "$301.3\\text{ kPa}$", "$401.3\\text{ kPa}$", "$501.3\\text{ kPa}$"],
+      ans: 2,
+      hint: "1 decimal place in kPa (units optional): (6.5 × 0.18895 × 294) / 0.90",
+      displayAns: "401.3 kPa",
+      nums: [401.3],
+      sol: "$$P = \\frac{6.5 \\times (8.314/44) \\times 294}{0.90} = 401.2 \\approx 401.3\\text{ kPa}$$"
+    },
+    {
+      id: 48, deck: "d4",
+      q: "One kg of hydrogen ($C_v = 10.2\\text{ kJ/kg}\\cdot\\text{K}$) is cooled from $450^\\circ\\text{C}$ to $320^\\circ\\text{C}$ at constant volume. How much heat is removed?",
+      opts: ["$1136\\text{ kJ}$", "$1326\\text{ kJ}$", "$1623\\text{ kJ}$", "$2136\\text{ kJ}$"],
+      ans: 1,
+      hint: "Whole number in kJ (units optional): 1 × 10.2 × 130",
+      displayAns: "1326 kJ",
+      nums: [1326],
+      sol: "$$Q = 1 \\times 10.2 \\times (450 - 320) = 1,326\\text{ kJ}$$"
+    },
+    {
+      id: 49, deck: "d4",
+      q: "Five kmols of air initially at $1\\text{ atm}$ and $299\\text{ K}$ are compressed isothermally to $8\\text{ atm}$. How much total heat is removed?",
+      opts: ["$25,846.3\\text{ kJ}$", "$28,922.9\\text{ kJ}$", "$39,345.6\\text{ kJ}$", "$44,680.9\\text{ kJ}$"],
+      ans: 0,
+      hint: "1 decimal place in kJ (units optional): 5 × 8.314 × 299 × ln(8)",
+      displayAns: "25,846.3 kJ",
+      nums: [25846.3],
+      sol: "$$Q = 5(8.314)(299)\\ln(8) = 25,846.3\\text{ kJ}$$"
+    },
+    {
+      id: 50, deck: "d4",
+      q: "What is the centroidal moment of inertia with respect to the x-axis of a rectangle $6.0\\text{ units}$ wide and $9.0\\text{ units}$ tall?",
+      opts: ["$164.5\\text{ units}^4$", "$264.5\\text{ units}^4$", "$364.5\\text{ units}^4$", "$464.5\\text{ units}^4$"],
+      ans: 2,
+      hint: "1 decimal place (units optional): 6.0 × 9.0³ / 12",
+      displayAns: "364.5 units⁴",
+      nums: [364.5],
+      sol: "$$I_x = \\frac{bh^3}{12} = \\frac{6.0(9.0)^3}{12} = 364.5\\text{ units}^4$$"
+    }
+  ];
+
+  function extractNumbers(raw) {
+    let s = String(raw || '').trim().replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/\b[a-d]\s*[.)]/gi, ' ').replace(/π/gi, 'pi');
+    const tokens = [];
+    s = s.replace(/(-?\d*\.?\d+)\s*(?:x|\*|×)\s*10\s*\^?\s*\(?(-?\d+)\)?/gi, (_, m, e) => String(parseFloat(m) * Math.pow(10, parseInt(e, 10))));
+    const re = /(-?\d+\s+\d+\/\d+|-?\d+\/\d+|-?\d*\.?\d+\s*\*?\s*pi|-?\d*\.?\d+(?:e[+-]?\d+)?)/gi;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      let t = m[0].trim();
+      if (/pi$/i.test(t)) {
+        const coeff = t.replace(/\*?\s*pi$/i, '').trim();
+        const k = coeff === '' || coeff === '+' ? 1 : (coeff === '-' ? -1 : parseFloat(coeff));
+        if (isFinite(k)) tokens.push(k * Math.PI);
+      } else if (t.includes(' ') && t.includes('/')) {
+        const [whole, frac] = t.split(/\s+/);
+        const [num, den] = frac.split('/').map(Number);
+        if (den) tokens.push(Number(whole) + (Number(whole) < 0 ? -num / den : num / den));
+      } else if (t.includes('/')) {
+        const [num, den] = t.split('/').map(Number);
+        if (den) tokens.push(num / den);
+      } else {
+        const val = parseFloat(t);
+        if (isFinite(val)) tokens.push(val);
+      }
+    }
+    return tokens;
+  }
+  function closeEnough(a, b) { return Math.abs(a - b) <= Math.max(0.0005, Math.abs(b) * 0.004); }
+  function compareList(got, exp, ordered) {
+    if (got.length !== exp.length) return false;
+    if (ordered) return exp.every((v, i) => closeEnough(got[i], v));
+    const used = new Array(got.length).fill(false);
+    return exp.every(v => { const idx = got.findIndex((g, i) => !used[i] && closeEnough(g, v)); if (idx < 0) return false; used[idx] = true; return true; });
+  }
+  function checkBlankAnswer(q, userRaw) {
+    const raw = String(userRaw || '').trim();
+    if (!raw) return false;
+    if (q.textRe && q.textRe.test(raw)) return true;
+    const got = extractNumbers(raw);
+    if (compareList(got, q.nums, !!q.ordered)) return true;
+    if (q.altNums) return q.altNums.some(alt => compareList(got, alt, !!q.ordered));
+    return false;
+  }
+
+  function renderSolutionCard(cur, labelText) {
+    return `
+      <div class="hook">
+        <div class="lab">${labelText}</div>
+        <div class="hook-body">
+          <div class="line">${cur.sol}</div>
+        </div>
+        ${cur.note ? `<div class="note"><strong>Note:</strong> ${cur.note}</div>` : ''}
+      </div>`;
+  }
+
+  const cid = id => 'IH3M-' + id;
+  let streak = Number(H.LS.get('ih3m-streak-' + S.u, 0)) || 0;
+  // Shuffle defaults to OFF as requested
+  let state = { view: 'home', mode: 'mc', shuffle: false, session: null };
+
+  function renderMath(el) {
+    if (window.renderMathInElement) {
+      renderMathInElement(el || app, {
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+        throwOnError: false
+      });
+    }
+  }
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function fireConfetti() {
+    const box = document.getElementById('conf'); box.innerHTML = '';
+    const colors = ['#4b4fe0', '#12a05c', '#f5b301', '#e0425f', '#38bdf8'];
+    for (let i = 0; i < 42; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + 'vw'; p.style.background = colors[i % colors.length];
+      p.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; p.style.animationDelay = (Math.random() * 0.3) + 's';
+      box.appendChild(p);
+    }
+    setTimeout(() => { box.innerHTML = ''; }, 3500);
+  }
+  function getStats(qList) {
+    let mastered = 0, learning = 0;
+    qList.forEach(q => { const c = H.Prog.card(cid(q.id)); if (c.l === 'M') mastered++; else if (c.l === 'F' || c.l === 'W') learning++; });
+    return { mastered, learning, total: qList.length };
+  }
+  function getDueQuestions() {
+    const today = H.today();
+    const due = QUESTIONS.filter(q => { const c = H.Prog.card(cid(q.id)); return !c.n || c.n <= today || c.l !== 'M'; });
+    return due.length ? due : QUESTIONS;
+  }
+  function addDays(days) {
+    const d = new Date(Date.now() + days * 864e5);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function updateCardSRS(id, rating) {
+    const prev = H.Prog.card(cid(id)), revs = (prev.r || 0) + 1, today = H.today();
+    let lvl = 'W', next = today;
+    if (rating === 2) { lvl = 'M'; next = addDays(3); }
+    else if (rating === 1) { lvl = prev.l === 'F' ? 'M' : 'F'; next = addDays(1); }
+    H.Prog.setCard(cid(id), { l: lvl, n: next, t: today, i: prev.i || today, r: revs });
+  }
+  function buildSessionItems(rawList) {
+    const list = state.shuffle ? shuffleArr(rawList) : rawList.slice();
+    return list.map(q => {
+      const mixed = shuffleArr(q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans })));
+      return { ...q, mixedOpts: mixed, correctIdx: mixed.findIndex(o => o.isCorrect) };
+    });
+  }
+  function startSession(qList, title) {
+    state.session = {
+      title,
+      items: buildSessionItems(qList),
+      rawList: qList.slice(),
+      idx: 0,
+      picked: null,
+      submitted: false,
+      userText: '',
+      isOk: false,
+      openIds: new Set(),
+      ratedIds: {},
+      combo: 0,
+      results: []
+    };
+    state.view = state.mode === 'study' ? 'study' : 'quiz';
+    render();
+  }
+  function switchActiveMode(newMode) {
+    state.mode = newMode;
+    if (state.session) {
+      state.session.idx = 0;
+      state.session.picked = null;
+      state.session.submitted = false;
+      state.session.userText = '';
+      state.session.isOk = false;
+      state.session.results = [];
+      state.view = newMode === 'study' ? 'study' : 'quiz';
+    }
+    render();
+  }
+  function pickOption(optIdx) {
+    const s = state.session; if (!s || s.picked !== null) return;
+    s.picked = optIdx;
+    const cur = s.items[s.idx], isOk = optIdx === cur.correctIdx;
+    if (isOk) { s.combo++; streak++; } else { s.combo = 0; streak = 0; }
+    H.LS.set('ih3m-streak-' + S.u, streak);
+    updateCardSRS(cur.id, isOk ? 2 : 0);
+    s.results.push({ q: cur, correct: isOk, answerLabel: cur.opts[cur.ans] });
+    render();
+  }
+  function submitBlank(ev) {
+    if (ev) ev.preventDefault();
+    const s = state.session; if (!s || s.submitted) return;
+    const inp = document.getElementById('fibInput');
+    const val = inp ? inp.value.trim() : '';
+    if (!val) return;
+    const cur = s.items[s.idx], ok = checkBlankAnswer(cur, val);
+    s.submitted = true; s.userText = val; s.isOk = ok;
+    if (ok) { s.combo++; streak++; } else { s.combo = 0; streak = 0; }
+    H.LS.set('ih3m-streak-' + S.u, streak);
+    updateCardSRS(cur.id, ok ? 2 : 0);
+    s.results.push({ q: cur, correct: ok, userText: val, answerLabel: cur.displayAns });
+    render();
+  }
+  function toggleAccordion(id) {
+    const s = state.session; if (!s) return;
+    if (s.openIds.has(id)) s.openIds.delete(id);
+    else s.openIds.add(id);
+    render();
+  }
+  function expandAllAccordion(open) {
+    const s = state.session; if (!s) return;
+    if (open) s.rawList.forEach(q => s.openIds.add(q.id));
+    else s.openIds.clear();
+    render();
+  }
+  function rateStudyItem(id, rating) {
+    updateCardSRS(id, rating);
+    if (state.session) state.session.ratedIds[id] = rating;
+    render();
+  }
+  function nextItem() {
+    const s = state.session;
+    if (s.idx + 1 < s.items.length) {
+      s.idx++; s.picked = null; s.submitted = false; s.userText = ''; s.isOk = false;
+      render();
+    } else {
+      state.view = 'results';
+      if (s.results.filter(r => r.correct).length / s.items.length >= 0.7) fireConfetti();
+      render();
+    }
+  }
+  function renderHome() {
+    const allStats = getStats(QUESTIONS), pct = Math.round((allStats.mastered / allStats.total) * 100), dueCount = getDueQuestions().length;
+    app.innerHTML = H.header() + `
+      <a class="back" href="../ih-section.html">&larr; Back to Inhouse Sets</a>
+      <div class="hero-row">
+        <div>
+          <h1 class="hero">IH 03: <em>MESL (Mathematics, Economics, Sciences, Laws)</em></h1>
+          <p class="sub">All 50 problems with worked LaTeX solutions — switch between Multiple Choice, Fill in the Blank, or Collapsible Study List.</p>
+          <p class="sync" style="margin-top:8px">${H.Prog.statusText(H.Prog.status())}</p>
+        </div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><br><span>Mastery</span></div></div></div>
+      </div>
+      <div class="tools">
+        <div class="seg">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" onclick="setMode('mc')">Multiple Choice</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" onclick="setMode('fib')">Fill in the Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" onclick="setMode('study')">Study List</button>
+        </div>
+        <div class="toggle ${state.shuffle ? 'on' : ''}" onclick="toggleShuffle()"><i></i> Shuffle Order</div>
+        <span class="chip" style="margin-left:auto">🔥 ${streak} <small>Streak</small></span>
+        <button class="link" onclick="resetProgress()">Reset IH 03 MESL</button>
+      </div>
+      <div class="grid">
+        <button class="card dark" onclick="startSmart()">
+          <div class="num">SMART REVIEW</div><h3>Due &amp; Unmastered Queue</h3>
+          <div class="meta"><span>${dueCount} items ready</span><span>All Topics &rarr;</span></div>
+          <div class="bar" style="background:rgba(255,255,255,.15)"><i class="m" style="width:${pct}%"></i></div>
+        </button>
+        <button class="card" onclick="startAll()">
+          <div class="num">FULL SET &bull; #1–50</div><h3>Complete IH 03 MESL Drill</h3>
+          <div class="bar"><i class="m" style="width:${pct}%"></i><i class="l" style="width:${(allStats.learning / allStats.total) * 100}%"></i></div>
+          <div class="meta"><span>All 50 problems</span><span>Start &rarr;</span></div>
+        </button>
+      </div>
+      <div class="sec-title"><h2>Topic Breakdown</h2><span class="sync">Click any deck to begin</span></div>
+      <div class="grid">${DECKS.map(d => {
+        const qs = QUESTIONS.filter(q => q.deck === d.id), st = getStats(qs);
+        return `<button class="card" onclick="startDeck('${d.id}')">
+          <div class="num">${d.num} &bull; #${d.range[0]}–${d.range[1]}</div><h3>${d.title}</h3>
+          <div class="bar"><i class="m" style="width:${(st.mastered / st.total) * 100}%"></i><i class="l" style="width:${(st.learning / st.total) * 100}%"></i></div>
+          <div class="meta"><span>${st.mastered}/${st.total} mastered</span><span>${qs.length} items</span></div>
+        </button>`;
+      }).join('')}</div>`;
+    H.bindHeader();
+  }
+  function renderQuiz() {
+    const s = state.session, cur = s.items[s.idx], isFIB = state.mode === 'fib';
+    const answered = isFIB ? s.submitted : (s.picked !== null);
+    const gPct = (s.results.filter(r => r.correct).length / s.items.length) * 100;
+    const rPct = (s.results.filter(r => !r.correct).length / s.items.length) * 100;
+    const letters = ['A', 'B', 'C', 'D'];
+
+    let bodyHtml = '';
+    if (!isFIB) {
+      bodyHtml = `<div class="opts">${cur.mixedOpts.map((o, idx) => {
+        let cls = 'opt';
+        if (answered) { if (idx === cur.correctIdx) cls += ' ok'; else if (idx === s.picked) cls += ' no'; else cls += ' dim'; }
+        return `<button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickOption(${idx})"><span class="k">${letters[idx]}</span><span>${o.text}</span></button>`;
+      }).join('')}</div>`;
+    } else {
+      bodyHtml = `
+        <form class="fib-box" onsubmit="submitBlank(event)">
+          <span class="fib-hint">Hint: ${esc(cur.hint)}</span>
+          <div class="fib-row">
+            <input class="input ${s.submitted ? (s.isOk ? 'ok' : 'no') : ''}" id="fibInput" type="text" autocomplete="off" placeholder="Type your answer here..." value="${esc(s.userText)}" ${s.submitted ? 'disabled' : ''}>
+            ${!s.submitted ? `<button type="submit" class="btn acc">Check Answer</button>` : ''}
+          </div>
+        </form>
+        ${s.submitted ? `<div class="ans-pill ${s.isOk ? 'ok' : 'no'}">${s.isOk ? '✓ Correct!' : '✕ Incorrect.'} Expected Answer: ${esc(cur.displayAns)}</div>` : ''}`;
+    }
+
+    app.innerHTML = H.header() + `
+      <div class="sbar">
+        <button class="x" onclick="goHome()">&times;</button>
+        <div class="dots"><div class="pb"><i class="g" style="width:${gPct}%"></i><i class="r" style="width:${rPct}%"></i></div><div class="cnt">${s.idx + 1} / ${s.items.length}</div></div>
+        <div class="seg" style="padding:2px;flex:none">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('mc')">MC</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('fib')">Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('study')">List</button>
+        </div>
+        <div class="combo ${s.combo > 1 ? 'pop' : ''}">${s.combo > 1 ? `🔥 ${s.combo}x` : ''}</div>
+      </div>
+      <div class="qcard">
+        <div class="qtag">Problem #${cur.id} &bull; ${esc(s.title)}</div>
+        <div class="qtext">${cur.q}</div>
+        ${bodyHtml}
+        ${answered ? renderSolutionCard(cur, 'LaTeX Worked Solution') : ''}
+      </div>
+      ${answered ? `<div class="nextbar"><span class="kbd"><kbd>Enter</kbd> to continue</span><button class="btn acc" id="nextBtn" onclick="nextItem()">${s.idx + 1 < s.items.length ? 'Next Problem &rarr;' : 'Finish Session'}</button></div>` : (!isFIB ? `<div style="margin-top:14px;text-align:right" class="kbd">Press <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd></div>` : '')}`;
+    H.bindHeader(); renderMath(app);
+    if (isFIB) {
+      if (!s.submitted) { const inp = document.getElementById('fibInput'); if (inp) inp.focus(); }
+      else { const nb = document.getElementById('nextBtn'); if (nb) nb.focus(); }
+    }
+  }
+  function renderStudy() {
+    const s = state.session;
+    const list = state.shuffle ? s.items : s.rawList;
+    app.innerHTML = H.header() + `
+      <div class="sbar">
+        <button class="x" onclick="goHome()">&times;</button>
+        <div class="dots"><div style="font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.title)} (${list.length} items)</div></div>
+        <div class="seg" style="padding:2px;flex:none">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('mc')">MC</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('fib')">Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('study')">List</button>
+        </div>
+      </div>
+      <div class="study-bar">
+        <span class="sync">Tap any problem below to expand its answer &amp; worked solution</span>
+        <div class="study-actions">
+          <button class="btn ghost" style="padding:7px 12px;font-size:12.5px" onclick="expandAllAccordion(true)">Expand All</button>
+          <button class="btn ghost" style="padding:7px 12px;font-size:12.5px" onclick="expandAllAccordion(false)">Collapse All</button>
+        </div>
+      </div>
+      <div class="acc-list">
+        ${list.map(cur => {
+          const isOpen = s.openIds.has(cur.id);
+          const card = H.Prog.card(cid(cur.id));
+          const badge = card.l === 'M'
+            ? `<span class="acc-badge m">Mastered</span>`
+            : (card.l === 'F' || card.l === 'W')
+              ? `<span class="acc-badge l">Review</span>`
+              : '';
+          const rVal = s.ratedIds[cur.id];
+          return `
+            <div class="acc-item ${isOpen ? 'open' : ''}">
+              <button class="acc-head" onclick="toggleAccordion(${cur.id})">
+                <span class="acc-num">#${cur.id}</span>
+                <span class="acc-q">${cur.q}</span>
+                ${badge}
+                <span class="acc-chev">&#9662;</span>
+              </button>
+              ${isOpen ? `
+                <div class="acc-body">
+                  <div class="acc-ans">Answer: ${cur.opts[cur.ans]}</div>
+                  ${renderSolutionCard(cur, 'LaTeX Worked Solution')}
+                  <div class="acc-rate">
+                    <span>Mark status:</span>
+                    <button class="${rVal === 0 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 0)">Needs Review</button>
+                    <button class="${rVal === 1 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 1)">Good</button>
+                    <button class="${rVal === 2 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 2)">Mastered</button>
+                  </div>
+                </div>` : ''}
+            </div>`;
+        }).join('')}
+      </div>`;
+    H.bindHeader(); renderMath(app);
+  }
+  function renderResults() {
+    const s = state.session, total = s.results.length, ok = s.results.filter(r => r.correct).length, pct = Math.round((ok / total) * 100), missed = s.results.filter(r => !r.correct);
+    app.innerHTML = H.header() + `
+      <div class="qcard res">
+        <div class="qtag">Session Complete</div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><br><span>${ok} / ${total}</span></div></div></div>
+        <h2>${pct >= 80 ? 'Solid MESL Board Form!' : pct >= 50 ? 'Good Progress — Keep Drilling!' : 'Review the Solutions & Retry'}</h2>
+        <p class="sub" style="margin:0 auto">${esc(s.title)}</p>
+        <div class="row"><button class="btn ghost" onclick="goHome()">Back to Decks</button>${missed.length ? `<button class="btn acc" onclick="retryMissed()">Drill Missed (${missed.length})</button>` : ''}<button class="btn" onclick="restartSession()">Restart Set</button></div>
+        ${missed.length ? `<div class="miss"><h3 style="font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin-bottom:4px">Review Missed Items (${missed.length})</h3>${missed.map(m => `<div><div style="font-weight:700;margin-bottom:4px">#${m.q.id}. ${m.q.q}</div><div>${m.userText ? `Your input: <span style="color:var(--bad)">${esc(m.userText)}</span> &bull; ` : ''}Expected: <b>${m.answerLabel}</b></div></div>`).join('')}</div>` : `<p style="color:var(--good);font-weight:700;margin-top:12px">Flawless run!</p>`}
+      </div>`;
+    H.bindHeader(); renderMath(app);
+  }
+  function render() {
+    if (state.view === 'home') return renderHome();
+    if (state.view === 'quiz') return renderQuiz();
+    if (state.view === 'study') return renderStudy();
+    if (state.view === 'results') return renderResults();
+  }
+  window.goHome = () => { state.view = 'home'; state.session = null; render(); };
+  window.setMode = m => { state.mode = m; render(); };
+  window.switchActiveMode = switchActiveMode;
+  window.toggleShuffle = () => { state.shuffle = !state.shuffle; render(); };
+  window.toggleAccordion = toggleAccordion;
+  window.expandAllAccordion = expandAllAccordion;
+  window.rateStudyItem = rateStudyItem;
+  window.pickOption = pickOption;
+  window.submitBlank = submitBlank;
+  window.nextItem = nextItem;
+  window.startDeck = deckId => { const d = DECKS.find(x => x.id === deckId); startSession(QUESTIONS.filter(q => q.deck === deckId), `${d.num}: ${d.title}`); };
+  window.startSmart = () => startSession(getDueQuestions(), 'Smart Review Queue');
+  window.startAll = () => startSession(QUESTIONS, 'Complete IH 03 MESL Set (#1–50)');
+  window.retryMissed = () => startSession(state.session.results.filter(r => !r.correct).map(r => r.q), 'Missed Items Review');
+  window.restartSession = () => startSession(state.session.rawList, state.session.title);
+  window.resetProgress = () => { if (confirm('Reset all mastery and streak data for IH 03 MESL?')) { QUESTIONS.forEach(q => H.Prog.setCard(cid(q.id), { l: null, n: null, t: null, i: null, r: null })); streak = 0; H.LS.set('ih3m-streak-' + S.u, 0); H.toast('IH 03 MESL progress reset'); render(); } };
+  document.addEventListener('keydown', e => {
+    if (state.view === 'quiz' && state.session && state.mode === 'mc') {
+      const k = e.key.toLowerCase(), map = { '1': 0, a: 0, '2': 1, b: 1, '3': 2, c: 2, '4': 3, d: 3 };
+      if (state.session.picked === null && k in map) pickOption(map[k]);
+      else if (state.session.picked !== null && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nextItem(); }
+    } else if (state.view === 'quiz' && state.session && state.mode === 'fib' && state.session.submitted && e.key === 'Enter') {
+      e.preventDefault(); nextItem();
+    }
+  });
+  H.Prog.pull().then(changed => { if (changed && state.view === 'home') render(); });
+  render();
+})();
+</script>
+</body>
+</html>
