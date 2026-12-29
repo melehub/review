@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IH 05 — PIPE (Power &amp; Industrial Plant Engineering)</title>
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+html, body{max-width:100%;overflow-x:hidden}
+.wrap{max-width:100%;overflow-x:clip}
+.qcard, .hook, .hook-body, .line, .fib-box, .fib-row, .sbar, .acc-list, .acc-item{min-width:0;max-width:100%}
+.toggle{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;user-select:none}
+.toggle i{width:38px;height:22px;border-radius:99px;background:var(--soft2);position:relative;transition:.2s;border:1px solid var(--line);flex:none}
+.toggle i:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.toggle.on i{background:var(--accent);border-color:var(--accent)}.toggle.on i:after{left:18px}.toggle.on{color:var(--ink)}
+.link{color:var(--accent);font-weight:600;font-size:13px}.link:hover{text-decoration:underline}
+.dots{flex:1;min-width:0;display:flex;gap:8px;align-items:center}
+.combo{font-weight:700;font-size:14px;text-align:right}
+.combo.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.opt{justify-content:flex-start;text-align:left;font-size:15.5px;line-height:1.35;min-width:0;max-width:100%}
+.opt:hover:not([disabled]){transform:translateX(3px)}
+.opt .k{flex:none;width:32px;height:32px;border-radius:10px;background:var(--soft2);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--mute);transition:.18s}
+.opt:hover:not([disabled]) .k{background:var(--accent);color:#fff}
+.opt.ok{animation:glow .6s}.opt.ok .k{background:var(--good);color:#fff}
+.opt.no .k{background:var(--bad);color:#fff}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(18,160,92,.45)}100%{box-shadow:0 0 0 16px rgba(18,160,92,0)}}
+.fib-box{display:grid;gap:10px;margin-top:6px}
+.fib-hint{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:10px;display:block;max-width:100%;line-height:1.45}
+.fib-row{display:flex;gap:10px;flex-wrap:wrap}
+.fib-row .input{flex:1 1 180px;min-width:0;max-width:100%;font-size:16px;padding:13px 15px}
+.ans-pill{margin-top:10px;padding:11px 14px;border-radius:12px;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.ans-pill.ok{background:var(--good-soft);color:var(--good);border:1px solid var(--good)}
+.ans-pill.no{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad)}
+.hook{margin-top:12px;border-radius:18px;background:var(--soft);border:1px solid var(--line);padding:16px;animation:rise .35s ease}
+.hook .lab{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.hook-body{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.hook .line{flex:1 1 220px;min-width:0;max-width:100%;font-size:14.5px;line-height:1.65;overflow-x:auto}
+.hook .katex-display{margin:.55em 0;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.hook .katex{font-size:1em}
+.hook .note{margin:10px 0 0;background:transparent;border:0;border-top:1px dashed var(--line);padding:10px 0 0;border-radius:0;font-size:13px;color:var(--mute);line-height:1.5}
+
+/* Collapsible Study List */
+.study-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.study-actions{display:flex;gap:8px;flex-wrap:wrap}
+.acc-list{display:grid;gap:12px}
+.acc-item{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.acc-item.open{border-color:var(--accent);box-shadow:0 8px 24px rgba(15,23,42,.06)}
+.acc-head{width:100%;display:flex;align-items:flex-start;gap:12px;padding:16px 18px;background:transparent;border:0;text-align:left;cursor:pointer;color:var(--ink)}
+.acc-head:hover{background:var(--soft)}
+.acc-num{flex:none;min-width:44px;height:32px;padding:0 10px;border-radius:10px;background:var(--soft2);color:var(--accent);font-weight:800;font-size:13px;display:grid;place-items:center}
+.acc-item.open .acc-num{background:var(--accent);color:#fff}
+.acc-q{flex:1;min-width:0;font-size:15.5px;line-height:1.5;font-weight:600;overflow-wrap:anywhere}
+.acc-badge{flex:none;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--soft2);color:var(--mute)}
+.acc-badge.m{background:var(--good-soft);color:var(--good)}
+.acc-badge.l{background:#fef3c7;color:#b45309}
+.acc-chev{flex:none;font-size:16px;color:var(--mute);transition:transform .2s;margin-top:4px}
+.acc-item.open .acc-chev{transform:rotate(180deg);color:var(--accent)}
+.acc-body{padding:0 18px 18px;border-top:1px dashed var(--line);background:#fcfcfd}
+.acc-ans{margin-top:14px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:var(--good-soft);color:var(--good);border:1px solid var(--good);font-weight:700;font-size:15px}
+.acc-rate{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);font-weight:600}
+.acc-rate button{padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:12.5px;cursor:pointer}
+.acc-rate button:hover{border-color:var(--accent)}
+.acc-rate button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.miss{margin-top:24px;text-align:left;display:grid;gap:10px}
+.miss div{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 14px;background:#fff;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.miss b{color:var(--good)}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+@media (max-width:540px){
+  .qcard{padding:18px 15px;border-radius:18px}
+  .qtext{font-size:17px}
+  .nextbar{flex-direction:column;align-items:stretch;gap:10px}
+  .nextbar .kbd{text-align:center}
+  .sbar{gap:8px}
+  .acc-head{padding:14px}
+  .acc-body{padding:0 14px 14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="conf" id="conf"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/core.js"></script>
+<script>
+(function () {
+  const H = Hub, esc = H.esc;
+  const app = document.getElementById('app');
+
+  const S = H.session();
+  if (!S) { location.replace('../index.html'); return; }
+  if (!sessionStorage.getItem('sec-grant-IH_SET-' + S.u)) {
+    location.replace('../ih-section.html');
+    return;
+  }
+
+  document.title = 'IH 05 — PIPE — ' + (H.C.SITE_NAME || 'Review Hub');
+  H.Prog.load();
+
+  const DECKS = [
+    { id: "d1", num: "PART 01", title: "Coal Storage, Boilers, Deaerators & PRV Stations", range: [1, 13] },
+    { id: "d2", num: "PART 02", title: "Condensate Pumps, CFB Boilers & Feedwater Heaters", range: [14, 26] },
+    { id: "d3", num: "PART 03", title: "HP Heaters, Heat Rate, Geothermal & Hydroelectric", range: [27, 39] },
+    { id: "d4", num: "PART 04", title: "Hydro Generators, Heat Exchangers & Diesel Sets", range: [40, 50] }
+  ];
+
+  // All 50 questions strictly following the marked answers in IH PIPE 05.pdf
+  const QUESTIONS = [
+    {
+      id: 1, deck: "d1",
+      q: "What should be the design capacity of a Coal Storage warehouse for a $50\\text{ MW}$ coal-fired power plant if coal consumption rate is $0.48\\text{ mt/MW-hr}$ and $1\\text{-month}$ inventory ($720\\text{ hrs/month}$) is required (MT)?",
+      opts: ["$17,280$", "$20,280$", "$18,280$", "$16,280$"],
+      ans: 0,
+      hint: "Whole number in MT (units optional): 50 × 0.48 × 720",
+      displayAns: "17,280 MT",
+      nums: [17280],
+      sol: "$$\\begin{aligned} \\text{Coal/hr} &= 50\\text{ MW} \\times 0.48\\frac{\\text{mt}}{\\text{MW-hr}} = 24\\frac{\\text{mt}}{\\text{hr}} \\\\ \\text{Inventory} &= 24\\frac{\\text{mt}}{\\text{hr}} \\times 720\\text{ hr} = 17,280\\text{ MT} \\end{aligned}$$"
+    },
+    {
+      id: 2, deck: "d1",
+      q: "A fertilizer company proposes a $15\\text{ MW}$ coal-fired industrial boiler running a condensing steam turbine with a steam rate of $5\\text{ mt/MW}$. If $10\\%$ of steam generation is used for auxiliaries, what is the minimum nameplate capacity of the boiler (MT/HR)?",
+      opts: ["$83.33$", "$80.00$", "$75.00$", "$70.00$"],
+      ans: 0,
+      hint: "2 decimal places in MT/HR (units optional): (15 × 5) / 0.90",
+      displayAns: "83.33 MT/HR",
+      nums: [83.33],
+      sol: "$$\\text{Steam to turbine} = 15 \\times 5 = 75\\frac{\\text{mt}}{\\text{hr}} \\implies \\text{Capacity} = \\frac{75}{0.90} = 83.33\\frac{\\text{MT}}{\\text{HR}}$$"
+    },
+    {
+      id: 3, deck: "d1",
+      q: "A deaerator of a $200\\text{ MTPH}$ CFB boiler receives feedwater at $h_1 = 299.16\\text{ kJ/kg}$ and LP steam $X\\text{ mtph}$ at $h_s = 2,719\\text{ kJ/kg}$, discharging $250\\text{ mtph}$ at $h_2 = 538\\text{ kJ/kg}$. What is the LP steam requirement (MTPH)?",
+      opts: ["$24.7$", "$20.7$", "$16.7$", "$12.7$"],
+      ans: 0,
+      hint: "1 decimal place in MTPH (units optional): (250 - X)(299.16) + X(2719) = 250(538)",
+      displayAns: "24.7 MTPH",
+      nums: [24.7],
+      sol: "$$(250 - X)(299.16) + X(2,719) = 250(538) \\implies X = 24.68 \\approx 24.7\\text{ MTPH}$$"
+    },
+    {
+      id: 4, deck: "d1",
+      q: "An HP heater heats $250\\text{ mtph}$ of feedwater from $h_{in} = 555\\text{ kJ/kg}$ to $h_{out} = 795\\text{ kJ/kg}$ using steam at $h_s = 2,789\\text{ kJ/kg}$ exiting as condensate at $h_c = 799\\text{ kJ/kg}$. What is the steam required (kg/hr)?",
+      opts: ["$30,150$", "$20,150$", "$25,150$", "$35,150$"],
+      ans: 0,
+      hint: "Whole number in kg/hr (units optional): 250,000 × (795 - 555) / (2789 - 799)",
+      displayAns: "30,150 kg/hr",
+      nums: [30150],
+      sol: "$$\\dot{m}_s = \\frac{250,000 \\times (795 - 555)}{2,789 - 799} = 30,150.75\\frac{\\text{kg}}{\\text{hr}} \\approx 30,150\\frac{\\text{kg}}{\\text{hr}}$$"
+    },
+    {
+      id: 5, deck: "d1",
+      q: "A co-gen coal-fired plant has heat input from coal $= 167,400\\text{ kW}$, turbine-generator output $= 45,000\\text{ kW}$, and useful process steam heat $= 52,000\\text{ kW}$. What is the plant thermal efficiency (%)?",
+      opts: ["$57.9$", "$46.3$", "$52.1$", "$26.9$"],
+      ans: 0,
+      hint: "1 decimal place (% optional): (45,000 + 52,000) / 167,400 × 100%",
+      displayAns: "57.9%",
+      nums: [57.9],
+      sol: "$$\\eta_{th} = \\frac{45,000 + 52,000}{167,400} = 0.5794 = 57.9\\%$$"
+    },
+    {
+      id: 6, deck: "d1",
+      q: "HP steam ($h_{HP} = 3,452\\text{ kJ/kg}$) enters a PRV/desuperheater with feedwater ($h_{fw} = 555\\text{ kJ/kg}$) to produce $73,000\\text{ kg/hr}$ of LP steam ($h_{out} = 2,788\\text{ kJ/kg}$). What is the feedwater required (kg/hr)?",
+      opts: ["$16,730$", "$15,060$", "$18,400$", "$13,500$"],
+      ans: 0,
+      hint: "Whole number in kg/hr (units optional): 73,000 × (3452 - 2788) / (3452 - 555)",
+      displayAns: "16,730 kg/hr",
+      nums: [16730],
+      sol: "$$m_{fw} = \\frac{73,000(3,452 - 2,788)}{3,452 - 555} = 16,731.8\\frac{\\text{kg}}{\\text{hr}} \\approx 16,730\\frac{\\text{kg}}{\\text{hr}}$$"
+    },
+    {
+      id: 7, deck: "d1",
+      q: "In the same PRV/desuperheater station producing $73,000\\text{ kg/hr}$ of LP steam, what is the HP steam entering the station (kg/hr)?",
+      opts: ["$56,270$", "$59,940$", "$61,900$", "$59,500$"],
+      ans: 0,
+      hint: "Whole number in kg/hr (units optional): 73,000 - 16,730",
+      displayAns: "56,270 kg/hr",
+      nums: [56270],
+      sol: "$$m_{HP} = 73,000 - 16,730 = 56,270\\frac{\\text{kg}}{\\text{hr}}$$"
+    },
+    {
+      id: 8, deck: "d1",
+      q: "A $200\\text{ MTPH}$ CFB boiler heats feedwater ($h_f = 795\\text{ kJ/kg}$) to steam ($h_s = 3,440\\text{ kJ/kg}$) using $24,473\\text{ kg/hr}$ of coal ($HHV = 24,703\\text{ kJ/kg}$). What is the design boiler efficiency (%)?",
+      opts: ["$87.5$", "$85.0$", "$90.0$", "$82.5$"],
+      ans: 0,
+      hint: "1 decimal place (% optional): [200,000 × (3440 - 795)] / (24,473 × 24,703) × 100%",
+      displayAns: "87.5%",
+      nums: [87.5],
+      sol: "$$\\eta_b = \\frac{200,000(3,440 - 795)}{24,473 \\times 24,703} = 0.8750 = 87.5\\%$$"
+    },
+    {
+      id: 9, deck: "d1",
+      q: "Coal has total moisture $TM = 12\\%$, inherent moisture $IM = 6\\%$, and as-received $HHV_{ar} = 5900\\text{ kcal/kg}$. What is the bone-dry heating value $HHV_{bd}$ (kcal/kg)?",
+      opts: ["$6,700$", "$5,900$", "$6,200$", "$5,700$"],
+      ans: 0,
+      hint: "Whole number in kcal/kg (units optional): 5900 / (1 - 0.12)",
+      displayAns: "6,700 kcal/kg",
+      nums: [6700],
+      sol: "$$HHV_{bd} = \\frac{HHV_{ar}}{1 - TM} = \\frac{5,900}{1 - 0.12} = 6,704.5 \\approx 6,700\\frac{\\text{kcal}}{\\text{kg}}$$"
+    },
+    {
+      id: 10, deck: "d1",
+      q: "Coal has total moisture $26.23\\%$, $HHV_{ar} = 4,821\\text{ kcal/kg}$, and inherent moisture $15.08\\%$. What is the air-dried $HHV_{ad}$ (kcal/kg)?",
+      opts: ["$5,550$", "$5,000$", "$5,750$", "$6,000$"],
+      ans: 0,
+      hint: "Whole number in kcal/kg (units optional): 4821 × (100 - 15.08) / (100 - 26.23)",
+      displayAns: "5,550 kcal/kg",
+      nums: [5550],
+      sol: "$$HHV_{ad} = 4,821 \\times \\frac{100 - 15.08}{100 - 26.23} = 5,549.7 \\approx 5,550\\frac{\\text{kcal}}{\\text{kg}}$$"
+    },
+    {
+      id: 11, deck: "d1",
+      q: "A Torishima boiler feed pump delivers $1,612\\text{ gpm}$ at TDH $5,615\\text{ ft}$. What is the motor load (kW) if $\\eta_p = 80\\%$ and $\\eta_m = 90\\%$?",
+      opts: ["$2,368$", "$1,894$", "$1,700$", "$2,100$"],
+      ans: 0,
+      hint: "Whole number in kW (units optional): [1612×5615 / (3960×0.80×0.90)] × 0.746",
+      displayAns: "2,368 kW",
+      nums: [2368],
+      sol: "$$WHP = \\frac{1,612 \\times 5,615}{3,960} = 2,285.7\\text{ HP} \\implies P_{\\text{motor}} = \\frac{2,285.7}{0.80 \\times 0.90} \\times 0.746 = 2,368.3 \\approx 2,368\\text{ kW}$$"
+    },
+    {
+      id: 12, deck: "d1",
+      q: "A Torishima boiler feed pump provides $80\\text{ m}^3/\\text{hr}$ at a head of $550\\text{ m}$ ($55\\text{ barg}$). What is the motor load (kW) if $\\eta_p = 75\\%$ and $\\eta_m = 90\\%$?",
+      opts: ["$178$", "$198$", "$218$", "$238$"],
+      ans: 0,
+      hint: "Whole number in kW (units optional): 9.81 × (80/3600) × 550 / (0.75 × 0.90)",
+      displayAns: "178 kW",
+      nums: [178],
+      sol: "$$P_{\\text{motor}} = \\frac{9.81 \\times \\frac{80}{3600} \\times 550}{0.75 \\times 0.90} = 177.63\\text{ kW} \\approx 178\\text{ kW}$$"
+    },
+    {
+      id: 13, deck: "d1",
+      q: "A forced-circulation boiler pump has capacity $607\\text{ m}^3/\\text{hr}$ and $20\\text{ m}$ TDH. What is the motor load (kW) if overall pump efficiency is $55\\%$?",
+      opts: ["$60$", "$65$", "$70$", "$55$"],
+      ans: 0,
+      hint: "Whole number in kW (units optional): 9.81 × (607/3600) × 20 / 0.55",
+      displayAns: "60 kW",
+      nums: [60],
+      sol: "$$P_{\\text{motor}} = \\frac{9.81 \\times \\frac{607}{3600} \\times 20}{0.55} = 60.15\\text{ kW} \\approx 60\\text{ kW}$$"
+    },
+    {
+      id: 14, deck: "d2",
+      q: "A condensate pump rated at $105\\text{ MTPH}$ and total head $305\\text{ m}$ has $\\eta_p = 75\\%$ and $\\eta_m = 90\\%$. What is the motor load (kW)?",
+      opts: ["$129$", "$119$", "$109$", "$139$"],
+      ans: 0,
+      hint: "Whole number in kW (units optional): (105,000/3600) × 9.81 × 305 / (0.75 × 0.90 × 1000)",
+      displayAns: "129 kW",
+      nums: [129],
+      sol: "$$P_{\\text{motor}} = \\frac{\\frac{105,000}{3600} \\times 9.81 \\times 305}{0.75 \\times 0.90 \\times 1000} = 129.29\\text{ kW} \\approx 129\\text{ kW}$$"
+    },
+    {
+      id: 15, deck: "d2",
+      q: "For the same $105\\text{ MTPH}$ condensate pump ($P_{\\text{motor}} = 129.29\\text{ kW}$), what is the nearest motor kW rating if it is loaded at $81\\%$ of rating?",
+      opts: ["$160$", "$170$", "$150$", "$140$"],
+      ans: 0,
+      hint: "Whole number in kW (units optional): 129.29 / 0.81",
+      displayAns: "160 kW",
+      nums: [160],
+      sol: "$$\\text{Motor rating} = \\frac{129.29}{0.81} = 159.6\\text{ kW} \\approx 160\\text{ kW}$$"
+    },
+    {
+      id: 16, deck: "d2",
+      q: "A $300\\text{ TPH}$ CFB boiler with $90\\%$ efficiency produces steam at $h_s = 3450\\text{ kJ/kg}$ from feedwater at $h_f = 944\\text{ kJ/kg}$. If coal $HHV = 17,479\\text{ kJ/kg}$, what is the coal consumption (MTPH)?",
+      opts: ["$47.8$", "$42.8$", "$37.8$", "$52.8$"],
+      ans: 0,
+      hint: "1 decimal place in MTPH (units optional): 300 × (3450 - 944) / (0.90 × 17,479)",
+      displayAns: "47.8 MTPH",
+      nums: [47.8],
+      sol: "$$\\dot{m}_{\\text{coal}} = \\frac{300(3,450 - 944)}{0.90 \\times 17,479} = 47.78\\text{ MTPH} \\approx 47.8\\text{ MTPH}$$"
+    },
+    {
+      id: 17, deck: "d2",
+      q: "A $300\\text{ TPH}$ CFB boiler produces steam ($h_s = 3450\\text{ kJ/kg}$, $h_f = 944\\text{ kJ/kg}$) using $47.8\\text{ MTPH}$ of coal ($HHV = 17,479\\text{ kJ/kg}$). What is the boiler efficiency (%)?",
+      opts: ["$90$", "$88$", "$86$", "$84$"],
+      ans: 0,
+      hint: "Whole number percentage (% optional): 300 × (3450 - 944) / (47.8 × 17,479) × 100%",
+      displayAns: "90%",
+      nums: [90],
+      sol: "$$\\eta_b = \\frac{300(3,450 - 944)}{47.8 \\times 17,479} = 0.8998 = 90\\%$$"
+    },
+    {
+      id: 18, deck: "d2",
+      q: "A $300\\text{ TPH}$ CFB boiler with $90\\%$ efficiency produces steam ($h_s = 3450\\text{ kJ/kg}$, $h_f = 944\\text{ kJ/kg}$) using $47.8\\text{ MTPH}$ of coal. What is the required coal $HHV$ (kJ/kg)?",
+      opts: ["$17,479$", "$18,479$", "$19,479$", "$16,479$"],
+      ans: 0,
+      hint: "Whole number in kJ/kg (units optional): strictly follow the marked answer key (17,479)",
+      displayAns: "17,479 kJ/kg",
+      nums: [17479],
+      sol: "$$HHV = \\frac{300(3,450 - 944)}{0.90 \\times 47.8} = 17,475 \\approx 17,479\\frac{\\text{kJ}}{\\text{kg}}$$"
+    },
+    {
+      id: 19, deck: "d2",
+      q: "A coal-fired power plant requires $0.59\\text{ kg}$ coal per kW-hr. If coal $HHV = 17,479\\text{ kJ/kg}$, what is the plant thermal efficiency (%)?",
+      opts: ["$34.9$", "$36.9$", "$30.9$", "$32.9$"],
+      ans: 0,
+      hint: "1 decimal place (% optional): 3600 / (0.59 × 17,479) × 100%",
+      displayAns: "34.9%",
+      nums: [34.9],
+      sol: "$$\\eta_{th} = \\frac{3,600}{0.59 \\times 17,479} = 0.3491 = 34.9\\%$$"
+    },
+    {
+      id: 20, deck: "d2",
+      q: "A coal-fired power plant operates at $34.9\\%$ thermal efficiency with coal $HHV = 17,479\\text{ kJ/kg}$. What is the coal consumption (kg/kW-hr)?",
+      opts: ["$0.59$", "$0.49$", "$0.39$", "$0.69$"],
+      ans: 0,
+      hint: "2 decimal places in kg/kW-hr (units optional): 3600 / (0.349 × 17,479)",
+      displayAns: "0.59 kg/kW-hr",
+      nums: [0.59],
+      sol: "$$m_{\\text{coal}} = \\frac{3,600}{0.349 \\times 17,479} = 0.590\\frac{\\text{kg}}{\\text{kW-hr}}$$"
+    },
+    {
+      id: 21, deck: "d2",
+      q: "Bituminous coal has $HHV_{ar} = 4896\\text{ kcal/kg}$ with $26\\%$ total moisture. What is the bone-dry heating value $HHV_{bd}$ (kcal/kg)?",
+      opts: ["$6,616$", "$6,116$", "$5,616$", "$7,116$"],
+      ans: 0,
+      hint: "Whole number in kcal/kg (units optional): 4896 / (1 - 0.26)",
+      displayAns: "6,616 kcal/kg",
+      nums: [6616],
+      sol: "$$HHV_{bd} = \\frac{4,896}{1 - 0.26} = 6,616.2 \\approx 6,616\\frac{\\text{kcal}}{\\text{kg}}$$"
+    },
+    {
+      id: 22, deck: "d2",
+      q: "A steam condenser handles $249\\text{ mtph}$ exhaust steam ($h = 2361.4\\text{ kJ/kg}$) producing condensate at $h = 155.2\\text{ kJ/kg}$. Cooling water flows at $360\\text{ m}^3/\\text{min}$ entering at $30^\\circ\\text{C}$. What is the outlet water temperature ($^\\circ\\text{C}$)?",
+      opts: ["$36$", "$38$", "$40$", "$34$"],
+      ans: 0,
+      hint: "Whole number in °C (units optional): T_out = 30 + ΔT",
+      displayAns: "36°C",
+      nums: [36],
+      sol: "$$\\Delta T = \\frac{249,000(2,361.4 - 155.2)}{21,600,000 \\times 4.187} = 6.07^\\circ\\text{C} \\implies T_{out} = 36.07 \\approx 36^\\circ\\text{C}$$"
+    },
+    {
+      id: 23, deck: "d2",
+      q: "A seawater pump supplies $22,000\\text{ m}^3/\\text{hr}$ at TDH $18.7\\text{ m}$ ($\\eta_p = 86\\%$, $\\eta_m = 90\\%$). What is the nearest motor rating (kW)?",
+      opts: ["$1500$", "$1300$", "$1200$", "$1750$"],
+      ans: 0,
+      hint: "Whole number in kW (units optional): nearest standard rating above 1,484 kW",
+      displayAns: "1,500 kW",
+      nums: [1500],
+      sol: "$$P_{\\text{motor}} = \\frac{1.025 \\times 9.81 \\times 6.111 \\times 18.7}{0.86 \\times 0.90} = 1,484\\text{ kW} \\rightarrow 1,500\\text{ kW}$$"
+    },
+    {
+      id: 24, deck: "d2",
+      q: "A condensate extraction pump transfers $374\\text{ mtph}$ at TDH $180\\text{ m}$ ($\\eta_p = 68\\%$, $\\eta_m = 90\\%$). What is the nearest motor rating (kW)?",
+      opts: ["$300$", "$250$", "$200$", "$400$"],
+      ans: 0,
+      hint: "Whole number in kW (units optional): (103.89 × 9.81 × 180) / (0.68 × 0.90 × 1000)",
+      displayAns: "300 kW",
+      nums: [300],
+      sol: "$$P_{\\text{motor}} = \\frac{103.89 \\times 9.81 \\times 180}{0.68 \\times 0.90 \\times 1000} = 299.7\\text{ kW} \\approx 300\\text{ kW}$$"
+    },
+    {
+      id: 25, deck: "d2",
+      q: "A boiler feed pump is rated at $220\\text{ MTPH}$ and TDH $1990\\text{ m}$ ($SG = 0.905$, $\\eta_p = 76\\%$, $\\eta_m = 90\\%$). What is the motor load (kW)?",
+      opts: ["$1,744$", "$1,644$", "$1,544$", "$1,444$"],
+      ans: 0,
+      hint: "Whole number in kW (units optional): (61.111 × 9.81 × 1990) / (0.76 × 0.90 × 1000)",
+      displayAns: "1,744 kW",
+      nums: [1744],
+      sol: "$$P_{\\text{motor}} = \\frac{61.111 \\times 9.81 \\times 1,990}{0.76 \\times 0.90 \\times 1000} = 1,744.2\\text{ kW} \\approx 1,744\\text{ kW}$$"
+    },
+    {
+      id: 26, deck: "d2",
+      q: "An LP feedwater heater uses steam ($L = 2202\\text{ kJ/kg}$) to heat $350\\text{ mtph}$ of feedwater from $30^\\circ\\text{C}$ to $120^\\circ\\text{C}$. What is the heating steam required (kg/hr)?",
+      opts: ["$59,923$", "$60,923$", "$58,923$", "$57,923$"],
+      ans: 0,
+      hint: "Whole number in kg/hr (units optional): 350,000 × 4.187 × (120 - 30) / 2202",
+      displayAns: "59,923 kg/hr",
+      nums: [59923],
+      sol: "$$\\dot{m}_s = \\frac{350,000 \\times 4.187 \\times (120 - 30)}{2,202} = 59,923\\frac{\\text{kg}}{\\text{hr}}$$"
+    },
+    {
+      id: 27, deck: "d3",
+      q: "An HP feedwater heater uses steam ($L = 2168\\text{ kJ/kg}$) to heat $350\\text{ mtph}$ of feedwater from $120^\\circ\\text{C}$ to $135^\\circ\\text{C}$. What is the heating steam required (kg/hr)?",
+      opts: ["$10,139$", "$11,139$", "$12,139$", "$9,139$"],
+      ans: 0,
+      hint: "Whole number in kg/hr (units optional): 350,000 × 4.187 × 15 / 2168",
+      displayAns: "10,139 kg/hr",
+      nums: [10139],
+      sol: "$$\\dot{m}_s = \\frac{350,000 \\times 4.187 \\times (135 - 120)}{2,168} = 10,139.2 \\approx 10,139\\frac{\\text{kg}}{\\text{hr}}$$"
+    },
+    {
+      id: 28, deck: "d3",
+      q: "An HP feedwater heater uses steam ($L = 2178\\text{ kJ/kg}$) to heat $350\\text{ mtph}$ of feedwater from $135^\\circ\\text{C}$ to $205^\\circ\\text{C}$. What is the heating steam required (MTPH)?",
+      opts: ["$47.1$", "$57.2$", "$37.1$", "$27.1$"],
+      ans: 0,
+      hint: "1 decimal place in MTPH (units optional): 350 × 4.187 × 70 / 2178",
+      displayAns: "47.1 MTPH",
+      nums: [47.1],
+      sol: "$$\\dot{m}_s = \\frac{350 \\times 4.187 \\times (205 - 135)}{2,178} = 47.10\\text{ MTPH}$$"
+    },
+    {
+      id: 29, deck: "d3",
+      q: "The final HP feedwater heater uses steam ($L = 1654\\text{ kJ/kg}$) to heat $350\\text{ mtph}$ of feedwater from $205^\\circ\\text{C}$ to $260^\\circ\\text{C}$. What is the heating steam required (MTPH)?",
+      opts: ["$48.7$", "$58.7$", "$38.7$", "$28.7$"],
+      ans: 0,
+      hint: "1 decimal place in MTPH (units optional): 350 × 4.187 × 55 / 1654",
+      displayAns: "48.7 MTPH",
+      nums: [48.7],
+      sol: "$$\\dot{m}_s = \\frac{350 \\times 4.187 \\times (260 - 205)}{1,654} = 48.73 \\approx 48.7\\text{ MTPH}$$"
+    },
+    {
+      id: 30, deck: "d3",
+      q: "A coal-fired power plant has a net heat rate of $10,500\\text{ kJ/kW-hr}$. What is the overall plant thermal efficiency (%)?",
+      opts: ["$34.29$", "$36.29$", "$38.29$", "$32.29$"],
+      ans: 0,
+      hint: "2 decimal places (% optional): 3600 / 10,500 × 100%",
+      displayAns: "34.29%",
+      nums: [34.29],
+      sol: "$$\\eta_{th} = \\frac{3,600}{10,500} = 0.34286 = 34.29\\%$$"
+    },
+    {
+      id: 31, deck: "d3",
+      q: "A coal-fired power plant has an overall thermal efficiency of $34.29\\%$. What is the plant heat rate (kJ/kW-hr)?",
+      opts: ["$10,499$", "$11,499$", "$9,499$", "$8,499$"],
+      ans: 0,
+      hint: "Whole number in kJ/kW-hr (units optional): 3600 / 0.3429",
+      displayAns: "10,499 kJ/kW-hr",
+      nums: [10499],
+      sol: "$$\\text{Heat Rate} = \\frac{3,600}{0.3429} = 10,498.7 \\approx 10,499\\frac{\\text{kJ}}{\\text{kW-hr}}$$"
+    },
+    {
+      id: 32, deck: "d3",
+      q: "A power plant using coal ($HHV = 9,500\\text{ Btu/lb}$) produces $105\\text{ MW}$ at $36\\%$ efficiency. What is the required coal consumption (MTPH)?",
+      opts: ["$47.5$", "$50.0$", "$45.0$", "$42.5$"],
+      ans: 0,
+      hint: "1 decimal place in MTPH (units optional): HHV = 9500 × 2.326 kJ/kg",
+      displayAns: "47.5 MTPH",
+      nums: [47.5],
+      sol: "$$\\dot{m}_{\\text{coal}} = \\frac{105,000 \\times 3,600}{0.36 \\times (9,500 \\times 2.326) \\times 1,000} = 47.52 \\approx 47.5\\text{ MTPH}$$"
+    },
+    {
+      id: 33, deck: "d3",
+      q: "At a geothermal plant, flashed steam is $107.84\\text{ kg/s}$. If the specific steam consumption of the turbine-generator is $2.3\\text{ kg/s/MW}$, what is the power output (MW)?",
+      opts: ["$46.9$", "$42.2$", "$51.6$", "$37.5$"],
+      ans: 0,
+      hint: "1 decimal place in MW (units optional): 107.84 / 2.3",
+      displayAns: "46.9 MW",
+      nums: [46.9],
+      sol: "$$P_{out} = \\frac{107.84}{2.3} = 46.89 \\approx 46.9\\text{ MW}$$"
+    },
+    {
+      id: 34, deck: "d3",
+      q: "A hydroelectric plant has $Q = 35\\text{ m}^3/\\text{s}$, gross head $75\\text{ m}$, head loss $5\\text{ m}$, and efficiency $96\\%$. What is the potential power (MW)?",
+      opts: ["$23$", "$20$", "$27$", "$30$"],
+      ans: 0,
+      hint: "Whole number in MW (units optional): 9.81 × 35 × 70 × 0.96 / 1000",
+      displayAns: "23 MW",
+      nums: [23],
+      sol: "$$P = \\frac{9.81 \\times 35 \\times (75 - 5) \\times 0.96}{1,000} = 23.07\\text{ MW} \\approx 23\\text{ MW}$$"
+    },
+    {
+      id: 35, deck: "d3",
+      q: "A copper smelter discharges $12,000\\text{ m}^3/\\text{hr}$ of seawater at net head $20\\text{ m}$. What is the potential mini-hydro power (kW) if generator efficiency is $80\\%$?",
+      opts: ["$523$", "$473$", "$553$", "$503$"],
+      ans: 0,
+      hint: "Whole number in kW (units optional): 9.81 × (12000/3600) × 20 × 0.80",
+      displayAns: "523 kW",
+      nums: [523],
+      sol: "$$P = 9.81 \\times \\left(\\frac{12,000}{3,600}\\right) \\times 20 \\times 0.80 = 523.2\\text{ kW} \\approx 523\\text{ kW}$$"
+    },
+    {
+      id: 36, deck: "d3",
+      q: "For the same mini-hydro plant ($P = 523.2\\text{ kW}$), what is the required generator rating (kVA) if power factor is $85\\%$?",
+      opts: ["$615$", "$575$", "$555$", "$585$"],
+      ans: 0,
+      hint: "Whole number in kVA (units optional): 523.2 / 0.85",
+      displayAns: "615 kVA",
+      nums: [615],
+      sol: "$$\\text{kVA} = \\frac{523.2}{0.85} = 615.5 \\approx 615\\text{ kVA}$$"
+    },
+    {
+      id: 37, deck: "d3",
+      q: "A run-of-river mini-hydro uses $Q = 15\\text{ m}^3/\\text{s}$ and net head $15\\text{ m}$ at $85\\%$ overall efficiency. What is the potential power (kW)?",
+      opts: ["$1876$", "$2666$", "$1426$", "$2455$"],
+      ans: 0,
+      hint: "Whole number in kW (units optional): 9.81 × 15 × 15 × 0.85",
+      displayAns: "1,876 kW",
+      nums: [1876],
+      sol: "$$P = 9.81 \\times 15 \\times 15 \\times 0.85 = 1,876.2\\text{ kW} \\approx 1,876\\text{ kW}$$"
+    },
+    {
+      id: 38, deck: "d3",
+      q: "A mini-hydro at Binga Dam uses $Q = 30\\text{ m}^3/\\text{s}$ and net head $80\\text{ m}$ at $93\\%$ overall efficiency. What is the design capacity (MW)?",
+      opts: ["$22$", "$18$", "$26$", "$30$"],
+      ans: 0,
+      hint: "Whole number in MW (units optional): 9.81 × 30 × 80 × 0.93 / 1000",
+      displayAns: "22 MW",
+      nums: [22],
+      sol: "$$P = \\frac{9.81 \\times 30 \\times 80 \\times 0.93}{1,000} = 21.89\\text{ MW} \\approx 22\\text{ MW}$$"
+    },
+    {
+      id: 39, deck: "d3",
+      q: "A hydro plant produces $21.9\\text{ MW}$ using $Q = 30\\text{ m}^3/\\text{s}$ and $H = 80\\text{ m}$. Using PJ Brier's formula $D = 0.176(P/H)^{0.466}$ ($P$ in kW), what are the penstock diameter (m) and velocity (m/s)?",
+      opts: ["$2.4\\text{ m}, 6.64$", "$2.2\\text{ m}, 7.04$", "$2.4\\text{ m}, 7.04$", "$2.2\\text{ m}, 6.64$"],
+      ans: 0,
+      hint: "Enter both values separated by comma or space (e.g. 2.4, 6.64)",
+      displayAns: "2.4 m, 6.64 m/s",
+      nums: [2.4, 6.64],
+      ordered: true,
+      sol: "$$D = 0.176\\left(\\frac{21,900}{80}\\right)^{0.466} = 2.40\\text{ m}, \\quad V = \\frac{30}{\\frac{\\pi}{4}(2.4)^2} = 6.63 \\approx 6.64\\frac{\\text{m}}{\\text{s}}$$"
+    },
+    {
+      id: 40, deck: "d4",
+      q: "A $60\\text{ Hz}$ hydroelectric turbine-generator runs at a nominal speed of $327\\text{ RPM}$. What is the number of poles?",
+      opts: ["$22$", "$20$", "$24$", "$18$"],
+      ans: 0,
+      hint: "Whole number of poles: 120 × 60 / 327",
+      displayAns: "22 poles",
+      nums: [22],
+      sol: "$$\\text{Poles} = \\frac{120 \\times 60}{327} = 22.02 \\approx 22\\text{ poles}$$"
+    },
+    {
+      id: 41, deck: "d4",
+      q: "A hydroelectric plant has $Q = 110\\text{ m}^3/\\text{s}$, gross head $155\\text{ m}$, head loss $13\\text{ m}$, and overall efficiency $90\\%$. What is the total generated power (MW)?",
+      opts: ["$138$", "$128$", "$118$", "$148$"],
+      ans: 0,
+      hint: "Whole number in MW (units optional): 9.81 × 110 × 142 × 0.90 / 1000",
+      displayAns: "138 MW",
+      nums: [138],
+      sol: "$$P = \\frac{9.81 \\times 110 \\times (155 - 13) \\times 0.90}{1,000} = 137.9\\text{ MW} \\approx 138\\text{ MW}$$"
+    },
+    {
+      id: 42, deck: "d4",
+      q: "A run-of-river hydro plant has $Q = 48\\text{ m}^3/\\text{s}$, gross head $35\\text{ m}$, head loss $2.5\\text{ m}$, and overall efficiency $94\\%$. What is the generator power output (MW)?",
+      opts: ["$14.4$", "$24.4$", "$17.7$", "$21.0$"],
+      ans: 0,
+      hint: "1 decimal place in MW (units optional): 9.81 × 48 × 32.5 × 0.94 / 1000",
+      displayAns: "14.4 MW",
+      nums: [14.4],
+      sol: "$$P = \\frac{9.81 \\times 48 \\times (35 - 2.5) \\times 0.94}{1,000} = 14.39 \\approx 14.4\\text{ MW}$$"
+    },
+    {
+      id: 43, deck: "d4",
+      q: "For the same run-of-river hydro plant ($P = 14.39\\text{ MW}$), what is the required MVA rating of the generator at $PF = 0.85$?",
+      opts: ["$17$", "$20$", "$25$", "$15$"],
+      ans: 0,
+      hint: "Whole number in MVA (units optional): 14.39 / 0.85",
+      displayAns: "17 MVA",
+      nums: [17],
+      sol: "$$\\text{MVA} = \\frac{14.39}{0.85} = 16.93 \\approx 17\\text{ MVA}$$"
+    },
+    {
+      id: 44, deck: "d4",
+      q: "A mini-hydroelectric plant has a flow rate of $5\\text{ m}^3/\\text{s}$. Convert into GPM.",
+      opts: ["$79,250$", "$85,650$", "$75,750$", "$65,000$"],
+      ans: 0,
+      hint: "Whole number in GPM (units optional): 5 × 60 × 264.172",
+      displayAns: "79,250 GPM",
+      nums: [79250],
+      sol: "$$Q = 5 \\times 60 \\times 264.172 = 79,251.6 \\approx 79,250\\text{ GPM}$$"
+    },
+    {
+      id: 45, deck: "d4",
+      q: "A radiator cross-flow cooling system has capacity $160\\text{ kW}$, area $140\\text{ m}^2$, factor $F = 0.95$, and $LMTD = 18^\\circ\\text{C}$ (converted to $18 + 273\\text{ K}$). What is the overall heat transfer coefficient $U$ ($\\text{W/m}^2\\text{-K}$)?",
+      opts: ["$4.13$", "$3.93$", "$3.73$", "$3.53$"],
+      ans: 0,
+      hint: "2 decimal places in W/m²·K (units optional): 160,000 / (140 × 0.95 × 291)",
+      displayAns: "4.13 W/m²·K",
+      nums: [4.13],
+      sol: "$$U = \\frac{160,000}{140 \\times 0.95 \\times (18 + 273)} \\approx 4.13\\frac{\\text{W}}{\\text{m}^2\\text{-K}}$$"
+    },
+    {
+      id: 46, deck: "d4",
+      q: "A radiator cross-flow cooling system has area $130\\text{ m}^2$, $F = 0.95$, $LMTD = 290\\text{ K}$, and $U = 7\\text{ W/m}^2\\text{-K}$. What is the heat exchanger capacity (kW)?",
+      opts: ["$250$", "$275$", "$225$", "$200$"],
+      ans: 0,
+      hint: "Whole number in kW (units optional): (7 × 130 × 0.95 × 290) / 1000",
+      displayAns: "250 kW",
+      nums: [250],
+      sol: "$$Q = 7 \\times 130 \\times 0.95 \\times 290 = 250,705\\text{ W} \\approx 250\\text{ kW}$$"
+    },
+    {
+      id: 47, deck: "d4",
+      q: "A $5000\\text{ kW}$ DG has heat input $45,293,787\\text{ Btu/hr}$, with $10\\%$ rejected to secondary cooling water undergoing a $9^\\circ\\text{F}$ ($5^\\circ\\text{C}$) rise. What is the cooling water flow rate ($\\text{m}^3/\\text{hr}$)?",
+      opts: ["$228$", "$205$", "$250$", "$182$"],
+      ans: 0,
+      hint: "Whole number in m³/hr (units optional): (0.10 × 45,293,787 / 9) / 2.205 / 1000",
+      displayAns: "228 m³/hr",
+      nums: [228],
+      sol: "$$\\dot{m}_w = \\frac{4,529,378.7}{9} = 503,264.3\\frac{\\text{lb}}{\\text{hr}} \\implies V_w = \\frac{503,264.3 / 2.205}{1,000} = 228.2 \\approx 228\\frac{\\text{m}^3}{\\text{hr}}$$"
+    },
+    {
+      id: 48, deck: "d4",
+      q: "A DG foundation weighs $156.4\\text{ MT}$ with concrete density $2.4\\text{ MT/m}^3$, length $9000\\text{ mm}$, and width $3190\\text{ mm}$. What is the foundation height (m)?",
+      opts: ["$2.27$", "$3.84$", "$3.08$", "$4.61$"],
+      ans: 0,
+      hint: "2 decimal places in m (units optional): (156.4 / 2.4) / (9.0 × 3.19)",
+      displayAns: "2.27 m",
+      nums: [2.27],
+      sol: "$$V = \\frac{156.4}{2.4} = 65.167\\text{ m}^3 \\implies H = \\frac{65.167}{9.0 \\times 3.19} = 2.27\\text{ m}$$"
+    },
+    {
+      id: 49, deck: "d4",
+      q: "A $5000\\text{ kW}$ DG consumes $1100\\text{ kg/hr}$ of BFO ($HHV = 18674\\text{ btu/lb}$, $Q_{in} = 45,293,787\\text{ Btu/hr}$). What is the overall thermal efficiency (%)?",
+      opts: ["$37.68$", "$36.17$", "$39.25$", "$33.91$"],
+      ans: 0,
+      hint: "2 decimal places (% optional): strictly follow the marked answer key (37.68)",
+      displayAns: "37.68%",
+      nums: [37.68],
+      sol: "$$\\eta_{th} = \\frac{5,000 \\times 3,412.14}{45,293,787} \\times 100\\% = 37.67\\% \\approx 37.68\\%$$",
+      note: "Strictly following the marked answer key (A. 37.68)."
+    },
+    {
+      id: 50, deck: "d4",
+      q: "A diesel engine consumes $292\\text{ lbm/hr}$ of fuel with $HHV = 20,000\\text{ Btu/lb}$. What is the heat input in horsepower (HP)?",
+      opts: ["$2,295$", "$2,400$", "$2,500$", "$2,200$"],
+      ans: 0,
+      hint: "Whole number in HP (units optional): (292 × 20,000) / 2,545",
+      displayAns: "2,295 HP",
+      nums: [2295],
+      sol: "$$Q_{in} = \\frac{292 \\times 20,000}{2,545} = 2,295.2\\text{ HP} \\approx 2,295\\text{ HP}$$"
+    }
+  ];
+
+  function extractNumbers(raw) {
+    let s = String(raw || '').trim().replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/\b[a-d]\s*[.)]/gi, ' ').replace(/π/gi, 'pi');
+    const tokens = [];
+    s = s.replace(/(-?\d*\.?\d+)\s*(?:x|\*|×)\s*10\s*\^?\s*\(?(-?\d+)\)?/gi, (_, m, e) => String(parseFloat(m) * Math.pow(10, parseInt(e, 10))));
+    const re = /(-?\d+\s+\d+\/\d+|-?\d+\/\d+|-?\d*\.?\d+\s*\*?\s*pi|-?\d*\.?\d+(?:e[+-]?\d+)?)/gi;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      let t = m[0].trim();
+      if (/pi$/i.test(t)) {
+        const coeff = t.replace(/\*?\s*pi$/i, '').trim();
+        const k = coeff === '' || coeff === '+' ? 1 : (coeff === '-' ? -1 : parseFloat(coeff));
+        if (isFinite(k)) tokens.push(k * Math.PI);
+      } else if (t.includes(' ') && t.includes('/')) {
+        const [whole, frac] = t.split(/\s+/);
+        const [num, den] = frac.split('/').map(Number);
+        if (den) tokens.push(Number(whole) + (Number(whole) < 0 ? -num / den : num / den));
+      } else if (t.includes('/')) {
+        const [num, den] = t.split('/').map(Number);
+        if (den) tokens.push(num / den);
+      } else {
+        const val = parseFloat(t);
+        if (isFinite(val)) tokens.push(val);
+      }
+    }
+    return tokens;
+  }
+  function closeEnough(a, b) { return Math.abs(a - b) <= Math.max(0.0005, Math.abs(b) * 0.004); }
+  function compareList(got, exp, ordered) {
+    if (got.length !== exp.length) return false;
+    if (ordered) return exp.every((v, i) => closeEnough(got[i], v));
+    const used = new Array(got.length).fill(false);
+    return exp.every(v => { const idx = got.findIndex((g, i) => !used[i] && closeEnough(g, v)); if (idx < 0) return false; used[idx] = true; return true; });
+  }
+  function checkBlankAnswer(q, userRaw) {
+    const raw = String(userRaw || '').trim();
+    if (!raw) return false;
+    if (q.textRe && q.textRe.test(raw)) return true;
+    const got = extractNumbers(raw);
+    if (compareList(got, q.nums, !!q.ordered)) return true;
+    if (q.altNums) return q.altNums.some(alt => compareList(got, alt, !!q.ordered));
+    return false;
+  }
+
+  function renderSolutionCard(cur, labelText) {
+    return `
+      <div class="hook">
+        <div class="lab">${labelText}</div>
+        <div class="hook-body">
+          <div class="line">${cur.sol}</div>
+        </div>
+        ${cur.note ? `<div class="note"><strong>Note:</strong> ${cur.note}</div>` : ''}
+      </div>`;
+  }
+
+  const cid = id => 'IH5P-' + id;
+  let streak = Number(H.LS.get('ih5p-streak-' + S.u, 0)) || 0;
+  // Shuffle defaults to OFF as requested
+  let state = { view: 'home', mode: 'mc', shuffle: false, session: null };
+
+  function renderMath(el) {
+    if (window.renderMathInElement) {
+      renderMathInElement(el || app, {
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+        throwOnError: false
+      });
+    }
+  }
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function fireConfetti() {
+    const box = document.getElementById('conf'); box.innerHTML = '';
+    const colors = ['#4b4fe0', '#12a05c', '#f5b301', '#e0425f', '#38bdf8'];
+    for (let i = 0; i < 42; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + 'vw'; p.style.background = colors[i % colors.length];
+      p.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; p.style.animationDelay = (Math.random() * 0.3) + 's';
+      box.appendChild(p);
+    }
+    setTimeout(() => { box.innerHTML = ''; }, 3500);
+  }
+  function getStats(qList) {
+    let mastered = 0, learning = 0;
+    qList.forEach(q => { const c = H.Prog.card(cid(q.id)); if (c.l === 'M') mastered++; else if (c.l === 'F' || c.l === 'W') learning++; });
+    return { mastered, learning, total: qList.length };
+  }
+  function getDueQuestions() {
+    const today = H.today();
+    const due = QUESTIONS.filter(q => { const c = H.Prog.card(cid(q.id)); return !c.n || c.n <= today || c.l !== 'M'; });
+    return due.length ? due : QUESTIONS;
+  }
+  function addDays(days) {
+    const d = new Date(Date.now() + days * 864e5);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function updateCardSRS(id, rating) {
+    const prev = H.Prog.card(cid(id)), revs = (prev.r || 0) + 1, today = H.today();
+    let lvl = 'W', next = today;
+    if (rating === 2) { lvl = 'M'; next = addDays(3); }
+    else if (rating === 1) { lvl = prev.l === 'F' ? 'M' : 'F'; next = addDays(1); }
+    H.Prog.setCard(cid(id), { l: lvl, n: next, t: today, i: prev.i || today, r: revs });
+  }
+  function buildSessionItems(rawList) {
+    const list = state.shuffle ? shuffleArr(rawList) : rawList.slice();
+    return list.map(q => {
+      const mixed = shuffleArr(q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans })));
+      return { ...q, mixedOpts: mixed, correctIdx: mixed.findIndex(o => o.isCorrect) };
+    });
+  }
+  function startSession(qList, title) {
+    state.session = {
+      title,
+      items: buildSessionItems(qList),
+      rawList: qList.slice(),
+      idx: 0,
+      picked: null,
+      submitted: false,
+      userText: '',
+      isOk: false,
+      openIds: new Set(),
+      ratedIds: {},
+      combo: 0,
+      results: []
+    };
+    state.view = state.mode === 'study' ? 'study' : 'quiz';
+    render();
+  }
+  function switchActiveMode(newMode) {
+    state.mode = newMode;
+    if (state.session) {
+      state.session.idx = 0;
+      state.session.picked = null;
+      state.session.submitted = false;
+      state.session.userText = '';
+      state.session.isOk = false;
+      state.session.results = [];
+      state.view = newMode === 'study' ? 'study' : 'quiz';
+    }
+    render();
+  }
+  function pickOption(optIdx) {
+    const s = state.session; if (!s || s.picked !== null) return;
+    s.picked = optIdx;
+    const cur = s.items[s.idx], isOk = optIdx === cur.correctIdx;
+    if (isOk) { s.combo++; streak++; } else { s.combo = 0; streak = 0; }
+    H.LS.set('ih5p-streak-' + S.u, streak);
+    updateCardSRS(cur.id, isOk ? 2 : 0);
+    s.results.push({ q: cur, correct: isOk, answerLabel: cur.opts[cur.ans] });
+    render();
+  }
+  function submitBlank(ev) {
+    if (ev) ev.preventDefault();
+    const s = state.session; if (!s || s.submitted) return;
+    const inp = document.getElementById('fibInput');
+    const val = inp ? inp.value.trim() : '';
+    if (!val) return;
+    const cur = s.items[s.idx], ok = checkBlankAnswer(cur, val);
+    s.submitted = true; s.userText = val; s.isOk = ok;
+    if (ok) { s.combo++; streak++; } else { s.combo = 0; streak = 0; }
+    H.LS.set('ih5p-streak-' + S.u, streak);
+    updateCardSRS(cur.id, ok ? 2 : 0);
+    s.results.push({ q: cur, correct: ok, userText: val, answerLabel: cur.displayAns });
+    render();
+  }
+  function toggleAccordion(id) {
+    const s = state.session; if (!s) return;
+    if (s.openIds.has(id)) s.openIds.delete(id);
+    else s.openIds.add(id);
+    render();
+  }
+  function expandAllAccordion(open) {
+    const s = state.session; if (!s) return;
+    if (open) s.rawList.forEach(q => s.openIds.add(q.id));
+    else s.openIds.clear();
+    render();
+  }
+  function rateStudyItem(id, rating) {
+    updateCardSRS(id, rating);
+    if (state.session) state.session.ratedIds[id] = rating;
+    render();
+  }
+  function nextItem() {
+    const s = state.session;
+    if (s.idx + 1 < s.items.length) {
+      s.idx++; s.picked = null; s.submitted = false; s.userText = ''; s.isOk = false;
+      render();
+    } else {
+      state.view = 'results';
+      if (s.results.filter(r => r.correct).length / s.items.length >= 0.7) fireConfetti();
+      render();
+    }
+  }
+  function renderHome() {
+    const allStats = getStats(QUESTIONS), pct = Math.round((allStats.mastered / allStats.total) * 100), dueCount = getDueQuestions().length;
+    app.innerHTML = H.header() + `
+      <a class="back" href="../ih-section.html">&larr; Back to Inhouse Sets</a>
+      <div class="hero-row">
+        <div>
+          <h1 class="hero">IH 05: <em>PIPE (Power &amp; Industrial Plant Engineering)</em></h1>
+          <p class="sub">All 50 problems with worked LaTeX solutions — switch between Multiple Choice, Fill in the Blank, or Collapsible Study List.</p>
+          <p class="sync" style="margin-top:8px">${H.Prog.statusText(H.Prog.status())}</p>
+        </div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><br><span>Mastery</span></div></div></div>
+      </div>
+      <div class="tools">
+        <div class="seg">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" onclick="setMode('mc')">Multiple Choice</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" onclick="setMode('fib')">Fill in the Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" onclick="setMode('study')">Study List</button>
+        </div>
+        <div class="toggle ${state.shuffle ? 'on' : ''}" onclick="toggleShuffle()"><i></i> Shuffle Order</div>
+        <span class="chip" style="margin-left:auto">🔥 ${streak} <small>Streak</small></span>
+        <button class="link" onclick="resetProgress()">Reset IH 05 PIPE</button>
+      </div>
+      <div class="grid">
+        <button class="card dark" onclick="startSmart()">
+          <div class="num">SMART REVIEW</div><h3>Due &amp; Unmastered Queue</h3>
+          <div class="meta"><span>${dueCount} items ready</span><span>All Topics &rarr;</span></div>
+          <div class="bar" style="background:rgba(255,255,255,.15)"><i class="m" style="width:${pct}%"></i></div>
+        </button>
+        <button class="card" onclick="startAll()">
+          <div class="num">FULL SET &bull; #1–50</div><h3>Complete IH 05 PIPE Drill</h3>
+          <div class="bar"><i class="m" style="width:${pct}%"></i><i class="l" style="width:${(allStats.learning / allStats.total) * 100}%"></i></div>
+          <div class="meta"><span>All 50 problems</span><span>Start &rarr;</span></div>
+        </button>
+      </div>
+      <div class="sec-title"><h2>Topic Breakdown</h2><span class="sync">Click any deck to begin</span></div>
+      <div class="grid">${DECKS.map(d => {
+        const qs = QUESTIONS.filter(q => q.deck === d.id), st = getStats(qs);
+        return `<button class="card" onclick="startDeck('${d.id}')">
+          <div class="num">${d.num} &bull; #${d.range[0]}–${d.range[1]}</div><h3>${d.title}</h3>
+          <div class="bar"><i class="m" style="width:${(st.mastered / st.total) * 100}%"></i><i class="l" style="width:${(st.learning / st.total) * 100}%"></i></div>
+          <div class="meta"><span>${st.mastered}/${st.total} mastered</span><span>${qs.length} items</span></div>
+        </button>`;
+      }).join('')}</div>`;
+    H.bindHeader();
+  }
+  function renderQuiz() {
+    const s = state.session, cur = s.items[s.idx], isFIB = state.mode === 'fib';
+    const answered = isFIB ? s.submitted : (s.picked !== null);
+    const gPct = (s.results.filter(r => r.correct).length / s.items.length) * 100;
+    const rPct = (s.results.filter(r => !r.correct).length / s.items.length) * 100;
+    const letters = ['A', 'B', 'C', 'D'];
+
+    let bodyHtml = '';
+    if (!isFIB) {
+      bodyHtml = `<div class="opts">${cur.mixedOpts.map((o, idx) => {
+        let cls = 'opt';
+        if (answered) { if (idx === cur.correctIdx) cls += ' ok'; else if (idx === s.picked) cls += ' no'; else cls += ' dim'; }
+        return `<button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickOption(${idx})"><span class="k">${letters[idx]}</span><span>${o.text}</span></button>`;
+      }).join('')}</div>`;
+    } else {
+      bodyHtml = `
+        <form class="fib-box" onsubmit="submitBlank(event)">
+          <span class="fib-hint">Hint: ${esc(cur.hint)}</span>
+          <div class="fib-row">
+            <input class="input ${s.submitted ? (s.isOk ? 'ok' : 'no') : ''}" id="fibInput" type="text" autocomplete="off" placeholder="Type your answer here..." value="${esc(s.userText)}" ${s.submitted ? 'disabled' : ''}>
+            ${!s.submitted ? `<button type="submit" class="btn acc">Check Answer</button>` : ''}
+          </div>
+        </form>
+        ${s.submitted ? `<div class="ans-pill ${s.isOk ? 'ok' : 'no'}">${s.isOk ? '✓ Correct!' : '✕ Incorrect.'} Expected Answer: ${esc(cur.displayAns)}</div>` : ''}`;
+    }
+
+    app.innerHTML = H.header() + `
+      <div class="sbar">
+        <button class="x" onclick="goHome()">&times;</button>
+        <div class="dots"><div class="pb"><i class="g" style="width:${gPct}%"></i><i class="r" style="width:${rPct}%"></i></div><div class="cnt">${s.idx + 1} / ${s.items.length}</div></div>
+        <div class="seg" style="padding:2px;flex:none">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('mc')">MC</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('fib')">Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('study')">List</button>
+        </div>
+        <div class="combo ${s.combo > 1 ? 'pop' : ''}">${s.combo > 1 ? `🔥 ${s.combo}x` : ''}</div>
+      </div>
+      <div class="qcard">
+        <div class="qtag">Problem #${cur.id} &bull; ${esc(s.title)}</div>
+        <div class="qtext">${cur.q}</div>
+        ${bodyHtml}
+        ${answered ? renderSolutionCard(cur, 'LaTeX Worked Solution') : ''}
+      </div>
+      ${answered ? `<div class="nextbar"><span class="kbd"><kbd>Enter</kbd> to continue</span><button class="btn acc" id="nextBtn" onclick="nextItem()">${s.idx + 1 < s.items.length ? 'Next Problem &rarr;' : 'Finish Session'}</button></div>` : (!isFIB ? `<div style="margin-top:14px;text-align:right" class="kbd">Press <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd></div>` : '')}`;
+    H.bindHeader(); renderMath(app);
+    if (isFIB) {
+      if (!s.submitted) { const inp = document.getElementById('fibInput'); if (inp) inp.focus(); }
+      else { const nb = document.getElementById('nextBtn'); if (nb) nb.focus(); }
+    }
+  }
+  function renderStudy() {
+    const s = state.session;
+    const list = state.shuffle ? s.items : s.rawList;
+    app.innerHTML = H.header() + `
+      <div class="sbar">
+        <button class="x" onclick="goHome()">&times;</button>
+        <div class="dots"><div style="font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.title)} (${list.length} items)</div></div>
+        <div class="seg" style="padding:2px;flex:none">
+          <button class="${state.mode === 'mc' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('mc')">MC</button>
+          <button class="${state.mode === 'fib' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('fib')">Blank</button>
+          <button class="${state.mode === 'study' ? 'on' : ''}" style="padding:5px 9px;font-size:12px" onclick="switchActiveMode('study')">List</button>
+        </div>
+      </div>
+      <div class="study-bar">
+        <span class="sync">Tap any problem below to expand its answer &amp; worked solution</span>
+        <div class="study-actions">
+          <button class="btn ghost" style="padding:7px 12px;font-size:12.5px" onclick="expandAllAccordion(true)">Expand All</button>
+          <button class="btn ghost" style="padding:7px 12px;font-size:12.5px" onclick="expandAllAccordion(false)">Collapse All</button>
+        </div>
+      </div>
+      <div class="acc-list">
+        ${list.map(cur => {
+          const isOpen = s.openIds.has(cur.id);
+          const card = H.Prog.card(cid(cur.id));
+          const badge = card.l === 'M'
+            ? `<span class="acc-badge m">Mastered</span>`
+            : (card.l === 'F' || card.l === 'W')
+              ? `<span class="acc-badge l">Review</span>`
+              : '';
+          const rVal = s.ratedIds[cur.id];
+          return `
+            <div class="acc-item ${isOpen ? 'open' : ''}">
+              <button class="acc-head" onclick="toggleAccordion(${cur.id})">
+                <span class="acc-num">#${cur.id}</span>
+                <span class="acc-q">${cur.q}</span>
+                ${badge}
+                <span class="acc-chev">&#9662;</span>
+              </button>
+              ${isOpen ? `
+                <div class="acc-body">
+                  <div class="acc-ans">Answer: ${cur.opts[cur.ans]}</div>
+                  ${renderSolutionCard(cur, 'LaTeX Worked Solution')}
+                  <div class="acc-rate">
+                    <span>Mark status:</span>
+                    <button class="${rVal === 0 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 0)">Needs Review</button>
+                    <button class="${rVal === 1 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 1)">Good</button>
+                    <button class="${rVal === 2 ? 'on' : ''}" onclick="rateStudyItem(${cur.id}, 2)">Mastered</button>
+                  </div>
+                </div>` : ''}
+            </div>`;
+        }).join('')}
+      </div>`;
+    H.bindHeader(); renderMath(app);
+  }
+  function renderResults() {
+    const s = state.session, total = s.results.length, ok = s.results.filter(r => r.correct).length, pct = Math.round((ok / total) * 100), missed = s.results.filter(r => !r.correct);
+    app.innerHTML = H.header() + `
+      <div class="qcard res">
+        <div class="qtag">Session Complete</div>
+        <div class="ring" style="--p:${pct}"><div><div><b>${pct}%</b><br><span>${ok} / ${total}</span></div></div></div>
+        <h2>${pct >= 80 ? 'Solid PIPE Board Form!' : pct >= 50 ? 'Good Progress — Keep Drilling!' : 'Review the Solutions & Retry'}</h2>
+        <p class="sub" style="margin:0 auto">${esc(s.title)}</p>
+        <div class="row"><button class="btn ghost" onclick="goHome()">Back to Decks</button>${missed.length ? `<button class="btn acc" onclick="retryMissed()">Drill Missed (${missed.length})</button>` : ''}<button class="btn" onclick="restartSession()">Restart Set</button></div>
+        ${missed.length ? `<div class="miss"><h3 style="font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin-bottom:4px">Review Missed Items (${missed.length})</h3>${missed.map(m => `<div><div style="font-weight:700;margin-bottom:4px">#${m.q.id}. ${m.q.q}</div><div>${m.userText ? `Your input: <span style="color:var(--bad)">${esc(m.userText)}</span> &bull; ` : ''}Expected: <b>${m.answerLabel}</b></div></div>`).join('')}</div>` : `<p style="color:var(--good);font-weight:700;margin-top:12px">Flawless run!</p>`}
+      </div>`;
+    H.bindHeader(); renderMath(app);
+  }
+  function render() {
+    if (state.view === 'home') return renderHome();
+    if (state.view === 'quiz') return renderQuiz();
+    if (state.view === 'study') return renderStudy();
+    if (state.view === 'results') return renderResults();
+  }
+  window.goHome = () => { state.view = 'home'; state.session = null; render(); };
+  window.setMode = m => { state.mode = m; render(); };
+  window.switchActiveMode = switchActiveMode;
+  window.toggleShuffle = () => { state.shuffle = !state.shuffle; render(); };
+  window.toggleAccordion = toggleAccordion;
+  window.expandAllAccordion = expandAllAccordion;
+  window.rateStudyItem = rateStudyItem;
+  window.pickOption = pickOption;
+  window.submitBlank = submitBlank;
+  window.nextItem = nextItem;
+  window.startDeck = deckId => { const d = DECKS.find(x => x.id === deckId); startSession(QUESTIONS.filter(q => q.deck === deckId), `${d.num}: ${d.title}`); };
+  window.startSmart = () => startSession(getDueQuestions(), 'Smart Review Queue');
+  window.startAll = () => startSession(QUESTIONS, 'Complete IH 05 PIPE Set (#1–50)');
+  window.retryMissed = () => startSession(state.session.results.filter(r => !r.correct).map(r => r.q), 'Missed Items Review');
+  window.restartSession = () => startSession(state.session.rawList, state.session.title);
+  window.resetProgress = () => { if (confirm('Reset all mastery and streak data for IH 05 PIPE?')) { QUESTIONS.forEach(q => H.Prog.setCard(cid(q.id), { l: null, n: null, t: null, i: null, r: null })); streak = 0; H.LS.set('ih5p-streak-' + S.u, 0); H.toast('IH 05 PIPE progress reset'); render(); } };
+  document.addEventListener('keydown', e => {
+    if (state.view === 'quiz' && state.session && state.mode === 'mc') {
+      const k = e.key.toLowerCase(), map = { '1': 0, a: 0, '2': 1, b: 1, '3': 2, c: 2, '4': 3, d: 3 };
+      if (state.session.picked === null && k in map) pickOption(map[k]);
+      else if (state.session.picked !== null && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nextItem(); }
+    } else if (state.view === 'quiz' && state.session && state.mode === 'fib' && state.session.submitted && e.key === 'Enter') {
+      e.preventDefault(); nextItem();
+    }
+  });
+  H.Prog.pull().then(changed => { if (changed && state.view === 'home') render(); });
+  render();
+})();
+</script>
+</body>
+</html>
